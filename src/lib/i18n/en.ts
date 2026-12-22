@@ -196,9 +196,9 @@ export default {
 	'step.explainDropColumns': 'Removes the columns {names}.',
 	'step.explainDropRows': 'Removes the rows with the labels you list: {k} of {n} rows kept.',
 	'step.explainNlargest':
-		'Orders the rows by {keys}, largest first, and keeps the first {k}. Missing values (NaN) never count.',
+		'Orders the rows by {keys}, largest first, and keeps the first {k}. Missing values (NaN) come after all others.',
 	'step.explainNsmallest':
-		'Orders the rows by {keys}, smallest first, and keeps the first {k}. Missing values (NaN) never count.',
+		'Orders the rows by {keys}, smallest first, and keeps the first {k}. Missing values (NaN) come after all others.',
 	'step.explainSortIndex': 'Sorts the rows by their index labels.',
 	'step.explainResetIndex': 'A fresh index 0, 1, 2, …; the old index becomes the column {name}.',
 	'step.explainResetIndexDrop':

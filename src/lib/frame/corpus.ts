@@ -377,6 +377,11 @@ export const corpus: CorpusEntry[] = [
 	'harvests.nlargest(4, ["kg", "harvest_id"])',
 	'harvests.nsmallest(12, ["kg", "harvest_id"])',
 	'readings["temp_c"].nsmallest(3, keep="last")',
+	'readings.nlargest(30, "temp_c")',
+	'readings["co2_ppm"].nsmallest(30)',
+	'readings["co2_ppm"].nlargest(30, keep="last")',
+	'readings.nlargest(29, "temp_c", keep="all")',
+	'readings.nsmallest(29, "humidity_pct", keep="all")',
 	{ code: 'readings.nlargest(3, "module_id")', error: 'TypeError' },
 	{ code: 'crops["species"].nlargest(2)', error: 'TypeError' },
 

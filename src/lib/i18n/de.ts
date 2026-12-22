@@ -204,9 +204,9 @@ export default {
 	'step.explainDropRows':
 		'Entfernt die Zeilen mit den angegebenen Labels: {k} von {n} Zeilen bleiben.',
 	'step.explainNlargest':
-		'Ordnet die Zeilen nach {keys}, größte zuerst, und behält die ersten {k}. Fehlende Werte (NaN) zählen nie.',
+		'Ordnet die Zeilen nach {keys}, größte zuerst, und behält die ersten {k}. Fehlende Werte (NaN) kommen nach allen anderen.',
 	'step.explainNsmallest':
-		'Ordnet die Zeilen nach {keys}, kleinste zuerst, und behält die ersten {k}. Fehlende Werte (NaN) zählen nie.',
+		'Ordnet die Zeilen nach {keys}, kleinste zuerst, und behält die ersten {k}. Fehlende Werte (NaN) kommen nach allen anderen.',
 	'step.explainSortIndex': 'Sortiert die Zeilen nach ihren Index-Labels.',
 	'step.explainResetIndex': 'Ein frischer Index 0, 1, 2, …; der alte Index wird zur Spalte {name}.',
 	'step.explainResetIndexDrop':

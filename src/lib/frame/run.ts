@@ -1697,7 +1697,7 @@ class Runner {
 
 	// --- chapter 5: sorting & ranking ---
 
-	/** `nlargest(n, columns)` / `nsmallest`: the n rows with the largest (smallest) values; NaN never. */
+	/** `nlargest(n, columns)` / `nsmallest`: the n rows with the largest (smallest) values; NaN rows last. */
 	private nlargest(
 		name: 'nlargest' | 'nsmallest',
 		t: Frame | Series,
@@ -1732,11 +1732,18 @@ class Runner {
 			}
 			return 0;
 		};
-		const order = [...present].sort((i, j) => cmpKeys(i, j) || (keep === 'last' ? j - i : i - j));
+		// Rows with NaN come only after every value, in their original order (whatever keep says).
+		const nulls = keys[0].flatMap((v, i) => (v === null ? [i] : []));
+		const order = [
+			...[...present].sort((i, j) => cmpKeys(i, j) || (keep === 'last' ? j - i : i - j)),
+			...nulls
+		];
+		const tied = (i: number, j: number) =>
+			keys[0][i] === null || keys[0][j] === null ? keys[0][i] === keys[0][j] : cmpKeys(i, j) === 0;
 		let take = order.slice(0, Math.max(n, 0));
 		if (keep === 'all' && take.length && n < order.length) {
 			const last = take.at(-1)!;
-			take = [...take, ...order.slice(n).filter((i) => cmpKeys(i, last) === 0)];
+			take = [...take, ...order.slice(n).filter((i) => tied(i, last))];
 		}
 		const out = takeRows(t, take);
 		// The view: every row in the order of the keys (NaN last), the first n kept.
