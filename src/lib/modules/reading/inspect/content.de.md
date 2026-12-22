@@ -5,6 +5,8 @@
 	import TryThis from '#lib/ui/TryThis.svelte';
 	import examples from './examples.ts';
 	import frames from './frames.ts';
+	import SqlCompare from '#lib/editor/SqlCompare.svelte';
+	import sql from './sql.ts';
 </script>
 
 Eine neue Tabelle liegt vor dir, und du weißt noch nichts über sie. Bevor du filterst oder rechnest,
@@ -44,6 +46,15 @@ Spalten mit Text wie `module_id` fehlen in der Ausgabe.
   Zusammenfassung für eine einzelne Spalte, als Series.
 
 </TryThis>
+
+<SqlCompare pair={sql.first}>
+
+Aus `head(3)` wird `LIMIT 3`. Ein Unterschied zählt: Eine Tabelle in einer Datenbank hat keine
+feste Reihenfolge, „die ersten drei Zeilen“ bedeutet also erst mit `ORDER BY` etwas. pandas behält
+die Zeilen in der Reihenfolge der Datei, und der Index zählt sie; SQL braucht eine Spalte, nach der
+es sortiert, hier `reading_id`.
+
+</SqlCompare>
 
 **Fazit:** `head` und `tail` zeigen Zeilen, `info` zeigt Dtypes und Non-Null-Zahlen, `describe` zeigt
 die Zahlen. Eine Non-Null-Zahl unter der Zeilenzahl heißt: fehlende Werte. Dasselbe gilt für ein

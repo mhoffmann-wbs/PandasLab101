@@ -5,6 +5,8 @@
 	import TryThis from '#lib/ui/TryThis.svelte';
 	import examples from './examples.ts';
 	import frames from './frames.ts';
+	import SqlCompare from '#lib/editor/SqlCompare.svelte';
+	import sql from './sql.ts';
 </script>
 
 At 06:50 the log says "ARI heater spiked to 31.8 C; reset". The reading is a false value: the
@@ -44,6 +46,15 @@ Row 26 is `ok` although its temperature is missing: `NaN > 25` is `False`, so it
 - Label three cases with a nested call: `np.where(temp > 30, "glitch", np.where(temp > 25, "warm", "ok"))`.
 
 </TryThis>
+
+<SqlCompare pair={sql.clean}>
+
+`mask` is a `CASE` expression: when the condition holds, put `NULL` there, otherwise keep the
+value. The ARI glitch of 31.8 °C becomes `NULL`. Plato's dropout stays `NULL`, because `NULL > 30` is
+not true and the `ELSE` branch keeps it. `np.where` with two labels would be
+`CASE WHEN … THEN 'warm' ELSE 'ok' END`.
+
+</SqlCompare>
 
 **Takeaway:** `mask(cond)` replaces the values where `cond` is `True`, `where(cond)` keeps them. Both
 return every row, with `NaN` as the default replacement. For a value in each case use `np.where`,

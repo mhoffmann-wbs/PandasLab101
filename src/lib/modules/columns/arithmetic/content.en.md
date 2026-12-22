@@ -5,6 +5,8 @@
 	import TryThis from '#lib/ui/TryThis.svelte';
 	import examples from './examples.ts';
 	import frames from './frames.ts';
+	import SqlCompare from '#lib/editor/SqlCompare.svelte';
+	import sql from './sql.ts';
 </script>
 
 Mission Control on Earth reads the greenhouse report in Fahrenheit. The conversion is
@@ -50,6 +52,15 @@ guide <DocLink guide="basics" />.
 - Try `plantings["plants"] // 2`. Which dtype do you get?
 
 </TryThis>
+
+<SqlCompare pair={sql.fahrenheit}>
+
+Column arithmetic is an expression after `SELECT`, computed for every row. A `NULL` gives `NULL`,
+like `NaN` in pandas. Naming differs: pandas keeps the name `temp_c` on the result, an expression in SQL has no
+proper name, so `AS` gives it one. One trap: in PostgreSQL and SQLite, dividing two
+whole numbers cuts off the decimals, while pandas' `/` always gives a float.
+
+</SqlCompare>
 
 **Takeaway:** an arithmetic expression on a column is applied to every row at once. `NaN` stays
 `NaN`, two columns are combined row by row, and `/` always returns floats.

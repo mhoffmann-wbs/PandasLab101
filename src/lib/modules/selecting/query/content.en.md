@@ -5,6 +5,8 @@
 	import TryThis from '#lib/ui/TryThis.svelte';
 	import examples from './examples.ts';
 	import frames from './frames.ts';
+	import SqlCompare from '#lib/editor/SqlCompare.svelte';
+	import sql from './sql.ts';
 </script>
 
 A mask expression repeats the table name for every column: `readings[(readings["temp_c"] > 25) &
@@ -58,6 +60,14 @@ Python variable `limit`. The step player can't draw that, so try it in the panel
 - Try `readings.query("temp > 22")` and read the error.
 
 </TryThis>
+
+<SqlCompare pair={sql.hotDry}>
+
+The string you pass to `query` reads almost like a `WHERE` clause: column names without
+`readings[...]`, and `and` instead of `&`. Both return the two Copernicus readings from 06:30 and
+06:40. One difference in writing: SQL compares with a single `=`, `query` with `==`, as in Python.
+
+</SqlCompare>
 
 **Takeaway:** `df.query("...")` filters with a string in which columns are named directly and
 `and`, `or`, `not`, `in` and chained comparisons work. It gives the same rows as a mask, including

@@ -5,6 +5,8 @@
 	import TryThis from '#lib/ui/TryThis.svelte';
 	import examples from './examples.ts';
 	import frames from './frames.ts';
+	import SqlCompare from '#lib/editor/SqlCompare.svelte';
+	import sql from './sql.ts';
 </script>
 
 A boolean mask picks rows by a condition. Sometimes you know _where_ the rows are instead: "the
@@ -67,6 +69,15 @@ Keep these rules apart:
 - Run `readings.loc[readings["temp_c"] > 25, ["module_id", "temp_c"]]`. How many rows come back?
 
 </TryThis>
+
+<SqlCompare pair={sql.slice}>
+
+`iloc[5:11]` counts positions: from position 5 up to, but not including, 11. In SQL that is
+`OFFSET 5` (skip five rows) and `LIMIT 6` (then take six). Positions only make sense in a fixed
+order, so the query sorts by `reading_id` first. There is nothing like `loc` in SQL: without an
+index you filter on a column with `WHERE`.
+
+</SqlCompare>
 
 **Takeaway:** `.loc` selects by label and includes the end of a slice, `.iloc` selects by position
 and excludes it. After a filter the two no longer agree, so decide which one you mean.

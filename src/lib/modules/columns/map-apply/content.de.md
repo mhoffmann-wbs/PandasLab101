@@ -5,6 +5,8 @@
 	import TryThis from '#lib/ui/TryThis.svelte';
 	import examples from './examples.ts';
 	import frames from './frames.ts';
+	import SqlCompare from '#lib/editor/SqlCompare.svelte';
+	import sql from './sql.ts';
 </script>
 
 Ernten werden mit `A`, `B` oder `C` bewertet. Für einen Qualitätswert willst du Zahlen: 3 Punkte für
@@ -46,6 +48,15 @@ vektorisierte Version `np.where(harvests["kg"] > 10, "big", "small")`.
   `AttributeError` aus, weil die fehlende Note ein Float ist. Welche Lösung würdest du wählen?
 
 </TryThis>
+
+<SqlCompare pair={sql.points}>
+
+`map` mit einem Dict ist ein `CASE`, das eine Spalte mit mehreren Werten vergleicht. Ohne `ELSE`
+bekommt ein Wert, der nicht aufgeführt ist, `NULL`, so wie `map` `NaN` liefert: Ernte 14 hat in
+beiden keine Güteklasse und keine Punkte. Zu `apply` mit deiner eigenen Python-Funktion gibt es kein
+SQL-Gegenstück; dort schreibst du die Logik als Ausdruck.
+
+</SqlCompare>
 
 **Fazit:** `map` mit einem Dict ist ein Nachschlagen, und ein Wert ohne Schlüssel wird zu `NaN`.
 `apply` ruft pro Wert eine Funktion auf und kann alles, aber wo du dasselbe vektorisiert schreiben

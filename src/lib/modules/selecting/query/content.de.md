@@ -5,6 +5,8 @@
 	import TryThis from '#lib/ui/TryThis.svelte';
 	import examples from './examples.ts';
 	import frames from './frames.ts';
+	import SqlCompare from '#lib/editor/SqlCompare.svelte';
+	import sql from './sql.ts';
 </script>
 
 Ein Maskenausdruck wiederholt den Tabellennamen bei jeder Spalte: `readings[(readings["temp_c"] > 25) &
@@ -61,6 +63,15 @@ Python-Variable `limit`. Der Step-Player kann das nicht zeichnen, probier es im 
 - Probiere `readings.query("temp > 22")` und lies den Fehler.
 
 </TryThis>
+
+<SqlCompare pair={sql.hotDry}>
+
+Der String, den du `query` gibst, liest sich fast wie eine `WHERE`-Klausel: Spaltennamen ohne
+`readings[...]` und `and` statt `&`. Beide liefern die zwei Kopernikus-Messungen von 06:30 und
+06:40. Ein Unterschied beim Schreiben: SQL vergleicht mit einem einfachen `=`, `query` mit `==`, wie
+in Python.
+
+</SqlCompare>
 
 **Fazit:** `df.query("...")` filtert mit einem String, in dem Spalten direkt genannt werden und
 `and`, `or`, `not`, `in` und verkettete Vergleiche funktionieren. Du bekommst dieselben Zeilen wie

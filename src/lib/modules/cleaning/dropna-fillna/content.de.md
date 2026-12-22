@@ -5,6 +5,8 @@
 	import TryThis from '#lib/ui/TryThis.svelte';
 	import examples from './examples.ts';
 	import frames from './frames.ts';
+	import SqlCompare from '#lib/editor/SqlCompare.svelte';
+	import sql from './sql.ts';
 </script>
 
 Wenn du weißt, wo die Lücken sind, hast du zwei Möglichkeiten: die betroffenen Zeilen wegwerfen oder
@@ -55,6 +57,14 @@ zusammen mit den anderen Varianten:
   Durchschnitten? Ist 0 ein guter Platzhalter für „unbekannt“?
 
 </TryThis>
+
+<SqlCompare pair={sql.fill}>
+
+`fillna` ist `COALESCE`: Es liefert das erste Argument, das nicht `NULL` ist. In SQL kannst du
+nicht „alle Spalten, aber diese gefüllt“ sagen, also zählst du jede Spalte auf und packst die zu
+füllende ein. `dropna(subset=["temp_c"])` ist schlicht `WHERE temp_c IS NOT NULL`.
+
+</SqlCompare>
 
 **Fazit:** `dropna` entfernt Zeilen mit Lücken (`subset` und `how` bestimmen, welche), `fillna` setzt
 einen Wert ein (ein Dict füllt pro Spalte), und `ffill`/`bfill` übernehmen einen Nachbarwert, was nur

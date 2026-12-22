@@ -5,6 +5,8 @@
 	import TryThis from '#lib/ui/TryThis.svelte';
 	import examples from './examples.ts';
 	import frames from './frames.ts';
+	import SqlCompare from '#lib/editor/SqlCompare.svelte';
+	import sql from './sql.ts';
 </script>
 
 The columns of `earth_manifest.csv` are awkward to work with: `Shipment No` has a space and capitals,
@@ -44,6 +46,14 @@ don't change. Run it in pandas:
   you never do that with the original `Shipment No`?
 
 </TryThis>
+
+<SqlCompare pair={sql.tidy}>
+
+SQL renames with `AS` in the column list, and dropping a column means leaving it out. So
+where pandas names what goes away, SQL names what stays. Like `rename` and `drop`, the query leaves
+the stored table as it is.
+
+</SqlCompare>
 
 **Takeaway:** `rename(columns={old: new})` fixes names, silently skipping unknown ones, and
 `columns.str.lower().str.replace(" ", "_")` cleans them all at once. `drop(columns=[...])` removes

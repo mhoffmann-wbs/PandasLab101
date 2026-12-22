@@ -5,6 +5,8 @@
 	import TryThis from '#lib/ui/TryThis.svelte';
 	import examples from './examples.ts';
 	import frames from './frames.ts';
+	import SqlCompare from '#lib/editor/SqlCompare.svelte';
+	import sql from './sql.ts';
 </script>
 
 Harvests are graded `A`, `B` or `C`. For a quality score you want numbers: 3 points for an A, 2 for
@@ -44,6 +46,15 @@ when there is. In the last example, the vectorised version is `np.where(harvests
   `AttributeError`, because the missing grade is a float. Which fix would you pick?
 
 </TryThis>
+
+<SqlCompare pair={sql.points}>
+
+`map` with a dict is a `CASE` that compares one column with several values. Without an `ELSE`,
+a value that isn't listed gets `NULL`, as `map` gives `NaN`: harvest 14 has no grade and no
+points in both. There is no SQL counterpart to `apply` with your own Python function; there you
+write the logic as an expression.
+
+</SqlCompare>
 
 **Takeaway:** `map` with a dict is a lookup, and a value without a key becomes `NaN`. `apply` calls
 a function per value and works for anything, but whenever you can write the same thing with

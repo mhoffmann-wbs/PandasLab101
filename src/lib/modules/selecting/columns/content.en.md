@@ -5,6 +5,8 @@
 	import TryThis from '#lib/ui/TryThis.svelte';
 	import examples from './examples.ts';
 	import frames from './frames.ts';
+	import SqlCompare from '#lib/editor/SqlCompare.svelte';
+	import sql from './sql.ts';
 </script>
 
 The readings table has six columns, but a botanist checking the heaters only needs two: which
@@ -56,6 +58,14 @@ list is a `KeyError` too, because pandas takes the comma for a single key made o
 - Load `rota = pd.read_csv("rota.csv")` and print `rota.shift`, then `rota["shift"]`.
 
 </TryThis>
+
+<SqlCompare pair={sql.pick}>
+
+The list in the double brackets is the column list after `SELECT`, in the same order.
+`SELECT *` is the whole table, like `readings` on its own. The difference: pandas keeps the index
+next to the columns you picked, SQL returns only what you name.
+
+</SqlCompare>
 
 **Takeaway:** `df["col"]` gives a Series, `df[["a", "b"]]` gives a DataFrame with the columns in
 the order of your list. Use brackets rather than `df.col`: they work for every name and never

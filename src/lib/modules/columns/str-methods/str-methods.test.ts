@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { sqlRows } from '#lib/sql/engines/node.ts';
 import { hasVenvPython, runSnippet } from '#lib/python/testing.ts';
 import examples from './examples.ts';
 
@@ -77,5 +78,13 @@ describe.skipIf(!hasVenvPython())('columns/str-methods', () => {
 				'm = crew_log["entry"].str.contains("kg")\nprint(m.sum(), crew_log[m].index.tolist())'
 			).trim()
 		).toBe('1 [5]');
+	});
+});
+
+describe('columns/str-methods: SQL', () => {
+	it('LIKE ignores upper and lower case in SQLite but not in PostgreSQL', async () => {
+		const sql = "SELECT COUNT(*) FROM crops WHERE variety LIKE '%lunar%'";
+		expect(await sqlRows('sqlite', sql)).toEqual([[1]]);
+		expect(await sqlRows('postgres', sql)).toEqual([[0]]);
 	});
 });

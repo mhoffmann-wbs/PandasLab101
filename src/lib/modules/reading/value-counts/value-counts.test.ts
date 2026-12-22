@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { sqlRows } from '#lib/sql/engines/node.ts';
 import { hasVenvPython, runSnippet } from '#lib/python/testing.ts';
 import examples from './examples.ts';
 
@@ -45,4 +46,23 @@ describe.skipIf(!hasVenvPython())('reading/value-counts', () => {
 		expect(run('print(harvests["grade"].nunique())').trim()).toBe('3');
 		expect(run('print(list(harvests["grade"].unique()))').trim()).toBe("['A', 'B', 'C', nan]");
 	});
+});
+
+describe('reading/value-counts: SQL', () => {
+	it.each(['postgres', 'sqlite'] as const)(
+		'%s: the SQL comparison: GROUP BY without WHERE adds a NULL group with count 1',
+		async (d) => {
+			expect(
+				await sqlRows(
+					d,
+					'SELECT grade, COUNT(*) FROM harvests GROUP BY grade ORDER BY grade NULLS LAST'
+				)
+			).toEqual([
+				['A', 7],
+				['B', 5],
+				['C', 2],
+				[null, 1]
+			]);
+		}
+	);
 });

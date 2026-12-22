@@ -5,6 +5,8 @@
 	import TryThis from '#lib/ui/TryThis.svelte';
 	import examples from './examples.ts';
 	import frames from './frames.ts';
+	import SqlCompare from '#lib/editor/SqlCompare.svelte';
+	import sql from './sql.ts';
 </script>
 
 The harvest log lists harvests in the order they were entered. The kitchen wants it by quality:
@@ -51,6 +53,15 @@ their original order, pass `kind="stable"`.
   11, comes first? Why?
 
 </TryThis>
+
+<SqlCompare pair={sql.byGrade}>
+
+Several keys with their own direction are `ORDER BY grade, kg DESC`. The harvest without a
+grade is the catch: pandas puts `NaN` last in both directions, but the databases disagree on
+where `NULL` goes. `NULLS LAST` makes it explicit in PostgreSQL and SQLite; MySQL doesn't know it, so
+there `grade IS NULL` sorts first (false before true).
+
+</SqlCompare>
 
 **Takeaway:** `sort_values` takes a list of keys; the first decides and the next ones break ties.
 Give each key its own `ascending`. `NaN` goes last (or first with `na_position`), the index

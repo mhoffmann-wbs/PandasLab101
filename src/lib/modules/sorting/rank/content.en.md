@@ -5,6 +5,8 @@
 	import TryThis from '#lib/ui/TryThis.svelte';
 	import examples from './examples.ts';
 	import frames from './frames.ts';
+	import SqlCompare from '#lib/editor/SqlCompare.svelte';
+	import sql from './sql.ts';
 </script>
 
 Sorting tells you the order, but not the place. The botanists want a "place" column: 1 for the
@@ -54,6 +56,15 @@ rows (0 to 1, the percentile) instead of a count.
 - Use `kg.rank(pct=True)` and look at the biggest and the smallest harvest.
 
 </TryThis>
+
+<SqlCompare pair={sql.place}>
+
+Ranking is a window function in SQL: `RANK() OVER (ORDER BY kg DESC)`. `RANK()` is
+`method="min"`: harvests 4 and 11 both weigh 8.4 kg and share place 6, and the next one is 8.
+`DENSE_RANK()` is `method="dense"`, `ROW_NUMBER()` is close to `method="first"`. pandas' default,
+`method="average"`, has no window function.
+
+</SqlCompare>
 
 **Takeaway:** `rank` turns values into places, as floats and in the original row order. `method`
 decides what tied values get, `ascending=False` makes the largest value first, and `NaN` stays `NaN`

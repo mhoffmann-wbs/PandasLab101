@@ -5,6 +5,8 @@
 	import TryThis from '#lib/ui/TryThis.svelte';
 	import examples from './examples.ts';
 	import frames from './frames.ts';
+	import SqlCompare from '#lib/editor/SqlCompare.svelte';
+	import sql from './sql.ts';
 </script>
 
 Die Missionskontrolle auf der Erde liest den Gewächshausbericht in Fahrenheit. Die Umrechnung ist
@@ -52,6 +54,17 @@ Ausrichtung steht im Guide <DocLink guide="basics" />.
 - Probiere `plantings["plants"] // 2`. Welchen dtype bekommst du?
 
 </TryThis>
+
+<SqlCompare pair={sql.fahrenheit}>
+
+Rechnen mit Spalten ist ein Ausdruck nach `SELECT`, für jede Zeile berechnet. Ein `NULL` ergibt
+`NULL`, wie `NaN` in pandas. Die Namen unterscheiden sich: pandas behält am Ergebnis den Namen
+`temp_c`, ein Ausdruck hat in SQL
+keinen richtigen Namen, also gibt `AS` ihm einen. Eine
+Falle: In PostgreSQL und SQLite schneidet die Division zweier ganzer Zahlen die Nachkommastellen ab,
+während pandas' `/` immer eine Gleitkommazahl liefert.
+
+</SqlCompare>
 
 **Fazit:** Ein Rechenausdruck auf einer Spalte gilt für alle Zeilen auf einmal. `NaN` bleibt `NaN`,
 zwei Spalten werden zeilenweise verrechnet, und `/` liefert immer Floats.

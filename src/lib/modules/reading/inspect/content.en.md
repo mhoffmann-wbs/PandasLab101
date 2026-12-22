@@ -5,6 +5,8 @@
 	import TryThis from '#lib/ui/TryThis.svelte';
 	import examples from './examples.ts';
 	import frames from './frames.ts';
+	import SqlCompare from '#lib/editor/SqlCompare.svelte';
+	import sql from './sql.ts';
 </script>
 
 A new table has just landed on your desk and you know nothing about it yet. Before you filter or
@@ -43,6 +45,14 @@ like `module_id`, are left out.
   for one column, as a Series.
 
 </TryThis>
+
+<SqlCompare pair={sql.first}>
+
+`head(3)` becomes `LIMIT 3`. One difference matters: a table in a database has no fixed
+order, so "the first three rows" only means something with `ORDER BY`. pandas keeps the rows in the
+order of the file and the index counts them; SQL needs a column to sort by, here `reading_id`.
+
+</SqlCompare>
 
 **Takeaway:** `head` and `tail` show rows, `info` shows dtypes and non-null counts, `describe` shows
 the numbers. A non-null count below the number of rows means missing values, and so does a `count`

@@ -5,6 +5,8 @@
 	import TryThis from '#lib/ui/TryThis.svelte';
 	import examples from './examples.ts';
 	import frames from './frames.ts';
+	import SqlCompare from '#lib/editor/SqlCompare.svelte';
+	import sql from './sql.ts';
 </script>
 
 Die Crew schreibt zu jedem Ereignis einen kurzen Logeintrag. Du willst nur die Einträge über
@@ -58,6 +60,15 @@ weiter. `len` eines fehlenden Werts ist `NaN`.
 - Filtere mit einer Maske die Einträge, die `kg` erwähnen: Welcher ist es?
 
 </TryThis>
+
+<SqlCompare pair={sql.variety}>
+
+Viele `.str`-Methoden haben eine SQL-Funktion mit derselben Idee: `str.lower()` ist `LOWER()`,
+`str.len()` ist `LENGTH()`, `str.replace()` ist `REPLACE()`. Namen und Details unterscheiden sich
+aber zwischen den Datenbanken. Für `str.contains` gibt es `LIKE '%ARI%'`, das in SQLite Groß- und
+Kleinschreibung ignoriert, in PostgreSQL aber nicht.
+
+</SqlCompare>
 
 **Fazit:** `.str` führt eine Stringmethode für jeden Wert einer Spalte aus. `contains` liefert eine
 boolesche Maske, `NaN` bleibt fehlend, und das Muster von `contains` ist ein regulärer Ausdruck,

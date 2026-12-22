@@ -5,6 +5,8 @@
 	import TryThis from '#lib/ui/TryThis.svelte';
 	import examples from './examples.ts';
 	import frames from './frames.ts';
+	import SqlCompare from '#lib/editor/SqlCompare.svelte';
+	import sql from './sql.ts';
 </script>
 
 Sortieren sagt dir die Reihenfolge, aber nicht den Platz. Die Botaniker wollen eine Spalte „place“:
@@ -55,6 +57,15 @@ Platz als Anteil der Zeilen (0 bis 1, das Perzentil) statt als Zahl.
 - Nimm `kg.rank(pct=True)` und sieh dir die größte und die kleinste Ernte an.
 
 </TryThis>
+
+<SqlCompare pair={sql.place}>
+
+Ränge sind in SQL eine Fensterfunktion: `RANK() OVER (ORDER BY kg DESC)`. `RANK()` ist
+`method="min"`: Die Ernten 4 und 11 wiegen beide 8,4 kg und teilen sich Platz 6, die nächste ist 8.
+`DENSE_RANK()` ist `method="dense"`, `ROW_NUMBER()` kommt `method="first"` nahe. pandas' Standard,
+`method="average"`, hat keine Fensterfunktion.
+
+</SqlCompare>
 
 **Fazit:** `rank` macht aus Werten Plätze, als Floats und in der ursprünglichen Zeilenreihenfolge.
 `method` entscheidet, was gleiche Werte bekommen, `ascending=False` macht den größten Wert zum

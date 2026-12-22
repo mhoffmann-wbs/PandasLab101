@@ -5,6 +5,8 @@
 	import TryThis from '#lib/ui/TryThis.svelte';
 	import examples from './examples.ts';
 	import frames from './frames.ts';
+	import SqlCompare from '#lib/editor/SqlCompare.svelte';
+	import sql from './sql.ts';
 </script>
 
 Warm alone is not a problem. Warm and dry at the same time is: plants lose water fast. One mask
@@ -58,6 +60,16 @@ goes for `not`. Use `&`, `|`, `~` whenever a Series is involved.
 
 Listing many values with `|` gets long. The next module has a shorter way for the "one of these
 values" case.
+
+<SqlCompare pair={sql.notWarm}>
+
+`&`, `|` and `~` are `AND`, `OR` and `NOT`, and SQL needs no extra brackets: its comparisons bind
+more tightly than `AND`. Watch the `NOT`, though. pandas answers `NaN > 22` with `False`, so
+`~` turns it into `True` and Plato's dropout is among the 15 rows. In SQL, `NULL > 22` is unknown,
+and `NOT` unknown is still unknown, so `WHERE NOT (temp_c > 22)` alone returns only 14 rows. The
+`OR temp_c IS NULL` brings the missing row back.
+
+</SqlCompare>
 
 **Takeaway:** combine masks with `&`, `|` and `~`, and put each comparison in its own brackets,
 because `&` and `|` bind tighter than comparisons. `and`, `or` and `not` raise a `ValueError` on

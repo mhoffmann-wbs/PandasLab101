@@ -5,6 +5,8 @@
 	import TryThis from '#lib/ui/TryThis.svelte';
 	import examples from './examples.ts';
 	import frames from './frames.ts';
+	import SqlCompare from '#lib/editor/SqlCompare.svelte';
+	import sql from './sql.ts';
 </script>
 
 The kitchen only wants the five biggest harvests. You could sort everything and cut the top off:
@@ -51,6 +53,14 @@ The ranking column must be numeric (or a date). A text column raises a `TypeErro
   row 26?
 
 </TryThis>
+
+<SqlCompare pair={sql.top}>
+
+`nlargest(5, "kg")` is `ORDER BY kg DESC LIMIT 5`. The second key, `harvest_id`, decides
+ties the way `nlargest` does by default (`keep="first"`): the row that comes first wins. Without
+it, the database may pick any of the tied rows.
+
+</SqlCompare>
 
 **Takeaway:** `nlargest(n, col)` and `nsmallest(n, col)` are "sort, then `head(n)`" in one call.
 `NaN` never makes it into the top, and `keep` decides what happens when a tie runs across the cut.

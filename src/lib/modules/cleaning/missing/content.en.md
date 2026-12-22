@@ -5,6 +5,8 @@
 	import TryThis from '#lib/ui/TryThis.svelte';
 	import examples from './examples.ts';
 	import frames from './frames.ts';
+	import SqlCompare from '#lib/editor/SqlCompare.svelte';
+	import sql from './sql.ts';
 </script>
 
 Two readings in the greenhouse log have a gap. Plato's sensor dropped out at 06:20 and logged no
@@ -45,6 +47,14 @@ What the output shows:
 - Show only the rows that have a gap in `humidity_pct`.
 
 </TryThis>
+
+<SqlCompare pair={sql.gaps}>
+
+`isna()` is `IS NULL`. Don't write `= NULL`: comparing with `NULL` is never true, not even for
+`NULL` itself, so `WHERE temp_c = NULL` returns no rows at all. Both queries find the same two
+readings: Kepler at 06:40 without CO₂ and Plato at 06:20 without a temperature.
+
+</SqlCompare>
 
 **Takeaway:** a missing value is `NaN` (or `pd.NA` in nullable dtypes), and a gap turns an integer
 column into float. It never equals anything, so test with `isna()` / `notna()`, and count gaps with

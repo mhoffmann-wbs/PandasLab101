@@ -200,7 +200,10 @@
 	}
 	.actions {
 		display: flex;
+		flex-wrap: wrap;
 		gap: 0.4rem;
+	}
+	.actions button {
 		white-space: nowrap;
 	}
 	.bar button.run {

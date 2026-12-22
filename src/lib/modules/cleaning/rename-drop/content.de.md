@@ -5,6 +5,8 @@
 	import TryThis from '#lib/ui/TryThis.svelte';
 	import examples from './examples.ts';
 	import frames from './frames.ts';
+	import SqlCompare from '#lib/editor/SqlCompare.svelte';
+	import sql from './sql.ts';
 </script>
 
 Die Spalten von `earth_manifest.csv` sind unhandlich: `Shipment No` hat ein Leerzeichen und
@@ -47,6 +49,14 @@ Zeilen ändern sich nicht. In pandas:
   ging das beim ursprünglichen `Shipment No` nie?
 
 </TryThis>
+
+<SqlCompare pair={sql.tidy}>
+
+SQL benennt mit `AS` in der Spaltenliste um, und eine Spalte entfernen heißt, sie wegzulassen.
+Wo pandas also nennt, was wegfällt, nennt SQL, was bleibt. Wie `rename` und `drop` lässt die Abfrage
+die gespeicherte Tabelle, wie sie ist.
+
+</SqlCompare>
 
 **Fazit:** `rename(columns={alt: neu})` korrigiert Namen und überspringt unbekannte still,
 `columns.str.lower().str.replace(" ", "_")` bereinigt alle auf einmal. `drop(columns=[...])` entfernt

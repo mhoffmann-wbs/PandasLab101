@@ -63,7 +63,8 @@
 	<div class="spacer"></div>
 	<SqlToggle label={t(lang, 'sqlView.toggle')} />
 	{#if sqlView.on}
-		<DialectSwitch label={t(lang, 'dialect.label')} />
+		<!-- Narrow screens: no room here; each SQL box shows its own switch (SqlCompare). -->
+		<div class="dialect"><DialectSwitch label={t(lang, 'dialect.label')} /></div>
 	{/if}
 	<nav class="langs" aria-label={t(lang, 'nav.language')}>
 		{#each langs as l (l)}
@@ -180,6 +181,7 @@
 		color: var(--ink);
 		text-decoration: none;
 		letter-spacing: -0.01em;
+		white-space: nowrap;
 	}
 	.brand span {
 		color: var(--accent);
@@ -348,6 +350,14 @@
 		color: var(--ink);
 	}
 
+	@media (max-width: 640px) {
+		.dialect {
+			display: none;
+		}
+		.topbar {
+			gap: 0.5rem;
+		}
+	}
 	@media (max-width: 860px) {
 		.menu-btn {
 			display: block;

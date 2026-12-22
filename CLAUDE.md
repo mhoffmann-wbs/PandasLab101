@@ -82,7 +82,9 @@ python3 -m venv .venv && .venv/bin/pip install -r scripts/requirements.txt
   `export default { name: String.raw'…' }` with backticks), optional `frames.ts` (same shape: the expressions its
   `<StepPlayer code={frames.x} />` shows; the crosscheck runs each against pandas), optional `Lesson.svelte` (own
   state, local `{en,de}` strings) and `Art.svelte`, and a `<slug>.test.ts` that pins the text's claims with
-  `runSnippet`. `selecting/boolean-masks` is the module to copy.
+  `runSnippet`. Optional `sql.ts`: `{ pandas, sql }` pairs (`sql/pair.ts`) shown with `<SqlCompare pair={sql.x}>`
+  (explanation as children) before the takeaway; `sql/pairs.test.ts` checks that pandas, PGlite and SQLite return
+  the same rows. A SQL claim the pair doesn't prove goes in the module test via `sqlRows` (`sql/engines/node.ts`). `selecting/boolean-masks` is the module to copy.
 - **`src/lib/data/`**: the Selene tables as data (`selene.ts`, `TableDef` in `types.ts`, column types incl. `float`
   and `timestamp`; `readingsWeek.ts` generates the hourly week; `raw.ts` holds the messy raw files, CSV only) → `csv.ts` (`datasetCsv()`: what `pd.read_csv` reads; NULL → empty field → NaN) and `render.ts`
   (`datasetScript(dialect)`: CREATE + INSERT for the SQL engines). Visuals, CSVs and SQL always agree because all
@@ -101,7 +103,7 @@ python3 -m venv .venv && .venv/bin/pip install -r scripts/requirements.txt
   `dialects/features.ts` keeps only notes a pandas comparison needs; each claim is checked on both engines in
   `engines/engines.test.ts`, so add a check when you add a note. MySQL has no engine: it shows the `mysql` text and
   runs the PostgreSQL text. `editor/SqlPanel` is the one place where SQL runs; `/dev/sql` is its test bench. The
-  header has no dialect switch yet (it comes back with the toggle in Phase 5).
+  pandas ↔ SQL toggle (`sql/view.svelte.ts`, header `ui/SqlToggle`) shows the dialect switch only while it is on.
 - **`src/lib/frame/`**: the pure-TS teaching engine for a pandas subset. `parser.ts` (one Python expression,
   Python precedence) → `run.ts` (`runFrame(code)`: one `Step { kind, span, label, view, out }` per operation;
   rows keep a stable `id` for animation) on top of `ops.ts` (dtype rules, NaN, reductions, sorting),
@@ -127,7 +129,7 @@ every rebuild**: it indexes `build/` at startup, so new hashed files 404 and pag
   for `.python pre[aria-label=Output]` (the first run downloads Pyodide + pandas).
 - `find build/en build/de -name index.html | sed -e 's#build##' -e 's#index.html##' | xargs node scripts/a11y-audit.mjs http://localhost:4173/PandasLab101 dark`
   (with a `BASE_PATH=/PandasLab101` build in `vite preview`): axe-core audit of all pages. Run it for `light` and
-  `dark` and keep it at zero violations. In zsh an unquoted `$(…)` list is not word-split, hence `xargs`.
+  `dark`, and once with `SQL=on` (the SQL boxes open), and keep it at zero violations. In zsh an unquoted `$(…)` list is not word-split, hence `xargs`.
 
 Check both languages, both themes and a narrow width (`W=500`).
 

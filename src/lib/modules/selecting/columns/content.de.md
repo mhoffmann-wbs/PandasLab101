@@ -5,6 +5,8 @@
 	import TryThis from '#lib/ui/TryThis.svelte';
 	import examples from './examples.ts';
 	import frames from './frames.ts';
+	import SqlCompare from '#lib/editor/SqlCompare.svelte';
+	import sql from './sql.ts';
 </script>
 
 Die Tabelle readings hat sechs Spalten, aber wer die Heizungen prüft, braucht nur zwei: welches
@@ -59,6 +61,14 @@ Schlüssel aus zwei Teilen liest.
 - Lade `rota = pd.read_csv("rota.csv")` und gib `rota.shift` aus, dann `rota["shift"]`.
 
 </TryThis>
+
+<SqlCompare pair={sql.pick}>
+
+Die Liste in den doppelten Klammern ist die Spaltenliste nach `SELECT`, in derselben Reihenfolge.
+`SELECT *` ist die ganze Tabelle, wie `readings` allein. Der Unterschied: pandas behält den Index
+neben den gewählten Spalten, SQL liefert nur, was du nennst.
+
+</SqlCompare>
 
 **Fazit:** `df["spalte"]` liefert eine Series, `df[["a", "b"]]` einen DataFrame mit den Spalten in
 der Reihenfolge deiner Liste. Nimm Klammern statt `df.spalte`: Sie funktionieren für jeden Namen und

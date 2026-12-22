@@ -5,6 +5,8 @@
 	import TryThis from '#lib/ui/TryThis.svelte';
 	import examples from './examples.ts';
 	import frames from './frames.ts';
+	import SqlCompare from '#lib/editor/SqlCompare.svelte';
+	import sql from './sql.ts';
 </script>
 
 Die Küche will nur die fünf größten Ernten. Du könntest alles sortieren und die Spitze abschneiden:
@@ -51,6 +53,14 @@ Die Rangspalte muss numerisch sein (oder ein Datum). Eine Textspalte löst einen
   Zeile 26?
 
 </TryThis>
+
+<SqlCompare pair={sql.top}>
+
+`nlargest(5, "kg")` ist `ORDER BY kg DESC LIMIT 5`. Der zweite Schlüssel, `harvest_id`,
+entscheidet Gleichstände so wie `nlargest` standardmäßig (`keep="first"`): Die Zeile, die zuerst
+kommt, gewinnt. Ohne ihn darf die Datenbank irgendeine der gleichauf liegenden Zeilen nehmen.
+
+</SqlCompare>
 
 **Fazit:** `nlargest(n, spalte)` und `nsmallest(n, spalte)` sind „sortieren, dann `head(n)`“ in einem
 Aufruf. `NaN` kommt nie in die Spitze, und `keep` entscheidet, was passiert, wenn ein Gleichstand über die

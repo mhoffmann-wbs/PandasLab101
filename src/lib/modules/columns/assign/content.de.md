@@ -5,6 +5,8 @@
 	import TryThis from '#lib/ui/TryThis.svelte';
 	import examples from './examples.ts';
 	import frames from './frames.ts';
+	import SqlCompare from '#lib/editor/SqlCompare.svelte';
+	import sql from './sql.ts';
 </script>
 
 Eine berechnete Series nützt erst, wenn sie in der Tabelle steht. Dafür gibt es zwei Wege, und sie
@@ -46,6 +48,14 @@ Spalten, und nur Bloomsdale und Tycho Early, beide mit einer Spanne von 8.0, sin
   landet: immer am Ende.
 
 </TryThis>
+
+<SqlCompare pair={sql.span}>
+
+`assign` ist `SELECT *` plus ein weiterer Ausdruck mit `AS`: alle Spalten und die neue am Ende.
+Keins von beiden ändert die gespeicherte Tabelle. `assign` gibt einen neuen DataFrame zurück, und
+ein `SELECT` liest nur.
+
+</SqlCompare>
 
 **Fazit:** `df["col"] = …` verändert die Tabelle, die du hast, `df.assign(col=…)` gibt dir eine neue.
 Nimm `assign` mit `lambda d: …` in Ketten, damit jeder Schritt die Tabelle so sieht, wie sie an

@@ -5,6 +5,8 @@
 	import TryThis from '#lib/ui/TryThis.svelte';
 	import examples from './examples.ts';
 	import frames from './frames.ts';
+	import SqlCompare from '#lib/editor/SqlCompare.svelte';
+	import sql from './sql.ts';
 </script>
 
 Eine boolesche Maske wählt Zeilen nach einer Bedingung. Manchmal weißt du stattdessen, _wo_ die
@@ -71,6 +73,15 @@ zusammen wählen: `readings.loc[readings["temp_c"] > 25, ["module_id", "temp_c"]
   kommen zurück?
 
 </TryThis>
+
+<SqlCompare pair={sql.slice}>
+
+`iloc[5:11]` zählt Positionen: ab Position 5 bis ausschließlich 11. In SQL ist das `OFFSET 5`
+(fünf Zeilen überspringen) und `LIMIT 6` (dann sechs nehmen). Positionen ergeben nur in einer festen
+Reihenfolge Sinn, darum sortiert die Abfrage zuerst nach `reading_id`. Ein Gegenstück zu `loc` gibt
+es in SQL nicht: Ohne Index filterst du mit `WHERE` auf einer Spalte.
+
+</SqlCompare>
 
 **Fazit:** `.loc` wählt nach Label und schließt das Ende eines Slices ein, `.iloc` wählt nach
 Position und schließt es aus. Nach einem Filter stimmen beide nicht mehr überein, entscheide dich

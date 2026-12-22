@@ -5,6 +5,8 @@
 	import TryThis from '#lib/ui/TryThis.svelte';
 	import examples from './examples.ts';
 	import frames from './frames.ts';
+	import SqlCompare from '#lib/editor/SqlCompare.svelte';
+	import sql from './sql.ts';
 </script>
 
 Zwei Messungen im Gewächshaus-Log haben eine Lücke. Platos Sensor fiel um 06:20 aus und
@@ -48,6 +50,14 @@ Was die Ausgabe zeigt:
 - Zeige nur die Zeilen, in denen `humidity_pct` eine Lücke hat.
 
 </TryThis>
+
+<SqlCompare pair={sql.gaps}>
+
+`isna()` ist `IS NULL`. Schreib nicht `= NULL`: Ein Vergleich mit `NULL` ist nie wahr, nicht
+einmal für `NULL` selbst, also liefert `WHERE temp_c = NULL` gar keine Zeilen. Beide Abfragen finden
+dieselben zwei Messungen: Kepler um 06:40 ohne CO₂ und Plato um 06:20 ohne Temperatur.
+
+</SqlCompare>
 
 **Fazit:** Ein fehlender Wert ist `NaN` (oder `pd.NA` bei nullable Typen), und eine Lücke macht aus
 einer Integer-Spalte eine Float-Spalte. Er ist nie gleich irgendetwas, teste also mit `isna()` /

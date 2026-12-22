@@ -5,6 +5,8 @@
 	import TryThis from '#lib/ui/TryThis.svelte';
 	import examples from './examples.ts';
 	import frames from './frames.ts';
+	import SqlCompare from '#lib/editor/SqlCompare.svelte';
+	import sql from './sql.ts';
 </script>
 
 Once you know where the gaps are, you have two choices: throw the affected rows away, or put
@@ -51,6 +53,14 @@ the other options:
   averages? Is 0 a good stand-in for "unknown"?
 
 </TryThis>
+
+<SqlCompare pair={sql.fill}>
+
+`fillna` is `COALESCE`: it returns the first argument that isn't `NULL`. SQL has no way to
+say "all columns, but this one filled", so you list every column and wrap the one to fill.
+`dropna(subset=["temp_c"])` is simply `WHERE temp_c IS NOT NULL`.
+
+</SqlCompare>
 
 **Takeaway:** `dropna` removes rows with gaps (`subset` and `how` decide which), `fillna` puts a value
 in (a dict fills per column), and `ffill`/`bfill` carry a neighbour over, which only suits ordered

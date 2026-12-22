@@ -5,6 +5,8 @@
 	import TryThis from '#lib/ui/TryThis.svelte';
 	import examples from './examples.ts';
 	import frames from './frames.ts';
+	import SqlCompare from '#lib/editor/SqlCompare.svelte';
+	import sql from './sql.ts';
 </script>
 
 Das Erntelog listet die Ernten in der Reihenfolge, in der sie eingetragen wurden. Die Küche will sie
@@ -53,6 +55,15 @@ ursprüngliche Reihenfolge behalten, gib `kind="stable"` an.
   4 oder 11, kommt zuerst? Warum?
 
 </TryThis>
+
+<SqlCompare pair={sql.byGrade}>
+
+Mehrere Schlüssel mit eigener Richtung sind `ORDER BY grade, kg DESC`. Der Haken ist die Ernte
+ohne Güteklasse: pandas stellt `NaN` in beiden Richtungen ans Ende, die Datenbanken sind sich aber
+nicht einig, wohin `NULL` kommt. `NULLS LAST` legt es in PostgreSQL und SQLite fest; MySQL kennt das
+nicht, dort sortiert zuerst `grade IS NULL` (falsch vor wahr).
+
+</SqlCompare>
 
 **Fazit:** `sort_values` nimmt eine Liste von Schlüsseln; der erste entscheidet, die folgenden lösen
 Gleichstände auf. Gib jedem Schlüssel sein eigenes `ascending`. `NaN` kommt ans Ende (oder mit

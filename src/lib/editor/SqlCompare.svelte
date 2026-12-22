@@ -11,6 +11,7 @@
 	import { currentLang, t } from '#lib/i18n/index.ts';
 	import type { SqlPair } from '#lib/sql/pair.ts';
 	import { sqlView } from '#lib/sql/view.svelte.ts';
+	import DialectSwitch from '#lib/ui/DialectSwitch.svelte';
 	import SqlPanel from './SqlPanel.svelte';
 
 	hljs.registerLanguage('python', python);
@@ -24,6 +25,8 @@
 	<section class="compare">
 		<div class="head">
 			<h2>{t(lang, 'sqlView.heading')}</h2>
+			<!-- The header's dialect switch is hidden on narrow screens (layout); this one stands in. -->
+			<div class="dialect"><DialectSwitch label={t(lang, 'dialect.label')} /></div>
 			<button type="button" class="hide" onclick={() => sqlView.set(false)}>
 				{t(lang, 'sqlView.hide')}
 			</button>
@@ -63,9 +66,20 @@
 	}
 	.head {
 		display: flex;
-		align-items: baseline;
-		justify-content: space-between;
-		gap: 1rem;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.5rem 1rem;
+	}
+	.head h2 {
+		flex: 1;
+	}
+	.dialect {
+		display: none;
+	}
+	@media (max-width: 640px) {
+		.dialect {
+			display: block;
+		}
 	}
 	h2 {
 		font-size: 1rem !important;

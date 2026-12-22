@@ -1,5 +1,6 @@
 // Accessibility audit with axe-core (WCAG 2 A/AA + best practices) in headless Chrome.
 // Usage: node scripts/a11y-audit.mjs <baseUrl> <light|dark> <paths...>  → JSON summary of violations
+// SQL=on audits with the pandas ↔ SQL toggle switched on (the SQL boxes open).
 import { spawn } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 const [base, theme, ...paths] = process.argv.slice(2);
@@ -57,6 +58,8 @@ for (const p of paths) {
 	await sleep(1800);
 	if (theme === 'light' || theme === 'dark')
 		await evaluate(`document.documentElement.dataset.theme='${theme}'`);
+	if (process.env.SQL === 'on')
+		await evaluate(`document.querySelector('header button[aria-pressed="false"]')?.click()`);
 	await evaluate(`document.querySelectorAll('details').forEach(d => d.open = true)`);
 	await sleep(300);
 	await evaluate(axe);

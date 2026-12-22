@@ -5,6 +5,8 @@
 	import TryThis from '#lib/ui/TryThis.svelte';
 	import examples from './examples.ts';
 	import frames from './frames.ts';
+	import SqlCompare from '#lib/editor/SqlCompare.svelte';
+	import sql from './sql.ts';
 </script>
 
 A computed Series is only useful once it sits in the table. There are two ways to put it there, and
@@ -46,6 +48,13 @@ and Tycho Early, both with a range of 8.0, are `wide`.
   lands: always at the end.
 
 </TryThis>
+
+<SqlCompare pair={sql.span}>
+
+`assign` is `SELECT *` plus one more expression with `AS`: all columns, and the new one at the end.
+Neither changes the stored table. `assign` returns a new DataFrame, and a `SELECT` only reads.
+
+</SqlCompare>
 
 **Takeaway:** `df["col"] = …` changes the table you have, `df.assign(col=…)` gives you a new one.
 Use `assign` with a `lambda d: …` in chains, so each step sees the table as it is at that point.

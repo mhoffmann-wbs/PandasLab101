@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { sqlRows } from '#lib/sql/engines/node.ts';
 import { hasVenvPython, runSnippet } from '#lib/python/testing.ts';
 import examples from './examples.ts';
 
@@ -48,4 +49,13 @@ describe.skipIf(!hasVenvPython())('cleaning/missing', () => {
 			run('print(readings[readings["humidity_pct"].isna()]["reading_id"].tolist())').trim()
 		).toBe('[27]');
 	});
+});
+
+describe('cleaning/missing: SQL', () => {
+	it.each(['postgres', 'sqlite'] as const)(
+		'%s: the SQL comparison: = NULL matches no row',
+		async (d) => {
+			expect(await sqlRows(d, 'SELECT COUNT(*) FROM readings WHERE temp_c = NULL')).toEqual([[0]]);
+		}
+	);
 });

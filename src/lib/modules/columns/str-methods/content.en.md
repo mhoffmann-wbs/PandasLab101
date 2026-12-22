@@ -5,6 +5,8 @@
 	import TryThis from '#lib/ui/TryThis.svelte';
 	import examples from './examples.ts';
 	import frames from './frames.ts';
+	import SqlCompare from '#lib/editor/SqlCompare.svelte';
+	import sql from './sql.ts';
 </script>
 
 The crew writes a short log entry for every event. You want only the entries about Aristarchus
@@ -57,6 +59,15 @@ Missing values are not a problem: `.str` methods keep `NaN` where there is no te
 - Use the mask as a filter for entries that mention `kg`: which one is it?
 
 </TryThis>
+
+<SqlCompare pair={sql.variety}>
+
+Many `.str` methods have a SQL function of the same idea: `str.lower()` is `LOWER()`,
+`str.len()` is `LENGTH()`, `str.replace()` is `REPLACE()`. Names and details differ between
+databases, though. For `str.contains` there is `LIKE '%ARI%'`, which ignores upper and lower case in
+SQLite but not in PostgreSQL.
+
+</SqlCompare>
 
 **Takeaway:** `.str` runs a string method on every value of a column. `contains` gives a boolean
 mask, `NaN` stays missing, and the pattern of `contains` is a regular expression unless you pass

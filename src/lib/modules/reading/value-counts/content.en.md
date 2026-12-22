@@ -5,6 +5,8 @@
 	import TryThis from '#lib/ui/TryThis.svelte';
 	import examples from './examples.ts';
 	import frames from './frames.ts';
+	import SqlCompare from '#lib/editor/SqlCompare.svelte';
+	import sql from './sql.ts';
 </script>
 
 Every harvest in Selene gets a grade: A, B or C. How many harvests of each grade are there? You
@@ -42,6 +44,15 @@ with `dropna=False`, adds a row `NaN` with a count of 1. So the 15 rows are acco
   `harvests["grade"].unique()` lists them in order of appearance, `nan` included.
 
 </TryThis>
+
+<SqlCompare pair={sql.grades}>
+
+`value_counts()` is `GROUP BY` plus `COUNT(*)`, sorted by the count. pandas leaves the harvest
+without a grade out by default (`dropna=True`). `GROUP BY` doesn't: it puts all `NULL`s into a group
+of their own, so without the `WHERE` line you get a fourth row with an empty grade and a count of 1.
+In pandas the grades become the index of the result; in SQL they are an ordinary column.
+
+</SqlCompare>
 
 **Takeaway:** `value_counts()` turns a column into a frequency table: values in the index, counts
 as values, most frequent first. Missing values are dropped unless you pass `dropna=False`, so

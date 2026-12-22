@@ -5,6 +5,8 @@
 	import TryThis from '#lib/ui/TryThis.svelte';
 	import examples from './examples.ts';
 	import frames from './frames.ts';
+	import SqlCompare from '#lib/editor/SqlCompare.svelte';
+	import sql from './sql.ts';
 </script>
 
 Warm allein ist kein Problem. Warm und trocken zugleich schon: Die Pflanzen verlieren dann schnell
@@ -61,6 +63,16 @@ Dasselbe gilt für `not`. Nimm `&`, `|`, `~`, sobald eine Series im Spiel ist.
 
 Viele Werte mit `|` aufzuzählen wird lang. Das nächste Modul zeigt einen kürzeren Weg für den Fall
 „einer dieser Werte“.
+
+<SqlCompare pair={sql.notWarm}>
+
+`&`, `|` und `~` sind `AND`, `OR` und `NOT`, und SQL braucht keine zusätzlichen Klammern: Seine
+Vergleiche binden stärker als `AND`. Pass aber beim `NOT` auf. pandas beantwortet `NaN > 22` mit
+`False`, `~` macht daraus `True`, und Platos Aussetzer ist unter den 15 Zeilen. In SQL ist
+`NULL > 22` unbekannt, und `NOT` unbekannt bleibt unbekannt, also liefert `WHERE NOT (temp_c > 22)`
+allein nur 14 Zeilen. Das `OR temp_c IS NULL` holt die fehlende Zeile zurück.
+
+</SqlCompare>
 
 **Fazit:** Verbinde Masken mit `&`, `|` und `~` und setz jeden Vergleich in eigene Klammern, denn
 `&` und `|` binden stärker als Vergleiche. `and`, `or` und `not` lösen bei einer Series einen

@@ -5,6 +5,8 @@
 	import TryThis from '#lib/ui/TryThis.svelte';
 	import examples from './examples.ts';
 	import frames from './frames.ts';
+	import SqlCompare from '#lib/editor/SqlCompare.svelte';
+	import sql from './sql.ts';
 </script>
 
 Kepler and Plato are the two modules lit by light pipes instead of LEDs. With what you know so far you would write `(readings["module_id"] == "KEP") | (readings["module_id"] == "PLA")`.
@@ -54,6 +56,14 @@ reading of 21.9 °C.
 - Pass a plain string, `readings["module_id"].isin("KEP")`, and read the `TypeError`: `isin` wants a list.
 
 </TryThis>
+
+<SqlCompare pair={sql.mild}>
+
+`isin` is `IN` with a list, `between` is `BETWEEN … AND …`. Both include their limits, as
+pandas' default `inclusive="both"` does: the readings at exactly 21.8 and 22.2 °C are in the
+result.
+
+</SqlCompare>
 
 **Takeaway:** `isin([...])` replaces a chain of `==` with `|`, and `between(a, b)` replaces a pair
 of `>=` and `<=` with `&`. Both return a boolean mask, both are `False` for `NaN`, and `between`

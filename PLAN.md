@@ -74,8 +74,8 @@ written to CSV and SQL like the rest. Its 2041-03-14 06:00 rows equal `readings`
   match.
 - **viz/**: `FrameView` (one step table, rows keyed by id with `animate:flip`) and `StepPlayer` (code highlight,
   step chips, explanation, back/next/play, live editing), modelled on SQLLab's.
-- **SQL toggle**: a global store (`view.svelte.ts`: pandas | pandas + SQL). An example may be `{ pandas, sql }` (the
-  `sql` a `SqlSnippet`); the crosscheck also compares the SQL result on PGlite and SQLite with pandas'. Dialect notes
+- **SQL toggle** (done): a global store (`sql/view.svelte.ts`). A module's `sql.ts` holds `{ pandas, sql }` pairs (the
+  `sql` a `SqlSnippet`); `sql/pairs.test.ts` compares the SQL result on PGlite and SQLite with pandas'. Dialect notes
   in `sql/dialects/features.ts`, each checked in `engines.test.ts`. The header shows the dialect switch only while
   the toggle is on.
 - **Missions**: `{ id, story, goals, hints, success, start }`; a goal is a reference pandas expression; your code's
@@ -182,7 +182,21 @@ written to CSV and SQL like the rest. Its 2041-03-14 06:00 rows equal `readings`
 - [x] Check both languages, both themes, `W=500`; a11y audit light + dark at zero violations (long step-player
       code now wraps instead of scrolling)
 
-### Phase 5 – pandas ↔ SQL toggle (view store, `{ pandas, sql }` examples, crosscheck against PGlite/SQLite)
+### Phase 5 – pandas ↔ SQL toggle ✅ (2026-12-23)
+
+- [x] `sql/view.svelte.ts` (toggle, persisted), header `SqlToggle`; the dialect switch shows only while it is on
+      (below 640 px it moves into each SQL box, the header has no room)
+- [x] A module's `sql.ts` holds `{ pandas, sql, index?, ordered? }` pairs (`sql/pair.ts`); `<SqlCompare>` shows the
+      pandas expression, the explanation and a runnable `SqlPanel` while the toggle is on, else one button that
+      turns it on. `sql/pairs.test.ts` evaluates the pandas side in `.venv` and runs the SQL on PGlite, SQLite and
+      the MySQL equivalent; rows, column names and (with ORDER BY) order must match. The registry test covers the
+      pandas side's docs links
+- [x] One comparison in 20 modules of chapters 1–5 (not chapter 0, `read-csv`, `read-csv-options`, `coerce`,
+      `sort-index`: no honest SQL counterpart). SQL claims the pair doesn't prove are pinned in the module tests
+      (`sqlRows` from `sql/engines/node.ts`): `NOT` drops a NULL row, `GROUP BY` keeps a NULL group, `= NULL`
+      matches nothing, `LIKE` case in SQLite vs PostgreSQL
+- [x] Python panel buttons wrap at narrow widths; a11y audit light + dark, toggle off and on (`SQL=on`), zero
+      violations
 
 ### Phase 6 – Missions + sandbox (DataFrame results from Pyodide, frame compare, progress in localStorage)
 
@@ -232,3 +246,6 @@ written to CSV and SQL like the rest. Its 2041-03-14 06:00 rows equal `readings`
   planting with groupby (chapter 6)
 - `sorting/rank`: rank within groups with `groupby(...)["kg"].rank()`; `rank(method="first") == 1`
 - `sorting/sort-index`: `reset_index()` after a groupby aggregate; `sort_index(axis=1)`
+- SQL comparisons: `str-methods` with `LIKE` / `ILIKE` for `str.contains`; `where` with `np.where` ↔ `CASE … ELSE`;
+  `rank` with `DENSE_RANK()`;
+  `inspect` with `describe()` ↔ `COUNT`/`AVG`/`MIN`/`MAX`

@@ -5,6 +5,8 @@
 	import TryThis from '#lib/ui/TryThis.svelte';
 	import examples from './examples.ts';
 	import frames from './frames.ts';
+	import SqlCompare from '#lib/editor/SqlCompare.svelte';
+	import sql from './sql.ts';
 </script>
 
 In der Packliste stehen zwei Hefe-Zeilen für Lieferung S-0008: gleiche Menge, gleiches Datum, gleiche
@@ -48,6 +50,14 @@ Jetzt stimmen die Zeilen in jeder Spalte überein, und die zweite fliegt raus. I
   Hefe-Zeilen.
 
 </TryThis>
+
+<SqlCompare pair={sql.planting}>
+
+`drop_duplicates` auf den gewählten Spalten ist `SELECT DISTINCT`: Die 15 Ernten stammen aus 8
+Pflanzungen. Der Unterschied: `drop_duplicates` behält ganze Zeilen und ihren Index (mit `keep`
+wählst du, welche der Dubletten), `DISTINCT` behält nur die Spalten, die du auswählst.
+
+</SqlCompare>
 
 **Fazit:** `duplicated()` markiert Wiederholungen, `drop_duplicates()` entfernt sie. Text muss exakt
 übereinstimmen, bereinige also zuerst Groß-/Kleinschreibung und Leerzeichen. `subset` wählt die

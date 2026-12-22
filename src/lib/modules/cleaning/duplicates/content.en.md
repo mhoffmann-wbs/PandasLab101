@@ -5,6 +5,8 @@
 	import TryThis from '#lib/ui/TryThis.svelte';
 	import examples from './examples.ts';
 	import frames from './frames.ts';
+	import SqlCompare from '#lib/editor/SqlCompare.svelte';
+	import sql from './sql.ts';
 </script>
 
 The packing list has two yeast lines for shipment S-0008: same quantity, same date, same note. Someone
@@ -46,6 +48,14 @@ Now the rows match on every column, and the second one is dropped. In pandas:
   yeast lines.
 
 </TryThis>
+
+<SqlCompare pair={sql.planting}>
+
+`drop_duplicates` on the selected columns is `SELECT DISTINCT`: the 15 harvests come from 8
+plantings. The difference: `drop_duplicates` keeps whole rows and their index (with `keep` you
+choose which one of the duplicates), `DISTINCT` keeps only the columns you select.
+
+</SqlCompare>
 
 **Takeaway:** `duplicated()` marks repeats and `drop_duplicates()` removes them. Text must match
 exactly, so clean case and spaces first. `subset` picks the columns that count, and `keep` picks

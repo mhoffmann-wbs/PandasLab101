@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { sqlRows } from '#lib/sql/engines/node.ts';
 import { hasVenvPython, runSnippet } from '#lib/python/testing.ts';
 import examples from './examples.ts';
 
@@ -76,4 +77,15 @@ describe.skipIf(!hasVenvPython())('selecting/combining-masks', () => {
 			).trim()
 		).toBe('12');
 	});
+});
+
+describe('selecting/combining-masks: SQL', () => {
+	it.each(['postgres', 'sqlite'] as const)(
+		'%s: the SQL comparison: NOT alone drops Plato’s NULL row (14 rows instead of 15)',
+		async (d) => {
+			expect(await sqlRows(d, 'SELECT COUNT(*) FROM readings WHERE NOT (temp_c > 22)')).toEqual([
+				[14]
+			]);
+		}
+	);
 });

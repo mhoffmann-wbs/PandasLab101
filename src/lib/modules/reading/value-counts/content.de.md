@@ -5,6 +5,8 @@
 	import TryThis from '#lib/ui/TryThis.svelte';
 	import examples from './examples.ts';
 	import frames from './frames.ts';
+	import SqlCompare from '#lib/editor/SqlCompare.svelte';
+	import sql from './sql.ts';
 </script>
 
 Jede Ernte in Selene bekommt eine Güteklasse: A, B oder C. Wie viele Ernten gibt es pro Klasse? Du
@@ -45,6 +47,16 @@ erklärt.
   inklusive `nan`.
 
 </TryThis>
+
+<SqlCompare pair={sql.grades}>
+
+`value_counts()` ist `GROUP BY` plus `COUNT(*)`, sortiert nach der Anzahl. pandas lässt die Ernte
+ohne Güteklasse standardmäßig weg (`dropna=True`). `GROUP BY` nicht: Es steckt alle `NULL`-Werte in
+eine eigene Gruppe, ohne die `WHERE`-Zeile bekommst du also eine vierte Zeile mit leerer Güteklasse
+und der Anzahl 1. In pandas werden die Güteklassen zum Index des Ergebnisses, in SQL sind sie eine
+gewöhnliche Spalte.
+
+</SqlCompare>
 
 **Fazit:** `value_counts()` macht aus einer Spalte eine Häufigkeitstabelle: Werte im Index, Anzahlen
 als Werte, der häufigste zuerst. Fehlende Werte fallen weg, außer du übergibst `dropna=False`.

@@ -5,6 +5,8 @@
 	import TryThis from '#lib/ui/TryThis.svelte';
 	import examples from './examples.ts';
 	import frames from './frames.ts';
+	import SqlCompare from '#lib/editor/SqlCompare.svelte';
+	import sql from './sql.ts';
 </script>
 
 Kepler und Plato sind die beiden Module, die über Lichtleiter statt LEDs beleuchtet werden. Mit dem,
@@ -57,6 +59,14 @@ Bereich nur die eine Messung mit 21,9 °C.
   `isin` will eine Liste.
 
 </TryThis>
+
+<SqlCompare pair={sql.mild}>
+
+`isin` ist `IN` mit einer Liste, `between` ist `BETWEEN … AND …`. Beide schließen ihre Grenzen
+ein, wie pandas' Standard `inclusive="both"`: Die Messungen mit genau 21,8 und 22,2 °C sind im
+Ergebnis.
+
+</SqlCompare>
 
 **Fazit:** `isin([...])` ersetzt eine Kette aus `==` mit `|`, und `between(a, b)` ersetzt ein Paar
 aus `>=` und `<=` mit `&`. Beide liefern eine boolesche Maske, beide sind für `NaN` `False`, und
