@@ -1,8 +1,9 @@
 <!-- Dev-only test bench for the step player (404 in production builds). -->
 <script lang="ts">
 	import StepPlayer from '#lib/viz/StepPlayer.svelte';
+	import type { StepKind } from '#lib/frame/run.ts';
 
-	const cases: [string, string, ('result' | 'filter' | 'sort' | 'compute' | 'count')?][] = [
+	const cases: [string, string, (StepKind | 'result')?][] = [
 		['value_counts', 'harvests["grade"].value_counts()', 'count'],
 		['value_counts with NaN', 'shipments["arrived"].value_counts(normalize=True)', 'count'],
 		['value_counts result', 'plantings["crop_id"].value_counts()', 'result'],
@@ -25,6 +26,19 @@
 		['Reduction in a mask', 'readings[readings["temp_c"] > readings["temp_c"].mean()]'],
 		['Scalar', 'readings["temp_c"].mean()', 'result'],
 		['Precedence pitfall', 'readings[readings["temp_c"] > 22 & readings["humidity_pct"] < 70]'],
+		['str methods', 'earth_manifest["Item"].str.strip().str.lower()', 'compute'],
+		['where', 'readings["temp_c"].where(readings["temp_c"] < 30)', 'compute'],
+		['map with a dict', 'harvests["grade"].map({"A": 3, "B": 2, "C": 1})', 'compute'],
+		['isna().sum()', 'readings.isna().sum()', 'reduce'],
+		['dropna subset', 'readings.dropna(subset=["co2_ppm"])', 'dropna'],
+		['fillna on a frame', 'readings.fillna({"co2_ppm": 0, "temp_c": 20.0})', 'fill'],
+		['drop_duplicates', 'harvests.drop_duplicates(subset="planting_id")', 'dedupe'],
+		['rename', 'earth_manifest.rename(columns={"Shipment No": "shipment_no"})', 'rename'],
+		['drop columns', 'readings.drop(columns=["reading_id", "taken_at"])', 'drop'],
+		['to_numeric coerce', 'pd.to_numeric(earth_manifest["Qty"], errors="coerce")', 'compute'],
+		['nlargest', 'harvests.nlargest(5, "kg")', 'nlargest'],
+		['rank', 'harvests["kg"].rank(method="min", ascending=False)', 'compute'],
+		['reset_index', 'readings.nlargest(3, "temp_c").reset_index(drop=True)', 'reset_index'],
 		['Unsupported', 'readings.groupby("module_id")["temp_c"].mean()']
 	];
 </script>

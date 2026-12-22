@@ -151,6 +151,68 @@ export default {
 	'step.explainResultScalar': 'Das Ergebnis: ein einzelner Wert, {v}.',
 	'step.explainResultRow':
 		'Das Ergebnis: eine Zeile als Series. Ihr Index enthält die Spaltennamen; der dtype {dtype} passt zu allen ihren Werten.',
+	'frame.removed': 'entfernt',
+	'frame.changed': 'gefüllt',
+	'step.explainStrCase':
+		'Ändert die Groß- und Kleinschreibung jedes Texts; ein fehlender Wert (NaN) bleibt NaN.',
+	'step.explainStrStrip':
+		'Entfernt Leerzeichen (oder die angegebenen Zeichen) am Anfang und Ende jedes Texts.',
+	'step.explainStrLen':
+		'Zählt die Zeichen jedes Texts. Ein fehlender Wert bleibt NaN, deshalb ist das Ergebnis float64.',
+	'step.explainStrTest':
+		'True, wo der Text passt: {t} Zeilen. Ein fehlender Wert (NaN) ergibt False.',
+	'step.explainStrReplace':
+		'Ersetzt das Muster in jedem Text; Texte ohne das Muster bleiben, wie sie sind.',
+	'step.explainStrSlice':
+		'Schneidet Zeichen nach Position aus jedem Text, wie beim Slicen eines Python-Strings.',
+	'step.explainWhere':
+		'Behält jeden Wert, wo die Bedingung True ist, und ersetzt ihn, wo sie False ist: {k} ersetzt.',
+	'step.explainMask':
+		'Das Gegenteil von where: ersetzt jeden Wert, wo die Bedingung True ist: {k} ersetzt.',
+	'step.explainMapDict':
+		'Schlägt jeden Wert im Dict nach. Ein Wert, der kein Schlüssel ist, wird NaN.',
+	'step.explainApply':
+		'Ruft die Funktion einmal pro Wert auf, in reinem Python. Das klappt mit allem, ist aber viel langsamer als eine vektorisierte Operation auf der ganzen Spalte.',
+	'step.explainFillna': 'Setzt den Wert an die Stelle jedes NaN: {k} gefüllt.',
+	'step.explainFfill':
+		'Füllt jedes NaN mit dem letzten Wert darüber: {k} gefüllt. Eine Lücke ganz oben bleibt NaN.',
+	'step.explainBfill':
+		'Füllt jedes NaN mit dem nächsten Wert darunter: {k} gefüllt. Eine Lücke ganz unten bleibt NaN.',
+	'step.explainFillFrame':
+		'Füllt {k} fehlende Zellen (hervorgehoben). Spalten ohne Lücke behalten ihren dtype.',
+	'step.explainAstype': 'Wandelt jeden Wert in den dtype {dtype} um.',
+	'step.explainRound':
+		'Rundet jeden Wert. Genau in der Mitte geht es zum geraden Nachbarn, 2.5 wird also 2.0.',
+	'step.explainAbs': 'Entfernt das Vorzeichen jedes Werts.',
+	'step.explainRank':
+		'Gibt jedem Wert seinen Platz in der Reihenfolge. Gleiche Werte teilen sich einen Platz, wie method= es sagt; NaN bleibt NaN, außer na_option= platziert es.',
+	'step.explainToNumeric':
+		'Macht aus Text Zahlen. Mit errors="coerce" wird Text, der keine Zahl ist, zu NaN: {k} NaN im Ergebnis.',
+	'step.explainDuplicated':
+		'True, wo die Zeile eine andere wiederholt: {t} Zeilen. Zeilen gleicher Farbe sind gleich.',
+	'step.explainIsnaFrame': 'Ein True/False für jede Zelle: True, wo der Wert fehlt. {t} Zellen.',
+	'step.explainNotnaFrame':
+		'Ein True/False für jede Zelle: True, wo ein Wert vorhanden ist. {t} Zellen.',
+	'step.explainDropna': 'Behält die Zeilen ohne fehlenden Wert: {k} von {n}.',
+	'step.explainDropnaSubset': 'Nur die hervorgehobenen Spalten zählen.',
+	'step.explainDropnaAll': 'how="all": Eine Zeile fällt nur weg, wenn alle ihre Werte fehlen.',
+	'step.explainDedupe':
+		'Zeilen gleicher Farbe sind gleich. Die erste jeder Gruppe bleibt, die Wiederholungen fallen weg: {k} von {n} Zeilen bleiben.',
+	'step.explainDedupeSubset': 'Nur die hervorgehobenen Spalten werden verglichen.',
+	'step.explainRename': 'Neue Spaltennamen: {names}. Die Werte bleiben, wie sie sind.',
+	'step.explainDropColumns': 'Entfernt die Spalten {names}.',
+	'step.explainDropRows':
+		'Entfernt die Zeilen mit den angegebenen Labels: {k} von {n} Zeilen bleiben.',
+	'step.explainNlargest':
+		'Ordnet die Zeilen nach {keys}, größte zuerst, und behält die ersten {k}. Fehlende Werte (NaN) zählen nie.',
+	'step.explainNsmallest':
+		'Ordnet die Zeilen nach {keys}, kleinste zuerst, und behält die ersten {k}. Fehlende Werte (NaN) zählen nie.',
+	'step.explainSortIndex': 'Sortiert die Zeilen nach ihren Index-Labels.',
+	'step.explainResetIndex': 'Ein frischer Index 0, 1, 2, …; der alte Index wird zur Spalte {name}.',
+	'step.explainResetIndexDrop':
+		'Ein frischer Index 0, 1, 2, …; der alte Index wird verworfen (drop=True).',
+	'step.explainReduceFrame':
+		'.{op}() reduziert jede Spalte auf einen Wert: eine Series mit den Spaltennamen als Index.',
 	'module.docs': 'pandas-Dokumentation',
 	'docs.reference': 'API-Referenz',
 	'docs.guide': 'User Guide',

@@ -114,7 +114,9 @@ describe('errors', () => {
 			'pd.read_csv("readings.csv")',
 			'x = readings',
 			'readings\nreadings',
-			'readings["temp_c"].round(1)',
+			'readings["temp_c"].clip(20, 25)',
+			'readings.nlargest(3, ["humidity_pct", "temp_c"])',
+			'readings["temp_c"].map(str)',
 			'readings[readings["temp_c"] > 22] if True else 0'
 		])
 			expect(fails(code).kind, code).toBe('unsupported');

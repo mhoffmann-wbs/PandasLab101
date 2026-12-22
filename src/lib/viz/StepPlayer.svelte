@@ -66,7 +66,16 @@
 	});
 
 	const count = (s: Step, v: boolean) =>
-		s.out.kind === 'series' ? s.out.values.filter((x) => x === v).length : 0;
+		s.out.kind === 'series'
+			? s.out.values.filter((x) => x === v).length
+			: s.out.kind === 'frame'
+				? s.out.columns.reduce((a, c) => a + c.values.filter((x) => x === v).length, 0)
+				: 0;
+	/** Rows whose value the step changed (first operand column vs result column). */
+	const changedRows = (s: Step) =>
+		s.view.rows.filter((r) => r.cells[0] !== r.cells[r.cells.length - 1]).length;
+	const nullsOut = (s: Step) =>
+		s.out.kind === 'series' ? s.out.values.filter((x) => x === null).length : 0;
 
 	function explain(s: Stage, r: FrameRun): string[] {
 		const step = s.step;
@@ -128,10 +137,69 @@
 						return [t(lang, 'step.explainArith')];
 					case 'isna':
 					case 'isnull':
+						if (step.out.kind === 'frame') return [t(lang, 'step.explainIsnaFrame', { t: tr })];
 						return [t(lang, 'step.explainIsna', { t: tr })];
 					case 'notna':
 					case 'notnull':
+						if (step.out.kind === 'frame') return [t(lang, 'step.explainNotnaFrame', { t: tr })];
 						return [t(lang, 'step.explainNotna', { t: tr })];
+					case 'str.lower':
+					case 'str.upper':
+					case 'str.title':
+					case 'str.capitalize':
+						return [t(lang, 'step.explainStrCase')];
+					case 'str.strip':
+					case 'str.lstrip':
+					case 'str.rstrip':
+						return [t(lang, 'step.explainStrStrip')];
+					case 'str.len':
+						return [t(lang, 'step.explainStrLen')];
+					case 'str.contains':
+					case 'str.startswith':
+					case 'str.endswith':
+						return [t(lang, 'step.explainStrTest', { t: tr })];
+					case 'str.replace':
+						return [t(lang, 'step.explainStrReplace')];
+					case 'str.slice':
+					case 'str.get':
+						return [t(lang, 'step.explainStrSlice')];
+					case 'where':
+					case 'mask': {
+						// The condition is the view's second column.
+						const k = step.view.rows.filter((x) => x.cells[1] === (step.op === 'mask')).length;
+						return [t(lang, step.op === 'where' ? 'step.explainWhere' : 'step.explainMask', { k })];
+					}
+					case 'map':
+						return [
+							t(
+								lang,
+								text(step.span).includes('lambda') ? 'step.explainApply' : 'step.explainMapDict'
+							)
+						];
+					case 'apply':
+						return [t(lang, 'step.explainApply')];
+					case 'fillna':
+						return [t(lang, 'step.explainFillna', { k: changedRows(step) })];
+					case 'ffill':
+						return [t(lang, 'step.explainFfill', { k: changedRows(step) })];
+					case 'bfill':
+						return [t(lang, 'step.explainBfill', { k: changedRows(step) })];
+					case 'astype':
+						return [
+							t(lang, 'step.explainAstype', {
+								dtype: step.out.kind === 'series' ? step.out.dtype : ''
+							})
+						];
+					case 'round':
+						return [t(lang, 'step.explainRound')];
+					case 'abs':
+						return [t(lang, 'step.explainAbs')];
+					case 'rank':
+						return [t(lang, 'step.explainRank')];
+					case 'to_numeric':
+						return [t(lang, 'step.explainToNumeric', { k: nullsOut(step) })];
+					case 'duplicated':
+						return [t(lang, 'step.explainDuplicated', { t: tr })];
 					case 'between':
 						return [t(lang, 'step.explainBetween', { t: tr })];
 					case 'isin':
@@ -159,6 +227,7 @@
 			case 'tail':
 				return [t(lang, 'step.explainTail', { k })];
 			case 'sort': {
+				if (step.op === 'sort_index') return [t(lang, 'step.explainSortIndex')];
 				const keys = step.keys!.map((x) => x.name || 'values').join(', ');
 				const lines = [t(lang, 'step.explainSort', { keys })];
 				const keyCols = step.view.columns.flatMap((c, j) => (c.role === 'key' ? [j] : []));
@@ -195,8 +264,49 @@
 					lines.push(t(lang, 'step.explainValueCountsNaN'));
 				return lines;
 			}
+			case 'dropna': {
+				const lines = [t(lang, 'step.explainDropna', { k, n })];
+				if (step.view.columns.some((c) => c.role === 'used'))
+					lines.push(t(lang, 'step.explainDropnaSubset'));
+				if (text(step.span).includes('"all"')) lines.push(t(lang, 'step.explainDropnaAll'));
+				return lines;
+			}
+			case 'fill': {
+				const filled = step.view.rows.reduce((a, x) => a + (x.changed?.length ?? 0), 0);
+				const key =
+					step.op === 'ffill'
+						? 'step.explainFfill'
+						: step.op === 'bfill'
+							? 'step.explainBfill'
+							: 'step.explainFillFrame';
+				return [t(lang, key, { k: filled })];
+			}
+			case 'dedupe': {
+				const lines = [t(lang, 'step.explainDedupe', { k, n })];
+				if (step.view.columns.some((c) => c.role === 'used'))
+					lines.push(t(lang, 'step.explainDedupeSubset'));
+				return lines;
+			}
+			case 'rename':
+				return [t(lang, 'step.explainRename', { names: step.names!.join(', ') })];
+			case 'drop':
+				return step.names!.length
+					? [t(lang, 'step.explainDropColumns', { names: step.names!.join(', ') })]
+					: [t(lang, 'step.explainDropRows', { k, n })];
+			case 'nlargest':
+				return [
+					t(lang, step.op === 'nsmallest' ? 'step.explainNsmallest' : 'step.explainNlargest', {
+						keys: step.keys!.map((x) => x.name || 'values').join(', '),
+						k
+					})
+				];
+			case 'reset_index':
+				return step.names!.length
+					? [t(lang, 'step.explainResetIndex', { name: step.names![0] })]
+					: [t(lang, 'step.explainResetIndexDrop')];
 			case 'reduce': {
 				const out = step.out;
+				if (out.kind === 'series') return [t(lang, 'step.explainReduceFrame', { op: step.op! })];
 				const v = out.kind === 'scalar' ? formatScalar(out.value, out.dtype) : '';
 				if (step.op === 'count') return [t(lang, 'step.explainCount', { v })];
 				return [t(lang, 'step.explainReduce', { op: step.op!, v })];

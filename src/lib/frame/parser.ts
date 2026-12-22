@@ -1,4 +1,4 @@
-// A parser for the Python expression subset the teaching engine shows: names, literals, lists,
+// A parser for the Python expression subset the teaching engine shows: names, literals, lists, dicts,
 // attribute access, calls (with keyword arguments), subscripts (with slices and `a, b` tuples),
 // arithmetic, comparisons (chained, as in Python), & | ~, and / or / not, and one-parameter lambdas.
 // One expression; it may span lines inside brackets, as in a method chain wrapped in parentheses.
@@ -24,6 +24,7 @@ export type Expr = { span: Span } & (
 	| { type: 'str'; value: string }
 	| { type: 'const'; value: boolean | null }
 	| { type: 'list'; items: Expr[] }
+	| { type: 'dict'; entries: { key: Expr; value: Expr }[] }
 	| { type: 'tuple'; items: Expr[] }
 	| { type: 'attr'; object: Expr; name: string; nameSpan: Span }
 	| { type: 'call'; func: Expr; args: Expr[]; kwargs: { name: string; value: Expr }[] }
@@ -484,7 +485,24 @@ class Parser {
 			this.next();
 			return { type: 'list', items, span: this.span(start) };
 		}
-		if (this.isOp('{')) throw new TeachError('unsupported', 'dicts and sets');
+		if (this.isOp('{')) {
+			this.next();
+			const entries: { key: Expr; value: Expr }[] = [];
+			while (!this.isOp('}')) {
+				if (this.isOp('**')) throw new TeachError('unsupported', '**unpacking in a dict');
+				const key = this.expr();
+				if (!this.isOp(':')) {
+					if (this.isKw('for')) throw new TeachError('unsupported', 'comprehensions');
+					throw new TeachError('unsupported', 'sets');
+				}
+				this.next();
+				entries.push({ key, value: this.expr() });
+				if (this.isKw('for')) throw new TeachError('unsupported', 'comprehensions');
+				if (!this.isOp('}')) this.expectOp(',');
+			}
+			this.next();
+			return { type: 'dict', entries, span: this.span(start) };
+		}
 		this.fail('expected an expression');
 	}
 

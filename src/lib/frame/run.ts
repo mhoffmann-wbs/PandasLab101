@@ -7,13 +7,30 @@
 // those get steps too, so a chain starts with its table. Inside a mask such as
 // `readings["temp_c"] > 22`, the comparison is the step, not the column access.
 
+import { rawFiles } from '#lib/data/raw.ts';
 import { selene } from '#lib/data/selene.ts';
 import type { TableDef } from '#lib/data/types.ts';
 import { runtime, TeachError } from './errors.ts';
-import { frameFromTable } from './load.ts';
+import { frameFromCsv, frameFromTable } from './load.ts';
+import {
+	astype,
+	duplicates,
+	fillDirection,
+	inferDtype,
+	isStrMethod,
+	rank,
+	replaceValues,
+	roundSeries,
+	strOp,
+	toNumeric,
+	type Keep,
+	type RankMethod,
+	type StrArgs
+} from './methods.ts';
 import {
 	compareValues,
 	elementwise,
+	isNumeric,
 	literalDtype,
 	reduce,
 	reductions,
@@ -40,13 +57,23 @@ export type StepKind =
 	| 'sort'
 	| 'assign'
 	| 'reduce'
-	| 'count';
+	| 'count'
+	| 'dropna'
+	| 'fill'
+	| 'dedupe'
+	| 'rename'
+	| 'drop'
+	| 'nlargest'
+	| 'reset_index';
 
-/** used: read by the step; new: computed by it; key: a sort key (with its position and direction). */
+/**
+ * used: read by the step; new: computed (or renamed) by it; key: a sort key (with its direction);
+ * dropped: removed by the step.
+ */
 export interface ViewColumn {
 	name: string;
 	dtype: Dtype;
-	role?: 'used' | 'new' | 'key';
+	role?: 'used' | 'new' | 'key' | 'dropped';
 	ascending?: boolean;
 }
 
@@ -58,8 +85,10 @@ export interface ViewRow {
 	state?: 'kept' | 'dropped';
 	/** filter: the mask's value for the row. */
 	verdict?: boolean;
-	/** count: which result row (distinct value) the row is counted in. */
+	/** count: which result row (distinct value) the row is counted in. dedupe: its duplicate set. */
 	group?: number;
+	/** fill: the cells (column positions) the step changed. */
+	changed?: number[];
 }
 
 export interface View {
@@ -85,7 +114,7 @@ export interface Step {
 	keys?: { name: string; ascending: boolean }[];
 	/** reduce: which reduction. compute: the operator or method. count: `count` or `proportion`. */
 	op?: string;
-	/** source: the table name. columns: the names selected. */
+	/** source: the table name. columns: the names selected. rename / drop / assign: the columns. */
 	names?: string[];
 }
 
@@ -103,8 +132,13 @@ type Val =
 	| PdValue
 	| { kind: 'list'; items: Value[] }
 	| { kind: 'lambda'; params: string[]; body: Expr; env: Env }
+	| { kind: 'dict'; entries: [Scalar, Scalar][] }
 	| { kind: 'indexer'; which: 'loc' | 'iloc'; target: Frame | Series }
-	| { kind: 'method'; name: string; target: Frame | Series };
+	| { kind: 'accessor'; target: Series }
+	| { kind: 'method'; name: string; target: Frame | Series }
+	| { kind: 'module'; name: 'pd' }
+	| { kind: 'function'; name: 'to_numeric' }
+	| { kind: 'type'; name: 'int' | 'float' | 'str' };
 
 type Env = Map<string, Val>;
 
@@ -223,8 +257,10 @@ class Runner {
 		return this.code.slice(span.start, span.end).replace(/\s+/g, ' ').trim();
 	}
 
+	/** Inside a lambda called once per value (map/apply): no steps. */
+	private silent = 0;
 	private step(s: Step) {
-		this.steps.push(s);
+		if (!this.silent) this.steps.push(s);
 	}
 
 	eval(e: Expr, env: Env, spine: boolean): Val {
@@ -239,6 +275,17 @@ class Runner {
 				return {
 					kind: 'list',
 					items: e.items.map((x) => this.literal(this.eval(x, env, false), x))
+				};
+			case 'dict':
+				return {
+					kind: 'dict',
+					entries: e.entries.map(({ key, value }) => {
+						const k = this.eval(key, env, false);
+						const v = this.eval(value, env, false);
+						if (k.kind !== 'scalar' || v.kind !== 'scalar')
+							throw new TeachError('unsupported', 'a dict of other than single values');
+						return [k, v] as [Scalar, Scalar];
+					})
 				};
 			case 'tuple':
 				throw new TeachError('unsupported', 'tuples');
@@ -499,8 +546,10 @@ class Runner {
 		}
 		const f = this.tables.get(e.name);
 		if (!f) {
-			if (e.name === 'pd' || e.name === 'np')
-				throw new TeachError('unsupported', `${e.name}.… functions`);
+			if (e.name === 'pd') return { kind: 'module', name: 'pd' };
+			if (e.name === 'np') throw new TeachError('unsupported', 'np.… functions');
+			if (e.name === 'int' || e.name === 'float' || e.name === 'str')
+				return { kind: 'type', name: e.name };
 			throw runtime('NameError', `name '${e.name}' is not defined`);
 		}
 		if (spine)
@@ -517,6 +566,24 @@ class Runner {
 
 	private attr(e: Expr & { type: 'attr' }, env: Env, spine: boolean): Val {
 		const obj = this.eval(e.object, env, spine);
+		if (obj.kind === 'module') {
+			if (e.name === 'to_numeric') return { kind: 'function', name: e.name };
+			throw new TeachError('unsupported', `pd.${e.name}`);
+		}
+		if (obj.kind === 'accessor') {
+			if (isStrMethod(e.name)) return { kind: 'method', name: `str.${e.name}`, target: obj.target };
+			throw new TeachError('unsupported', `.str.${e.name}`);
+		}
+		if (obj.kind === 'series' && e.name === 'str') {
+			if (obj.dtype !== 'str')
+				throw runtime(
+					'AttributeError',
+					obj.dtype === 'object'
+						? 'Can only use .str accessor with string values!'
+						: `Can only use .str accessor with string values, not ${obj.dtype === 'int64' ? 'integer' : obj.dtype === 'float64' ? 'floating' : 'boolean'}`
+				);
+			return { kind: 'accessor', target: obj };
+		}
 		if (obj.kind !== 'frame' && obj.kind !== 'series')
 			throw new TeachError('unsupported', `.${e.name} on a ${typeName(obj)}`);
 		if (e.name === 'loc' || e.name === 'iloc')
@@ -545,6 +612,7 @@ class Runner {
 		const span = { start: e.object.span.end, end: e.span.end };
 		const label = this.text(span);
 		if (obj.kind === 'indexer') return this.indexer(e, obj, env, label);
+		if (obj.kind === 'accessor') return this.strSubscript(e, obj.target, env);
 		if (obj.kind !== 'frame' && obj.kind !== 'series')
 			throw new TeachError('unsupported', `[…] on a ${typeName(obj)}`);
 		if (e.keys.length !== 1) throw new TeachError('unsupported', '[a, b] outside .loc/.iloc');
@@ -801,15 +869,23 @@ class Runner {
 			fn.params.forEach((p, i) => inner.set(p, this.eval(e.args[i], env, false)));
 			return this.eval(fn.body, inner, false);
 		}
+		if (fn.kind === 'function') return this.toNumeric(e, env);
+		if (fn.kind === 'type') throw new TeachError('unsupported', `${fn.name}(…)`);
 		if (fn.kind !== 'method') {
 			if (e.func.type === 'name' && !env.has(e.func.name))
 				throw new TeachError('unsupported', `the function ${e.func.name}()`);
 			throw runtime('TypeError', `'${typeName(fn)}' object is not callable`);
 		}
-		const span = { start: (e.func as Expr & { type: 'attr' }).nameSpan.start - 1, end: e.span.end };
+		const attrE = e.func as Expr & { type: 'attr' };
+		// `.str.lower()`: the chip and highlight cover the accessor too.
+		const accessorE = fn.name.startsWith('str.') ? (attrE.object as Expr & { type: 'attr' }) : null;
+		const span = { start: (accessorE ?? attrE).nameSpan.start - 1, end: e.span.end };
 		const label = this.text(span);
 		const args = new Args(this, e, env, fn.name);
 		const t = fn.target;
+		if (accessorE)
+			return this.strMethod(e, fn.name.slice(4), t as Series, args, accessorE.object, label);
+		const objE = attrE.object;
 		switch (fn.name) {
 			case 'head':
 			case 'tail': {
@@ -851,8 +927,21 @@ class Runner {
 			case 'notna':
 			case 'notnull': {
 				args.done();
-				if (t.kind !== 'series') throw new TeachError('unsupported', `DataFrame.${fn.name}()`);
 				const na = fn.name === 'isna' || fn.name === 'isnull';
+				if (t.kind === 'frame') {
+					const out: Frame = {
+						...t,
+						columns: t.columns.map((c) => ({
+							name: c.name,
+							dtype: 'bool',
+							values: c.values.map((v) => (v === null) === na)
+						}))
+					};
+					const view = frameView(out);
+					for (const c of view.columns) c.role = 'new';
+					this.step({ kind: 'compute', span, label, op: fn.name, view, out });
+					return out;
+				}
 				const out: Series = {
 					...t,
 					dtype: 'bool',
@@ -891,10 +980,42 @@ class Runner {
 				this.methodStep(e, t, out, label, fn.name);
 				return out;
 			}
+			case 'where':
+			case 'mask':
+				return this.where(e, fn.name, t, args, env, objE, label);
+			case 'map':
+			case 'apply':
+				return this.mapApply(e, fn.name, t, args, objE, label);
+			case 'fillna':
+			case 'ffill':
+			case 'bfill':
+				return this.fill(e, fn.name, t, args, objE, span, label);
+			case 'dropna':
+				return this.dropna(t, args, span, label);
+			case 'drop_duplicates':
+			case 'duplicated':
+				return this.dedupe(e, fn.name, t, args, objE, span, label);
+			case 'rename':
+				return this.rename(t, args, span, label);
+			case 'drop':
+				return this.drop(t, args, span, label);
+			case 'astype':
+			case 'round':
+			case 'abs':
+			case 'rank':
+				return this.seriesMethod(e, fn.name, t, args, objE, label);
+			case 'nlargest':
+			case 'nsmallest':
+				return this.nlargest(fn.name, t, args, span, label);
+			case 'sort_index':
+				return this.sortIndex(t, args, span, label);
+			case 'reset_index':
+				return this.resetIndex(t, args, span, label);
 			default: {
 				if ((reductions as string[]).includes(fn.name)) {
+					if (t.kind === 'frame')
+						return this.frameReduce(t, fn.name as Reduction, args, span, label);
 					args.done();
-					if (t.kind !== 'series') throw new TeachError('unsupported', `DataFrame.${fn.name}()`);
 					const out = reduce(fn.name as Reduction, t);
 					const view = seriesView(t, this.text((e.func as Expr & { type: 'attr' }).object.span));
 					view.columns[0].role = 'used';
@@ -911,15 +1032,16 @@ class Runner {
 		t: Series,
 		out: Series,
 		label: string,
-		op: string
+		op: string,
+		obj: Expr = (e.func as Expr & { type: 'attr' }).object,
+		more: [Operand, Expr][] = []
 	) {
-		const obj = (e.func as Expr & { type: 'attr' }).object;
 		this.step({
 			kind: 'compute',
 			span: e.span,
 			label,
 			op,
-			view: this.operandView([[t, obj]], out, e),
+			view: this.operandView([[t, obj], ...more], out, e),
 			out
 		});
 	}
@@ -1043,6 +1165,671 @@ class Runner {
 		return out;
 	}
 
+	// --- chapter 3: computing columns ---
+
+	private requireSeries(t: Frame | Series, method: string): Series {
+		if (t.kind !== 'series') throw new TeachError('unsupported', `DataFrame.${method}()`);
+		return t;
+	}
+
+	/** `s.str.lower()` and the other `.str` methods: one compute step. */
+	private strMethod(
+		e: Expr & { type: 'call' },
+		name: string,
+		t: Series,
+		args: Args,
+		objE: Expr,
+		label: string
+	): Series {
+		const a: StrArgs = {};
+		switch (name) {
+			case 'strip':
+			case 'lstrip':
+			case 'rstrip':
+				a.chars = args.optStr('to_strip', 0);
+				break;
+			case 'contains':
+				a.pat = args.str('pat', 0);
+				a.case = args.bool('case', 1, true);
+				if (args.has('flags') || args.has('na'))
+					throw new TeachError('unsupported', 'flags= or na= in str.contains()');
+				a.regex = args.bool('regex', 4, true);
+				break;
+			case 'startswith':
+			case 'endswith':
+				a.pat = args.str('pat', 0);
+				break;
+			case 'replace':
+				a.pat = args.str('pat', 0);
+				a.repl = args.str('repl', 1);
+				if (args.has('n') || args.has('flags'))
+					throw new TeachError('unsupported', 'n= or flags= in str.replace()');
+				a.case = args.optBool('case', -1);
+				a.regex = args.bool('regex', -1, false);
+				break;
+			case 'slice':
+				a.start = args.optInt('start', 0);
+				a.stop = args.optInt('stop', 1);
+				a.step = args.optInt('step', 2);
+				break;
+			case 'get':
+				a.i = args.int('i', 0, 0);
+				break;
+		}
+		args.done();
+		const out = strOp(name as Parameters<typeof strOp>[0], t, a);
+		this.methodStep(e, t, out, label, `str.${name}`, objE);
+		return out;
+	}
+
+	/** `s.str[…]`: one position (like .str.get) or a slice (like .str.slice). */
+	private strSubscript(e: Expr & { type: 'subscript' }, t: Series, env: Env): Series {
+		if (e.keys.length !== 1) throw new TeachError('unsupported', '.str[a, b]');
+		const key = e.keys[0];
+		const accessorE = e.object as Expr & { type: 'attr' };
+		const span = { start: accessorE.nameSpan.start - 1, end: e.span.end };
+		const a: StrArgs = {};
+		let name: 'get' | 'slice';
+		const int = (v: Value | undefined) => {
+			if (v === undefined || v === null) return null;
+			if (typeof v !== 'number' || !Number.isInteger(v))
+				throw new TeachError('unsupported', '.str[…] with other than whole numbers');
+			return v;
+		};
+		if (key.type === 'slice') {
+			name = 'slice';
+			a.start = int(this.sliceBound(key.start, env));
+			a.stop = int(this.sliceBound(key.stop, env));
+			a.step = int(this.sliceBound(key.step, env));
+		} else {
+			name = 'get';
+			const v = this.eval(key, env, false);
+			if (v.kind !== 'scalar') throw new TeachError('unsupported', `.str[${typeName(v)}]`);
+			a.i = int(v.value) ?? 0;
+		}
+		const out = strOp(name, t, a);
+		this.step({
+			kind: 'compute',
+			span,
+			label: this.text(span),
+			op: `str.${name}`,
+			view: this.operandView([[t, accessorE.object]], out, { span }),
+			out
+		});
+		return out;
+	}
+
+	/** Calls a one-parameter lambda with a value (no steps are recorded inside). */
+	private callLambda(f: Val & { kind: 'lambda' }, arg: Val): Val {
+		if (f.params.length !== 1)
+			throw new TeachError('unsupported', 'a lambda with other than one parameter');
+		const inner = new Map(f.env);
+		inner.set(f.params[0], arg);
+		this.silent++;
+		try {
+			return this.eval(f.body, inner, false);
+		} finally {
+			this.silent--;
+		}
+	}
+
+	/** `s.where(cond, other)` keeps values where cond is True; `s.mask(cond, other)` replaces them. */
+	private where(
+		e: Expr & { type: 'call' },
+		name: 'where' | 'mask',
+		target: Frame | Series,
+		args: Args,
+		env: Env,
+		objE: Expr,
+		label: string
+	): Series {
+		const t = this.requireSeries(target, name);
+		let cond = args.val('cond', 0);
+		if (!cond)
+			throw runtime('TypeError', `${name}() missing 1 required positional argument: 'cond'`);
+		if (cond.kind === 'lambda') cond = this.callLambda(cond, t);
+		if (cond.kind !== 'series' || cond.dtype !== 'bool')
+			throw new TeachError(
+				'unsupported',
+				`${name}() with a condition that is not a boolean Series`
+			);
+		checkMaskIndex(t, cond);
+		let other = args.val('other', 1);
+		if (other?.kind === 'lambda') other = this.callLambda(other, t);
+		if (args.has('inplace') || args.has('axis') || args.has('level'))
+			throw new TeachError('unsupported', `this ${name}() argument`);
+		args.done();
+		const c = cond;
+		const replace = c.values.map((v) => (name === 'where' ? v !== true : v === true));
+		let out: Series;
+		const more: [Operand, Expr][] = [
+			[c, e.args[0] ?? e.kwargs.find((k) => k.name === 'cond')!.value]
+		];
+		if (!other || other.kind === 'scalar') {
+			out = replaceValues(t, replace, other ? other.value : null);
+		} else if (other.kind === 'series') {
+			checkMaskIndex(t, other);
+			const o = other;
+			const any = replace.some(Boolean);
+			let dtype: Dtype = t.dtype;
+			if (any && o.dtype !== t.dtype)
+				dtype = isNumeric(t.dtype) && isNumeric(o.dtype) ? 'float64' : 'object';
+			out = { ...t, dtype, values: t.values.map((v, i) => (replace[i] ? o.values[i] : v)) };
+			more.push([o, e.args[1] ?? e.kwargs.find((k) => k.name === 'other')!.value]);
+		} else throw new TeachError('unsupported', `other= that is a ${typeName(other)}`);
+		this.methodStep(e, t, out, label, name, objE, more);
+		return out;
+	}
+
+	/** `s.map(dict | lambda)` and `s.apply(lambda)`: a Python call per value, then dtype inference. */
+	private mapApply(
+		e: Expr & { type: 'call' },
+		name: 'map' | 'apply',
+		target: Frame | Series,
+		args: Args,
+		objE: Expr,
+		label: string
+	): Series {
+		if (target.kind === 'frame')
+			throw new TeachError(
+				'unsupported',
+				`DataFrame.${name}() (it runs on every ${name === 'apply' ? 'column or row' : 'cell'})`
+			);
+		const t = target;
+		const f = args.val(name === 'map' ? 'arg' : 'func', 0);
+		if (!f) throw runtime('TypeError', `${name}() missing 1 required positional argument`);
+		const naAction = name === 'map' ? args.choice('na_action', 1, ['ignore'], 'none') : 'none';
+		args.done();
+		const elem = (v: Value): Scalar => ({
+			kind: 'scalar',
+			dtype: v === null ? 'float64' : t.dtype === 'object' ? literalDtype(v) : t.dtype,
+			value: v
+		});
+		let results: Scalar[];
+		if (f.kind === 'dict') {
+			if (name === 'apply') throw new TeachError('unsupported', 'apply() with a dict');
+			results = t.values.map((v) => {
+				const hit = f.entries.find(([k]) => v !== null && k.value === v);
+				return hit ? hit[1] : elem(null);
+			});
+		} else if (f.kind === 'lambda') {
+			results = t.values.map((v) => {
+				if (v === null && naAction === 'ignore') return elem(null);
+				const r = this.callLambda(f, elem(v));
+				if (r.kind !== 'scalar')
+					throw new TeachError('unsupported', `a function that returns a ${typeName(r)}`);
+				return r;
+			});
+		} else if (f.kind === 'type') {
+			throw new TeachError('unsupported', `${name}(${f.name}) (use .astype(${f.name}))`);
+		} else throw new TeachError('unsupported', `${name}() with a ${typeName(f)}`);
+		const values = results.map((r) => r.value);
+		const dtype = inferDtype(
+			values,
+			results.map((r) => r.dtype === 'float64')
+		);
+		const out: Series = { ...t, dtype, values };
+		this.methodStep(e, t, out, label, name, objE);
+		return out;
+	}
+
+	/** astype / round / abs / rank: Series in, Series out. */
+	private seriesMethod(
+		e: Expr & { type: 'call' },
+		name: 'astype' | 'round' | 'abs' | 'rank',
+		target: Frame | Series,
+		args: Args,
+		objE: Expr,
+		label: string
+	): Series {
+		const t = this.requireSeries(target, name);
+		let out: Series;
+		switch (name) {
+			case 'astype': {
+				const d = args.val('dtype', 0);
+				args.done();
+				const to =
+					d?.kind === 'type'
+						? d.name
+						: d?.kind === 'scalar' && typeof d.value === 'string'
+							? d.value
+							: undefined;
+				const map: Record<string, 'int64' | 'float64' | 'str'> = {
+					int: 'int64',
+					int64: 'int64',
+					float: 'float64',
+					float64: 'float64',
+					str: 'str'
+				};
+				if (!to || !map[to]) throw new TeachError('unsupported', `astype(${to ?? '…'})`);
+				out = astype(t, map[to]);
+				break;
+			}
+			case 'round':
+				out = roundSeries(t, args.int('decimals', 0, 0));
+				args.done();
+				break;
+			case 'abs':
+				args.done();
+				if (!isNumeric(t.dtype))
+					throw runtime('TypeError', `bad operand type for abs(): '${t.dtype}'`);
+				out = { ...t, values: t.values.map((v) => (v === null ? null : Math.abs(v as number))) };
+				break;
+			case 'rank': {
+				const method = args.choice(
+					'method',
+					1,
+					['average', 'min', 'max', 'first', 'dense'],
+					'average'
+				) as RankMethod;
+				if (args.has('numeric_only') || args.has('axis'))
+					throw new TeachError('unsupported', 'this rank() argument');
+				const naOption = args.choice('na_option', 3, ['keep', 'top', 'bottom'], 'keep') as
+					'keep' | 'top' | 'bottom';
+				const ascending = args.bool('ascending', 4, true);
+				const pct = args.bool('pct', 5, false);
+				args.done();
+				if (t.dtype === 'object') throw new TeachError('unsupported', 'rank() of mixed values');
+				out = {
+					...t,
+					dtype: 'float64',
+					values: rank(t.values, method, ascending, naOption, pct) as Value[]
+				};
+				break;
+			}
+		}
+		this.methodStep(e, t, out, label, name, objE);
+		return out;
+	}
+
+	/** `pd.to_numeric(s, errors=…)`. */
+	private toNumeric(e: Expr & { type: 'call' }, env: Env): Series {
+		const args = new Args(this, e, env, 'to_numeric');
+		const s = args.val('arg', 0);
+		const errors = args.choice('errors', 1, ['raise', 'coerce'], 'raise') as 'raise' | 'coerce';
+		if (args.has('downcast')) throw new TeachError('unsupported', 'downcast=');
+		args.done();
+		if (s?.kind !== 'series')
+			throw new TeachError('unsupported', 'to_numeric() of other than a Series');
+		const out = toNumeric(s, errors);
+		const argE = e.args[0] ?? e.kwargs.find((k) => k.name === 'arg')!.value;
+		this.methodStep(e, s, out, this.text(e.span), 'to_numeric', argE);
+		return out;
+	}
+
+	// --- chapter 4: missing data & cleaning ---
+
+	/** `fillna(value)`, `ffill()`, `bfill()`: on a Series a compute step, on a frame a fill step. */
+	private fill(
+		e: Expr & { type: 'call' },
+		name: 'fillna' | 'ffill' | 'bfill',
+		t: Frame | Series,
+		args: Args,
+		objE: Expr,
+		span: Span,
+		label: string
+	): Frame | Series {
+		let value: Val | undefined;
+		if (name === 'fillna') {
+			value = args.val('value', 0);
+			if (args.has('method'))
+				throw new TeachError('unsupported', 'fillna(method=…) (use ffill / bfill)');
+			if (!value) throw runtime('ValueError', "Must specify a fill 'value'.");
+		}
+		if (args.has('limit') || args.has('axis') || args.has('inplace'))
+			throw new TeachError('unsupported', `this ${name}() argument`);
+		args.done();
+		const fillSeries = (s: Series, v: Val | undefined): Series => {
+			if (!v) return fillDirection(s, name as 'ffill' | 'bfill');
+			if (v.kind !== 'scalar')
+				throw new TeachError('unsupported', `fillna() with a ${typeName(v)}`);
+			return replaceValues(
+				s,
+				s.values.map((x) => x === null),
+				v.value
+			);
+		};
+		if (t.kind === 'series') {
+			if (value?.kind === 'dict')
+				throw new TeachError('unsupported', 'Series.fillna() with a dict');
+			const out = fillSeries(t, value);
+			this.methodStep(e, t, out, label, name, objE);
+			return out;
+		}
+		const perColumn = (c: Column): Val | undefined => {
+			if (value?.kind !== 'dict') return value;
+			const hit = value.entries.find(([k]) => k.value === c.name);
+			return hit?.[1];
+		};
+		if (value?.kind === 'series') throw new TeachError('unsupported', 'fillna() with a Series');
+		const columns = t.columns.map((c) => {
+			if (name === 'fillna' && !perColumn(c)) return c;
+			const s = fillSeries(columnSeries(t, c), perColumn(c));
+			return { name: c.name, dtype: s.dtype, values: s.values };
+		});
+		const out: Frame = { ...t, columns };
+		const view = frameView(out);
+		view.rows.forEach((r, i) => {
+			const changed = t.columns.flatMap((c, j) =>
+				c.values[i] === null && columns[j].values[i] !== null ? [j] : []
+			);
+			if (changed.length) r.changed = changed;
+		});
+		this.step({ kind: 'fill', span, label, op: name, view, out });
+		return out;
+	}
+
+	/** `dropna()`: rows with a missing value (in `subset`; any or all of them) are dropped. */
+	private dropna(t: Frame | Series, args: Args, span: Span, label: string): Frame | Series {
+		if (args.has('thresh') || args.has('axis') || args.has('inplace') || args.has('ignore_index'))
+			throw new TeachError('unsupported', 'this dropna() argument');
+		let keep: boolean[];
+		let used: string[] = [];
+		if (t.kind === 'series') {
+			args.done();
+			keep = t.values.map((v) => v !== null);
+		} else {
+			const how = args.choice('how', -1, ['any', 'all'], 'any');
+			const subset = args.has('subset') ? args.labels('subset', -1) : null;
+			args.done();
+			const cols = subset ? selectColumns(t, subset).columns : t.columns;
+			if (subset) used = cols.map((c) => c.name);
+			keep = t.index.map((_, i) => {
+				const na = cols.map((c) => c.values[i] === null);
+				return how === 'any' ? !na.some(Boolean) : !na.every(Boolean);
+			});
+		}
+		const positions = keep.flatMap((k, i) => (k ? [i] : []));
+		const out = takeRows(t, positions);
+		const view = valueView(t)!;
+		view.rows.forEach((r, i) => (r.state = keep[i] ? 'kept' : 'dropped'));
+		for (const c of view.columns) if (used.includes(c.name)) c.role = 'used';
+		this.step({ kind: 'dropna', span, label, view, out });
+		return out;
+	}
+
+	/** `drop_duplicates()` drops the rows that repeat another; `duplicated()` marks them. */
+	private dedupe(
+		e: Expr & { type: 'call' },
+		name: 'drop_duplicates' | 'duplicated',
+		t: Frame | Series,
+		args: Args,
+		objE: Expr,
+		span: Span,
+		label: string
+	): Frame | Series {
+		if (args.has('inplace') || args.has('ignore_index'))
+			throw new TeachError('unsupported', `this ${name}() argument`);
+		const subset = t.kind === 'frame' && args.has('subset') ? args.labels('subset', 0) : null;
+		const keep = args.keep('keep', t.kind === 'frame' ? 1 : 0);
+		args.done();
+		const cols =
+			t.kind === 'frame' ? (subset ? selectColumns(t, subset).columns : t.columns) : null;
+		const keys = cols ? cols.map((c) => c.values) : [(t as Series).values];
+		const { dup, set } = duplicates(keys, keep);
+		if (name === 'duplicated') {
+			const out: Series = {
+				kind: 'series',
+				name: t.kind === 'series' ? t.name : null,
+				dtype: 'bool',
+				index: t.index,
+				indexName: t.indexName,
+				ids: t.ids,
+				values: dup
+			};
+			if (t.kind === 'series') {
+				this.methodStep(e, t, out, label, name, objE);
+				return out;
+			}
+			const view = frameView(t);
+			view.columns.push({ name: this.text(e.span), dtype: 'bool', role: 'new' });
+			view.rows.forEach((r, i) => {
+				r.cells.push(dup[i]);
+				if (set[i] >= 0) r.group = set[i];
+			});
+			if (subset) for (const c of view.columns) if (subset.includes(c.name)) c.role = 'used';
+			this.step({ kind: 'compute', span: e.span, label, op: name, view, out });
+			return out;
+		}
+		const out = takeRows(
+			t,
+			dup.flatMap((d, i) => (d ? [] : [i]))
+		);
+		const view = valueView(t)!;
+		view.rows.forEach((r, i) => {
+			r.state = dup[i] ? 'dropped' : 'kept';
+			if (set[i] >= 0) r.group = set[i];
+		});
+		if (subset) for (const c of view.columns) if (subset.includes(c.name)) c.role = 'used';
+		this.step({ kind: 'dedupe', span, label, view, out });
+		return out;
+	}
+
+	/** `rename(columns={old: new})`: names that aren't columns are ignored, as in pandas. */
+	private rename(t: Frame | Series, args: Args, span: Span, label: string): Frame {
+		if (t.kind !== 'frame') throw new TeachError('unsupported', 'Series.rename()');
+		const m = args.val('columns', -1);
+		if (args.has('index') || args.has('mapper') || args.has('axis') || args.has('inplace'))
+			throw new TeachError('unsupported', 'rename() other than columns={…}');
+		args.done();
+		if (m?.kind !== 'dict')
+			throw new TeachError('unsupported', 'rename(columns=…) with other than a dict');
+		const renamed: string[] = [];
+		const columns = t.columns.map((c) => {
+			const hit = m.entries.find(([k]) => k.value === c.name);
+			if (!hit) return c;
+			if (typeof hit[1].value !== 'string')
+				throw new TeachError('unsupported', 'a column name that is not text');
+			renamed.push(hit[1].value);
+			return { ...c, name: hit[1].value };
+		});
+		const out: Frame = { ...t, columns };
+		const view = frameView(out);
+		for (const c of view.columns) if (renamed.includes(c.name)) c.role = 'new';
+		this.step({ kind: 'rename', span, label, names: renamed, view, out });
+		return out;
+	}
+
+	/** `drop(columns=…)` or `drop(index=…)`. */
+	private drop(t: Frame | Series, args: Args, span: Span, label: string): Frame | Series {
+		if (args.has('labels') || args.has('axis') || args.has('inplace') || args.has('errors'))
+			throw new TeachError('unsupported', 'drop() other than columns= or index=');
+		const cols = t.kind === 'frame' && args.has('columns') ? args.labels('columns', -1) : [];
+		const rows = args.has('index') ? args.labels('index', -1) : [];
+		args.done();
+		if (!cols.length && !rows.length)
+			throw new TeachError('unsupported', 'drop() other than columns= or index=');
+		if (t.kind === 'frame') {
+			const missing = cols.filter((n) => !t.columns.some((c) => c.name === n));
+			if (missing.length)
+				throw runtime('KeyError', `"[${missing.map(pyRepr).join(', ')}] not found in axis"`);
+		}
+		const missingRows = rows.filter((l) => !t.index.includes(l));
+		if (missingRows.length)
+			throw runtime('KeyError', `"[${missingRows.map(pyRepr).join(', ')}] not found in axis"`);
+		const positions = t.index.flatMap((l, i) => (rows.includes(l) ? [] : [i]));
+		let out = takeRows(t, positions);
+		if (out.kind === 'frame')
+			out = { ...out, columns: out.columns.filter((c) => !cols.includes(c.name)) };
+		const view = valueView(t)!;
+		view.rows.forEach((r) => (r.state = rows.includes(r.label) ? 'dropped' : 'kept'));
+		if (!rows.length) view.rows.forEach((r) => (r.state = undefined));
+		for (const c of view.columns) if (cols.includes(c.name)) c.role = 'dropped';
+		this.step({ kind: 'drop', span, label, names: cols as string[], view, out });
+		return out;
+	}
+
+	/** `df.sum()` and the other reductions on a frame: one value per column, as a Series. */
+	private frameReduce(t: Frame, fn: Reduction, args: Args, span: Span, label: string): Series {
+		const numericOnly = args.bool('numeric_only', -1, false);
+		args.done();
+		const cols = numericOnly
+			? t.columns.filter((c) => isNumeric(c.dtype) || c.dtype === 'bool')
+			: t.columns;
+		const text = cols.filter((c) => c.dtype === 'str' || c.dtype === 'object');
+		if (text.length && fn !== 'count') {
+			if (fn === 'mean' || fn === 'median')
+				throw runtime('TypeError', `Could not convert ${text[0].name} to numeric`);
+			throw new TeachError(
+				'unsupported',
+				`DataFrame.${fn}() with text columns (use numeric_only=True)`
+			);
+		}
+		const results = cols.map((c) => reduce(fn, columnSeries(t, c)));
+		const dts = new Set(results.map((r) => r.dtype));
+		let dtype: Dtype;
+		if (dts.size <= 1) dtype = [...dts][0] ?? 'float64';
+		else if ([...dts].every(isNumeric)) dtype = 'float64';
+		else throw new TeachError('unsupported', `DataFrame.${fn}() over mixed column types`);
+		const out: Series = {
+			kind: 'series',
+			name: null,
+			dtype,
+			index: cols.map((c) => c.name),
+			ids: cols.map((c) => t.columns.indexOf(c)),
+			values: results.map((r) => r.value)
+		};
+		const view = frameView(t);
+		for (const c of view.columns) if (cols.some((x) => x.name === c.name)) c.role = 'used';
+		this.step({ kind: 'reduce', span, label, op: fn, view, out });
+		return out;
+	}
+
+	// --- chapter 5: sorting & ranking ---
+
+	/** `nlargest(n, columns)` / `nsmallest`: the n rows with the largest (smallest) values; NaN never. */
+	private nlargest(
+		name: 'nlargest' | 'nsmallest',
+		t: Frame | Series,
+		args: Args,
+		span: Span,
+		label: string
+	): Frame | Series {
+		const n = args.int('n', 0, 5);
+		const cols = t.kind === 'frame' ? args.labels('columns', 1) : null;
+		const keep = args.choice('keep', t.kind === 'frame' ? 2 : 1, ['first', 'last', 'all'], 'first');
+		args.done();
+		const keyCols = cols ? cols.map((c) => getColumn(t as Frame, c)) : null;
+		const keys = keyCols ? keyCols.map((c) => c.values) : [(t as Series).values];
+		const dtypes = keyCols ? keyCols.map((c) => c.dtype) : [(t as Series).dtype];
+		dtypes.forEach((d, k) => {
+			if (!isNumeric(d))
+				throw runtime(
+					'TypeError',
+					keyCols
+						? `Column ${pyRepr(keyCols[k].name)} has dtype ${d}, cannot use method '${name}' with this dtype`
+						: `Cannot use method '${name}' with dtype ${d}`
+				);
+		});
+		if (keys.length > 1 && keys.some((k) => k.includes(null)))
+			throw new TeachError('unsupported', `${name}() on several columns with NaN`);
+		const sign = name === 'nlargest' ? -1 : 1;
+		const present = keys[0].flatMap((v, i) => (v === null ? [] : [i]));
+		const cmpKeys = (i: number, j: number) => {
+			for (const k of keys) {
+				const d = compareValues(k[i], k[j]);
+				if (d) return sign * d;
+			}
+			return 0;
+		};
+		const order = [...present].sort((i, j) => cmpKeys(i, j) || (keep === 'last' ? j - i : i - j));
+		let take = order.slice(0, Math.max(n, 0));
+		if (keep === 'all' && take.length && n < order.length) {
+			const last = take.at(-1)!;
+			take = [...take, ...order.slice(n).filter((i) => cmpKeys(i, last) === 0)];
+		}
+		const out = takeRows(t, take);
+		// The view: every row in the order of the keys (NaN last), the first n kept.
+		const kept = new Set(take);
+		const rest = t.index.map((_, i) => i).filter((i) => !kept.has(i));
+		const restSorted = [...rest].sort((i, j) => {
+			const a = keys[0][i];
+			const b = keys[0][j];
+			if (a === null || b === null) return (a === null ? 1 : 0) - (b === null ? 1 : 0) || i - j;
+			return cmpKeys(i, j) || i - j;
+		});
+		const view = valueView(takeRows(t, [...take, ...restSorted]))!;
+		view.rows.forEach((r, i) => (r.state = i < take.length ? 'kept' : 'dropped'));
+		const keyNames = cols ?? [(t as Series).name ?? ''];
+		for (const c of view.columns)
+			if (t.kind === 'series' || keyNames.includes(c.name)) {
+				c.role = 'key';
+				c.ascending = name === 'nsmallest';
+			}
+		this.step({
+			kind: 'nlargest',
+			span,
+			label,
+			op: name,
+			view,
+			out,
+			keys: keyNames.map((k) => ({ name: k as string, ascending: name === 'nsmallest' }))
+		});
+		return out;
+	}
+
+	/** `sort_index()`: rows ordered by their index labels. */
+	private sortIndex(t: Frame | Series, args: Args, span: Span, label: string): Frame | Series {
+		const ascending = args.bool('ascending', -1, true);
+		const naPosition = args.choice('na_position', -1, ['first', 'last'], 'last') as
+			'first' | 'last';
+		if (
+			args.has('axis') ||
+			args.has('level') ||
+			args.has('inplace') ||
+			args.has('key') ||
+			args.has('ignore_index')
+		)
+			throw new TeachError('unsupported', 'this sort_index() argument');
+		args.done();
+		const types = new Set(t.index.filter((l) => l !== null).map((l) => typeof l));
+		if (types.size > 1) throw new TeachError('unsupported', 'an index of mixed types');
+		const { order, ties } = sortOrder([t.index], [ascending], naPosition);
+		const out = takeRows(t, order);
+		this.step({
+			kind: 'sort',
+			span,
+			label,
+			view: valueView(out)!,
+			out,
+			ties,
+			op: 'sort_index',
+			keys: [{ name: 'index', ascending }]
+		});
+		return out;
+	}
+
+	/** `reset_index()`: a fresh 0, 1, 2, … index; the old one becomes a column unless drop=True. */
+	private resetIndex(t: Frame | Series, args: Args, span: Span, label: string): Frame | Series {
+		const drop = args.bool('drop', 1, false);
+		if (args.has('level') || args.has('inplace') || args.has('names') || args.has('name'))
+			throw new TeachError('unsupported', 'this reset_index() argument');
+		args.done();
+		const index = t.index.map((_, i) => i);
+		const base = { ...t, index, indexName: null };
+		let out: Frame | Series;
+		let added: string | null = null;
+		if (drop) out = base as Frame | Series;
+		else {
+			added = t.indexName ?? 'index';
+			const names = t.kind === 'frame' ? t.columns.map((c) => c.name) : [t.name];
+			if (names.includes(added))
+				throw runtime('ValueError', `cannot insert ${added}, already exists`);
+			if (t.kind === 'series' && t.name === null)
+				throw new TeachError('unsupported', 'reset_index() of a Series without a name');
+			const indexCol: Column = { name: added, dtype: inferDtype(t.index), values: t.index };
+			const rest =
+				t.kind === 'frame' ? t.columns : [{ name: t.name!, dtype: t.dtype, values: t.values }];
+			out = { kind: 'frame', index, indexName: null, ids: t.ids, columns: [indexCol, ...rest] };
+		}
+		if (out.kind === 'frame' && out.indexName === null) delete out.indexName;
+		if (out.kind === 'series' && out.indexName === null) delete out.indexName;
+		const view = valueView(out)!;
+		if (added) view.columns[0].role = 'new';
+		this.step({ kind: 'reset_index', span, label, names: added ? [added] : [], view, out });
+		return out;
+	}
+
 	private assign(t: Frame, e: Expr & { type: 'call' }, env: Env, span: Span, label: string): Val {
 		if (e.args.length)
 			throw runtime('TypeError', 'DataFrame.assign() takes 1 positional argument but 2 were given');
@@ -1094,8 +1881,49 @@ class Runner {
 }
 
 const METHODS = {
-	frame: ['head', 'tail', 'sort_values', 'assign', 'query'],
+	frame: [
+		'head',
+		'tail',
+		'sort_values',
+		'assign',
+		'query',
+		'isna',
+		'isnull',
+		'notna',
+		'notnull',
+		'dropna',
+		'fillna',
+		'ffill',
+		'bfill',
+		'drop_duplicates',
+		'duplicated',
+		'rename',
+		'drop',
+		'nlargest',
+		'nsmallest',
+		'sort_index',
+		'reset_index',
+		...reductions
+	],
 	series: [
+		'where',
+		'mask',
+		'map',
+		'apply',
+		'fillna',
+		'ffill',
+		'bfill',
+		'dropna',
+		'drop_duplicates',
+		'duplicated',
+		'astype',
+		'round',
+		'abs',
+		'rank',
+		'nlargest',
+		'nsmallest',
+		'sort_index',
+		'reset_index',
 		'head',
 		'tail',
 		'sort_values',
@@ -1219,6 +2047,43 @@ class Args {
 			return this.positional[pos];
 		}
 		return this.values.get(name);
+	}
+	/** Any argument, or undefined when it isn't given. */
+	val(name: string, pos: number): Val | undefined {
+		return this.take(name, pos);
+	}
+	str(name: string, pos: number): string {
+		const v = this.scalar(name, pos);
+		if (typeof v.value !== 'string')
+			throw new TeachError('unsupported', `${name}= that is not text`);
+		return v.value;
+	}
+	optStr(name: string, pos: number): string | null {
+		const v = this.take(name, pos);
+		if (v === undefined || (v.kind === 'scalar' && v.value === null)) return null;
+		if (v.kind === 'scalar' && typeof v.value === 'string') return v.value;
+		throw new TeachError('unsupported', `${name}= that is not text`);
+	}
+	optInt(name: string, pos: number): number | null {
+		const v = this.take(name, pos);
+		if (v === undefined || (v.kind === 'scalar' && v.value === null)) return null;
+		if (v.kind === 'scalar' && typeof v.value === 'number' && Number.isInteger(v.value))
+			return v.value;
+		throw new TeachError('unsupported', `${name}= that is not a whole number`);
+	}
+	optBool(name: string, pos: number): boolean | undefined {
+		const v = this.take(name, pos);
+		if (v === undefined || (v.kind === 'scalar' && v.value === null)) return undefined;
+		if (v.kind === 'scalar' && typeof v.value === 'boolean') return v.value;
+		throw new TeachError('unsupported', `${name}= that is not True/False`);
+	}
+	/** keep="first" | "last" | False (drop_duplicates, duplicated). */
+	keep(name: string, pos: number): Keep {
+		const v = this.take(name, pos);
+		if (v === undefined) return 'first';
+		if (v.kind === 'scalar' && (v.value === 'first' || v.value === 'last' || v.value === false))
+			return v.value;
+		throw runtime('ValueError', 'keep must be either "first", "last" or False');
 	}
 	int(name: string, pos: number, dflt: number): number {
 		const v = this.take(name, pos);
@@ -1350,6 +2215,8 @@ export interface RunOptions {
 export function runFrame(code: string, { tables = selene }: RunOptions = {}): FrameRun {
 	const ast = parse(code);
 	const frames = new Map(tables.map((t) => [t.name, frameFromTable(t)]));
+	for (const [file, text] of Object.entries(rawFiles))
+		frames.set(file.replace(/\.csv$/, ''), frameFromCsv(text));
 	const runner = new Runner(code, frames);
 	const v = runner.eval(ast, new Map(), true);
 	if (v.kind !== 'frame' && v.kind !== 'series' && v.kind !== 'scalar')

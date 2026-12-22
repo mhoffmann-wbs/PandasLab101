@@ -104,8 +104,9 @@ python3 -m venv .venv && .venv/bin/pip install -r scripts/requirements.txt
   header has no dialect switch yet (it comes back with the toggle in Phase 5).
 - **`src/lib/frame/`**: the pure-TS teaching engine for a pandas subset. `parser.ts` (one Python expression,
   Python precedence) → `run.ts` (`runFrame(code)`: one `Step { kind, span, label, view, out }` per operation;
-  rows keep a stable `id` for animation) on top of `ops.ts` (dtype rules, NaN, reductions, sorting) and
-  `load.ts` (tables as `read_csv` reads them). `TeachError` kinds: `syntax`, `unsupported` (valid pandas the
+  rows keep a stable `id` for animation) on top of `ops.ts` (dtype rules, NaN, reductions, sorting),
+  `methods.ts` (`.str`, where/mask, map/apply dtype inference, fillna, rank, astype, to_numeric,
+  duplicates) and `load.ts` (tables as `read_csv` reads them, the raw files too). `TeachError` kinds: `syntax`, `unsupported` (valid pandas the
   engine doesn't model; the UI says so), `runtime` (with `pyType`, the exception pandas raises). The engine is
   never the source of truth: `crosscheck.test.ts` runs `corpus.ts` and every module's `frames.ts` in `.venv`
   and compares values, dtypes, index, names and order. pandas' default sort is unstable (and differs per

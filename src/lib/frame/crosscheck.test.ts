@@ -7,6 +7,7 @@
 // differs between platforms, so for a result with ties the sort keys must match row by row and the
 // rows as a whole only as a set.
 import { describe, expect, it } from 'vitest';
+import { rawFiles } from '#lib/data/raw.ts';
 import { selene } from '#lib/data/selene.ts';
 import { hasVenvPython, runSnippet } from '#lib/python/testing.ts';
 import { corpus } from './corpus.ts';
@@ -62,6 +63,7 @@ import numpy as np
 import pandas as pd
 
 tables = {n: pd.read_csv(f"{n}.csv") for n in NAMES}
+tables["pd"] = pd
 
 def cell(x):
     if x is None or x is pd.NA:
@@ -142,7 +144,10 @@ function keyColumns(p: Pd, run: FrameRun): Value[][] {
 let results: Outcome[] = [];
 const venv = hasVenvPython();
 if (venv) {
-	const names = JSON.stringify(selene.map((t) => t.name));
+	const names = JSON.stringify([
+		...selene.map((t) => t.name),
+		...Object.keys(rawFiles).map((f) => f.replace(/\.csv$/, ''))
+	]);
 	const code = PYTHON.replace('NAMES', names).replace(
 		'CASES',
 		JSON.stringify(cases.map((c) => c.code))

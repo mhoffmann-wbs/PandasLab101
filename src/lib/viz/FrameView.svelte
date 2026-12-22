@@ -3,7 +3,8 @@
 	name, values formatted as pandas prints them. Rows are keyed by their stable id, so filtering and
 	sorting animate. Row states: kept / dropped (faded, struck through). With `verdicts`, a leading
 	column shows each row's mask value. Column roles: used (read by the step), new (computed),
-	key (a sort key, with its direction). A row's `group` (value_counts) colours its index cell, so
+	key (a sort key, with its direction), dropped (removed, struck through). A row's `changed` cells
+	(fillna on a frame) are highlighted. A row's `group` (value_counts) colours its index cell, so
 	rows counted together share a colour with their result row.
 -->
 <script lang="ts">
@@ -57,6 +58,7 @@
 						class:used={c.role === 'used'}
 						class:new={c.role === 'new'}
 						class:key={c.role === 'key'}
+						class:removed={c.role === 'dropped'}
 					>
 						<span class="name">{c.name}</span>
 						<small class="dtype">{c.dtype}</small>
@@ -64,7 +66,10 @@
 								{t(lang, c.ascending === false ? 'frame.sortDesc' : 'frame.sortAsc')}
 							</small>
 						{:else if c.role === 'new'}<small class="role">{t(lang, 'frame.new')}</small>
-						{:else if c.role === 'used'}<small class="role">{t(lang, 'frame.read')}</small>{/if}
+						{:else if c.role === 'used'}<small class="role">{t(lang, 'frame.read')}</small>
+						{:else if c.role === 'dropped'}<small class="role">
+								{t(lang, 'frame.removed')}
+							</small>{/if}
 					</th>
 				{/each}
 			</tr>
@@ -103,8 +108,12 @@
 							class:used={col.role === 'used'}
 							class:new={col.role === 'new'}
 							class:key={col.role === 'key'}
+							class:removed={col.role === 'dropped'}
+							class:changed={row.changed?.includes(i)}
 						>
-							{cells[i][ri]}
+							{cells[i][ri]}{#if row.changed?.includes(i)}<span class="visually-hidden">
+									({t(lang, 'frame.changed')})
+								</span>{/if}
 						</td>
 					{/each}
 				</tr>
@@ -203,6 +212,16 @@
 	}
 	thead th.key {
 		background: color-mix(in srgb, var(--series-2) 20%, var(--surface-2));
+	}
+	td.changed {
+		background: color-mix(in srgb, var(--series-3) 26%, transparent);
+		box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--series-3) 70%, transparent);
+	}
+	th.removed,
+	td.removed {
+		color: var(--muted);
+		text-decoration: line-through;
+		text-decoration-color: var(--ink-2);
 	}
 	tr.kept td {
 		background-image: linear-gradient(

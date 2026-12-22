@@ -145,6 +145,66 @@ export default {
 	'step.explainResultScalar': 'The result: a single value, {v}.',
 	'step.explainResultRow':
 		'The result: one row as a Series. Its index holds the column names; dtype {dtype} fits all its values.',
+	'frame.removed': 'removed',
+	'frame.changed': 'filled',
+	'step.explainStrCase': 'Changes the case of every text; a missing value (NaN) stays NaN.',
+	'step.explainStrStrip':
+		'Removes spaces (or the characters you give) at the start and end of every text.',
+	'step.explainStrLen':
+		'Counts the characters of every text. A missing value stays NaN, which makes the result float64.',
+	'step.explainStrTest':
+		'True where the text matches: {t} rows. A missing value (NaN) gives False.',
+	'step.explainStrReplace':
+		'Replaces the pattern in every text; texts without it stay as they are.',
+	'step.explainStrSlice':
+		'Cuts characters out of every text by position, like slicing a Python string.',
+	'step.explainWhere':
+		'Keeps each value where the condition is True and replaces it where it is False: {k} replaced.',
+	'step.explainMask':
+		'The opposite of where: replaces each value where the condition is True: {k} replaced.',
+	'step.explainMapDict': 'Looks up every value in the dict. A value that is not a key becomes NaN.',
+	'step.explainApply':
+		'Calls the function once per value, in plain Python. That works for anything, but is much slower than a vectorised operation on the whole column.',
+	'step.explainFillna': 'Puts the value in place of every NaN: {k} filled.',
+	'step.explainFfill':
+		'Fills every NaN with the last value above it: {k} filled. A gap at the very top stays NaN.',
+	'step.explainBfill':
+		'Fills every NaN with the next value below it: {k} filled. A gap at the very bottom stays NaN.',
+	'step.explainFillFrame':
+		'Fills {k} missing cells (highlighted). Columns without a gap keep their dtype.',
+	'step.explainAstype': 'Converts every value to dtype {dtype}.',
+	'step.explainRound':
+		'Rounds every value. Exactly halfway goes to the even neighbour, so 2.5 becomes 2.0.',
+	'step.explainAbs': 'Drops the sign of every value.',
+	'step.explainRank':
+		'Gives every value its place in the order. Tied values share a place as method= says; NaN stays NaN unless na_option= places it.',
+	'step.explainToNumeric':
+		'Turns text into numbers. With errors="coerce", text that is not a number becomes NaN: {k} NaN in the result.',
+	'step.explainDuplicated':
+		'True where the row repeats another one: {t} rows. Rows of the same colour are equal.',
+	'step.explainIsnaFrame':
+		'A True/False for every cell: True where the value is missing. {t} cells.',
+	'step.explainNotnaFrame':
+		'A True/False for every cell: True where a value is present. {t} cells.',
+	'step.explainDropna': 'Keeps the rows without a missing value: {k} of {n}.',
+	'step.explainDropnaSubset': 'Only the highlighted columns count.',
+	'step.explainDropnaAll': 'how="all": a row goes only if all its values are missing.',
+	'step.explainDedupe':
+		'Rows of the same colour are equal. The first of each set stays, the repeats go: {k} of {n} rows kept.',
+	'step.explainDedupeSubset': 'Only the highlighted columns are compared.',
+	'step.explainRename': 'New column names: {names}. The values stay as they are.',
+	'step.explainDropColumns': 'Removes the columns {names}.',
+	'step.explainDropRows': 'Removes the rows with the labels you list: {k} of {n} rows kept.',
+	'step.explainNlargest':
+		'Orders the rows by {keys}, largest first, and keeps the first {k}. Missing values (NaN) never count.',
+	'step.explainNsmallest':
+		'Orders the rows by {keys}, smallest first, and keeps the first {k}. Missing values (NaN) never count.',
+	'step.explainSortIndex': 'Sorts the rows by their index labels.',
+	'step.explainResetIndex': 'A fresh index 0, 1, 2, …; the old index becomes the column {name}.',
+	'step.explainResetIndexDrop':
+		'A fresh index 0, 1, 2, …; the old index is thrown away (drop=True).',
+	'step.explainReduceFrame':
+		'.{op}() reduces every column to one value: a Series indexed by the column names.',
 	'module.docs': 'pandas documentation',
 	'docs.reference': 'API reference',
 	'docs.guide': 'User Guide',

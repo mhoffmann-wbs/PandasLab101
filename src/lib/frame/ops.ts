@@ -65,7 +65,11 @@ function resultDtype(op: ElemOp, a: Dtype, b: Dtype, aScalar: boolean): Dtype {
 			const other = a === 'str' ? b : a;
 			throw runtime('TypeError', `can only concatenate str (not "${elemName(other)}") to str`);
 		}
-		throw new TeachError('unsupported', `'${op}' with text`);
+		if (op === '*') throw new TeachError('unsupported', `'${op}' with text`);
+		throw runtime(
+			'TypeError',
+			`unsupported operand type(s) for ${op}: '${elemName(a)}' and '${elemName(b)}'`
+		);
 	}
 	if (a === 'bool' || b === 'bool' || a === 'object' || b === 'object')
 		throw new TeachError('unsupported', `'${op}' with True/False values`);
