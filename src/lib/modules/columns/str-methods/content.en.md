@@ -1,0 +1,63 @@
+<script>
+	import StepPlayer from '#lib/viz/StepPlayer.svelte';
+	import PythonPanel from '#lib/python/PythonPanel.svelte';
+	import DocLink from '#lib/ui/DocLink.svelte';
+	import TryThis from '#lib/ui/TryThis.svelte';
+	import examples from './examples.ts';
+	import frames from './frames.ts';
+</script>
+
+The crew writes a short log entry for every event. You want only the entries about Aristarchus
+(`ARI`). A plain `==` only matches a whole value, but you are looking for a piece of text inside
+it.
+
+Python strings have methods for that: `"ARI heater spiked".lower()`, `.startswith(…)`. A Series is
+not a string, so `entry.lower()` doesn't exist. The <DocLink api="Series.str" /> accessor is the
+bridge: `entry.str.lower()` calls the string method on **every value** and returns a Series.
+`.str.contains("ARI")` asks each entry whether it contains the text, so it gives a boolean mask,
+and a mask filters rows.
+
+<StepPlayer code={frames.contains} start="compute" />
+
+Two entries mention `ARI`: the heater spike at 06:52 and the reset at 07:05. The log is read from
+`crew_log.csv`, one row per entry.
+
+Many `.str` methods follow the Python names: <DocLink api="Series.str.lower" />, <DocLink api="Series.str.len" />,
+`strip`, `startswith`, `replace`. Slicing works too:
+`.str[:3]` keeps the first three characters of each entry.
+
+<StepPlayer code={frames.slice} start="compute" />
+
+The first five entries start with a module code, but the last one starts with `Harvested`, so
+`.str[:3]` gives `Har`. A slice takes characters by position, whether they are a code or not.
+
+<PythonPanel code={examples.contains} />
+
+The second table shows the slice and the length of each entry (37, 39, 27, 34, 34, 33). The
+last block shows two things about crop varieties: `.str.lower()` returns `lunar red`,
+`butterhead`, `regolith gold`, and the check for `"("` finds only the last one, "Micro Tom (dwarf)".
+
+That check needs `regex=False`. <DocLink api="Series.str.contains" /> reads its pattern as a
+**regular expression** by default, and in a regular expression `(` opens a group. Without
+`regex=False`, `crops["variety"].str.contains("(")` raises an error because the group is never
+closed. Pass `regex=False` whenever you look for plain text with special characters like `(`, `.`
+or `+`.
+
+Missing values are not a problem: `.str` methods keep `NaN` where there is no text. For
+`contains` and `startswith` the result for a missing value is `False`, so the mask still filters.
+`len` of a missing value is `NaN`.
+
+<TryThis>
+
+- Search for `"ari"` in lower case. You get no match, because `contains` is case sensitive. Add
+  `case=False` to match `ARI`.
+- Replace the code by a name: `crew_log["entry"].str.replace("ARI", "Aristarchus")`.
+- Take the first name of each author with
+  `crew_log["author"].str.split(" ").str[0]`. <DocLink api="Series.str.split" /> returns a list per value, and `.str[0]` picks its first item.
+- Use the mask as a filter for entries that mention `kg`: which one is it?
+
+</TryThis>
+
+**Takeaway:** `.str` runs a string method on every value of a column. `contains` gives a boolean
+mask, `NaN` stays missing, and the pattern of `contains` is a regular expression unless you pass
+`regex=False`. See also the guide <DocLink guide="text" />.
