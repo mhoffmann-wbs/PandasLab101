@@ -21,7 +21,9 @@ export const pandasApis = [
 	'DataFrame.dtypes',
 	'DataFrame.shape',
 	'DataFrame.columns',
-	'DataFrame.index'
+	'DataFrame.index',
+	'Series.head',
+	'Series.sum'
 ] as const;
 export type PandasApi = (typeof pandasApis)[number];
 

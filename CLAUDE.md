@@ -78,9 +78,11 @@ python3 -m venv .venv && .venv/bin/pip install -r scripts/requirements.txt
   (`satisfies` enforces it). `ui/ChapterArt.svelte` still draws SQLLab's stories, mapped per chapter (`STORY`), until
   pandas art replaces them.
 - **Modules**: a folder `src/lib/modules/<chapter>/<slug>/` with `meta.ts` (`order`, `title`, `summary`, `docs`,
-  `related`), `content.{en,de}.md`, `examples.ts` (`export default { name: String.raw\`…\` }`: every Python snippet
-the content shows), optional `Lesson.svelte`(own state, local`{en,de}`strings),`Art.svelte`and a`<slug>.test.ts`that pins the text's claims with`runSnippet`. `reading/read-csv` is the module to copy until the
-Phase 2 reference module (`selecting/boolean-masks`) exists.
+  `related`), `content.{en,de}.md`, `examples.ts` (every Python snippet the content shows, as
+  `export default { name: String.raw'…' }` with backticks), optional `frames.ts` (same shape: the expressions its
+  `<StepPlayer code={frames.x} />` shows; the crosscheck runs each against pandas), optional `Lesson.svelte` (own
+  state, local `{en,de}` strings) and `Art.svelte`, and a `<slug>.test.ts` that pins the text's claims with
+  `runSnippet`. `selecting/boolean-masks` is the module to copy.
 - **`src/lib/data/`**: the Selene tables as data (`selene.ts`, `TableDef` in `types.ts`, column types incl. `float`
   and `timestamp`; `readingsWeek.ts` generates the hourly week; `raw.ts` holds the messy raw files, CSV only) → `csv.ts` (`datasetCsv()`: what `pd.read_csv` reads; NULL → empty field → NaN) and `render.ts`
   (`datasetScript(dialect)`: CREATE + INSERT for the SQL engines). Visuals, CSVs and SQL always agree because all
@@ -100,9 +102,16 @@ Phase 2 reference module (`selecting/boolean-masks`) exists.
   `engines/engines.test.ts`, so add a check when you add a note. MySQL has no engine: it shows the `mysql` text and
   runs the PostgreSQL text. `editor/SqlPanel` is the one place where SQL runs; `/dev/sql` is its test bench. The
   header has no dialect switch yet (it comes back with the toggle in Phase 5).
-- **Planned (PLAN.md)**: `lib/frame/`, the pure-TS teaching engine for a pandas subset, whose results are
-  cross-checked against pandas in `.venv` (values, dtypes, index, order); `viz/FrameView` + `viz/StepPlayer`;
-  missions; sandbox. The engine is never the source of truth: real pandas is.
+- **`src/lib/frame/`**: the pure-TS teaching engine for a pandas subset. `parser.ts` (one Python expression,
+  Python precedence) → `run.ts` (`runFrame(code)`: one `Step { kind, span, label, view, out }` per operation;
+  rows keep a stable `id` for animation) on top of `ops.ts` (dtype rules, NaN, reductions, sorting) and
+  `load.ts` (tables as `read_csv` reads them). `TeachError` kinds: `syntax`, `unsupported` (valid pandas the
+  engine doesn't model; the UI says so), `runtime` (with `pyType`, the exception pandas raises). The engine is
+  never the source of truth: `crosscheck.test.ts` runs `corpus.ts` and every module's `frames.ts` in `.venv`
+  and compares values, dtypes, index, names and order. pandas' default sort is unstable (and differs per
+  platform), so the engine sorts stably and flags ties; add a case to `corpus.ts` for every operation you add.
+  `viz/FrameView` draws a step's table, `viz/StepPlayer` the whole step-through; `/dev/frames` is the bench.
+- **Planned (PLAN.md)**: missions; sandbox.
 - **Theme**: CSS tokens in `src/app.css` (light/dark). Never use raw hex in components. Links inside inline-code
   chips use `--series-1-ink` (the link blue fails contrast on the chip).
 

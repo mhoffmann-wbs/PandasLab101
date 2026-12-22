@@ -1,0 +1,478 @@
+<!--
+	Steps through a pandas expression with the teaching engine (lib/frame): one chip per operation
+	(`readings` → `> 22` → `[…]` → `.head(3)` → result), the active part of the code highlighted, the
+	table of each step and an explanation. The expression can be edited; the steps update as you type.
+	The engine models a subset of pandas: other code gets a note that it can't be shown yet.
+-->
+<script lang="ts">
+	import { onMount, untrack } from 'svelte';
+	import { currentLang, t } from '#lib/i18n/index.ts';
+	import { runFrame, TeachError, valueView, type FrameRun, type Step } from '#lib/frame/index.ts';
+	import { formatScalar } from '#lib/frame/format.ts';
+	import FrameView from './FrameView.svelte';
+
+	interface Props {
+		code: string;
+		editable?: boolean;
+		/** Step to open first (default: the first step). */
+		start?: Step['kind'] | 'result';
+	}
+	let { code, editable = true, start }: Props = $props();
+
+	const lang = $derived(currentLang());
+	let query = $state(untrack(() => code));
+	let editing = $state(false);
+	const edited = $derived(query !== code);
+	let duration = $state(400);
+	let playing = $state(false);
+
+	type Attempt = { run: FrameRun; error?: undefined } | { run?: undefined; error: TeachError };
+	const attempt: Attempt = $derived.by(() => {
+		try {
+			return { run: runFrame(query) };
+		} catch (e) {
+			if (e instanceof TeachError) return { error: e };
+			throw e;
+		}
+	});
+	// While you type, keep showing the last expression that worked.
+	let lastGood = $state<FrameRun | null>(null);
+	$effect(() => {
+		if (attempt.run) lastGood = attempt.run;
+	});
+	const run = $derived(attempt.run ?? lastGood);
+
+	type Stage = { kind: Step['kind'] | 'result'; step?: Step };
+	const stages: Stage[] = $derived(
+		run
+			? [...run.steps.map((step) => ({ kind: step.kind, step })), { kind: 'result' as const }]
+			: []
+	);
+	let index = $state(0);
+	let startApplied = false;
+	let lastKind: Stage['kind'] = 'source';
+	$effect(() => {
+		const list = stages;
+		untrack(() => {
+			const wanted = !startApplied && start ? start : lastKind;
+			startApplied = true;
+			const i = list.findIndex((s) => s.kind === wanted);
+			index = i >= 0 ? i : Math.min(index, Math.max(0, list.length - 1));
+		});
+	});
+	const stage = $derived(stages[index]);
+	$effect(() => {
+		lastKind = stage?.kind ?? 'source';
+	});
+
+	const count = (s: Step, v: boolean) =>
+		s.out.kind === 'series' ? s.out.values.filter((x) => x === v).length : 0;
+
+	function explain(s: Stage, r: FrameRun): string[] {
+		const step = s.step;
+		if (!step) {
+			const v = r.result;
+			if (v.kind === 'frame')
+				return [t(lang, 'step.explainResultFrame', { n: v.index.length, c: v.columns.length })];
+			if (v.kind === 'series') {
+				const row = r.steps.at(-1)?.kind === 'loc' || r.steps.at(-1)?.kind === 'iloc';
+				// .loc[label] / .iloc[position] alone: one row, indexed by the column names
+				if (row && typeof v.index[0] === 'string')
+					return [t(lang, 'step.explainResultRow', { dtype: v.dtype })];
+				return [t(lang, 'step.explainResultSeries', { n: v.index.length, dtype: v.dtype })];
+			}
+			return [t(lang, 'step.explainResultScalar', { v: formatScalar(v.value, v.dtype) })];
+		}
+		const n = step.view.rows.length;
+		const k = step.view.rows.filter((x) => x.state === 'kept').length;
+		const text = (span: Step['span']) => r.code.slice(span.start, span.end);
+		switch (step.kind) {
+			case 'source': {
+				const c = step.view.columns.length;
+				return [t(lang, 'step.explainSource', { table: step.names![0], n, c, last: n - 1 })];
+			}
+			case 'columns':
+				return step.names!.length === 1 && step.out.kind === 'series'
+					? [t(lang, 'step.explainColumn', { name: step.names![0] })]
+					: [t(lang, 'step.explainColumns', { k: step.names!.length })];
+			case 'compute': {
+				const tr = count(step, true);
+				switch (step.op) {
+					case '==':
+					case '!=':
+					case '<':
+					case '<=':
+					case '>':
+					case '>=': {
+						const lines = [t(lang, 'step.explainCompare', { t: tr, f: count(step, false) })];
+						const used = step.view.columns.filter((c) => c.role === 'used').length;
+						if (step.view.rows.some((x) => x.cells.slice(0, used).includes(null)))
+							lines.push(t(lang, 'step.explainCompareNaN'));
+						return lines;
+					}
+					case '&':
+						return [t(lang, 'step.explainAnd', { t: tr })];
+					case '|':
+						return [t(lang, 'step.explainOr', { t: tr })];
+					case '^':
+						return [t(lang, 'step.explainXor', { t: tr })];
+					case '~':
+						return [t(lang, 'step.explainNot', { t: tr })];
+					case '-':
+						if (step.view.columns.length === 2) return [t(lang, 'step.explainNeg')];
+						return [t(lang, 'step.explainArith')];
+					case 'isna':
+					case 'isnull':
+						return [t(lang, 'step.explainIsna', { t: tr })];
+					case 'notna':
+					case 'notnull':
+						return [t(lang, 'step.explainNotna', { t: tr })];
+					case 'between':
+						return [t(lang, 'step.explainBetween', { t: tr })];
+					case 'isin':
+						return [t(lang, 'step.explainIsin', { t: tr })];
+					default:
+						return [t(lang, 'step.explainArith')];
+				}
+			}
+			case 'filter':
+				return [t(lang, 'step.explainFilter', { k, n })];
+			case 'loc':
+				return [
+					t(lang, 'step.explainLoc', { k, n }),
+					...(text(step.span).includes(':') ? [t(lang, 'step.explainLocSlice')] : [])
+				];
+			case 'iloc':
+				return [
+					t(lang, 'step.explainIloc', { k, n }),
+					...(text(step.span).includes(':') ? [t(lang, 'step.explainIlocSlice')] : [])
+				];
+			case 'head':
+				return [t(lang, 'step.explainHead', { k })];
+			case 'tail':
+				return [t(lang, 'step.explainTail', { k })];
+			case 'sort': {
+				const keys = step.keys!.map((x) => x.name || 'values').join(', ');
+				const lines = [t(lang, 'step.explainSort', { keys })];
+				const keyCols = step.view.columns.flatMap((c, j) => (c.role === 'key' ? [j] : []));
+				if (step.view.rows.some((x) => keyCols.some((j) => x.cells[j] === null)))
+					lines.push(
+						t(
+							lang,
+							text(step.span).includes('"first"')
+								? 'step.explainSortNaNFirst'
+								: 'step.explainSortNaN'
+						)
+					);
+				if (step.ties) lines.push(t(lang, 'step.explainSortTies'));
+				return lines;
+			}
+			case 'assign': {
+				const names = step.names!.join(', ');
+				const lines = [t(lang, 'step.explainAssign', { names })];
+				const before = r.steps[r.steps.indexOf(step) - 1];
+				if (
+					before?.out.kind === 'frame' &&
+					before.out.columns.some((c) => step.names!.includes(c.name))
+				)
+					lines.push(t(lang, 'step.explainAssignReplace'));
+				return lines;
+			}
+			case 'reduce': {
+				const out = step.out;
+				const v = out.kind === 'scalar' ? formatScalar(out.value, out.dtype) : '';
+				if (step.op === 'count') return [t(lang, 'step.explainCount', { v })];
+				return [t(lang, 'step.explainReduce', { op: step.op!, v })];
+			}
+		}
+	}
+
+	// The code split around the active part, for highlighting.
+	const parts = $derived.by(() => {
+		const span = stage?.step?.span;
+		if (!run || !span || attempt.error) return null;
+		return {
+			before: query.slice(0, span.start),
+			active: query.slice(span.start, span.end),
+			after: query.slice(span.end)
+		};
+	});
+	const shown = $derived(
+		stage?.step ? stage.step.view : run && stage ? valueView(run.result) : null
+	);
+	const caption = $derived(stage ? (stage.step ? stage.step.label : t(lang, 'step.result')) : '');
+
+	// --- controls ---
+	let timer: ReturnType<typeof setInterval> | undefined;
+	function stop() {
+		playing = false;
+		clearInterval(timer);
+	}
+	function play() {
+		if (playing) return stop();
+		if (index >= stages.length - 1) index = 0;
+		playing = true;
+		timer = setInterval(() => {
+			if (index >= stages.length - 1) stop();
+			else index++;
+		}, 1700);
+	}
+
+	let draft = $state('');
+	let debounce: ReturnType<typeof setTimeout> | undefined;
+	function startEditing() {
+		stop();
+		draft = query;
+		editing = true;
+	}
+	function onInput() {
+		clearTimeout(debounce);
+		debounce = setTimeout(() => (query = draft), 250);
+	}
+	function stopEditing() {
+		clearTimeout(debounce);
+		query = draft;
+		editing = false;
+	}
+	function reset() {
+		query = code;
+		draft = code;
+	}
+
+	onMount(() => {
+		if (matchMedia('(prefers-reduced-motion: reduce)').matches) duration = 0;
+		return stop;
+	});
+</script>
+
+<div class="player panel">
+	<div class="query">
+		{#if editing}
+			<!-- svelte-ignore a11y_autofocus (opened by the Edit button) -->
+			<textarea
+				class="code"
+				bind:value={draft}
+				oninput={onInput}
+				aria-label={t(lang, 'step.editorLabel')}
+				rows={Math.max(1, draft.split('\n').length)}
+				spellcheck="false"
+				autocomplete="off"
+				autofocus></textarea>
+		{:else}
+			<pre class="code"><code
+					>{#if parts}{parts.before}<mark>{parts.active}</mark
+						>{parts.after}{:else}{query}{/if}</code
+				></pre>
+		{/if}
+		{#if editable}
+			<div class="query-actions">
+				{#if editing}
+					<button onclick={stopEditing}>{t(lang, 'step.done')}</button>
+				{:else}
+					<button onclick={startEditing}>✎ {t(lang, 'step.edit')}</button>
+				{/if}
+				{#if edited}
+					<button onclick={reset}>{t(lang, 'step.reset')}</button>
+				{/if}
+			</div>
+		{/if}
+	</div>
+
+	{#if attempt.error}
+		{@const e = attempt.error}
+		<div class="problem" class:info={e.kind === 'unsupported'} role="status">
+			{#if e.kind === 'syntax'}
+				<strong>{t(lang, 'step.syntaxError')}:</strong> {e.message}
+			{:else if e.kind === 'unsupported'}
+				{t(lang, 'step.unsupported')} <span class="detail">({e.message})</span>
+			{:else}
+				<strong>{t(lang, 'step.runtimeError', { type: e.pyType ?? 'an error' })}:</strong>
+				<code>{e.message}</code>
+			{/if}
+		</div>
+	{/if}
+
+	{#if run && stage}
+		<div class="stages" role="group" aria-label={t(lang, 'step.steps')}>
+			<ol>
+				{#each stages as s, i (i)}
+					<li>
+						<button
+							class:active={i === index}
+							class:done={i < index}
+							aria-current={i === index ? 'step' : undefined}
+							onclick={() => {
+								stop();
+								index = i;
+							}}
+						>
+							{s.step ? s.step.label : t(lang, 'step.result')}
+						</button>
+					</li>
+				{/each}
+			</ol>
+		</div>
+
+		<div class="explain" aria-live="polite">
+			{#each explain(stage, run) as line, i (i)}<p>{line}</p>{/each}
+		</div>
+
+		{#if shown}
+			<FrameView
+				view={shown}
+				{caption}
+				verdicts={stage.kind === 'filter' ||
+					(stage.kind === 'loc' && shown.rows.some((r) => r.verdict !== undefined))}
+				{duration}
+			/>
+		{:else if run.result.kind === 'scalar'}
+			<p class="scalar"><code>{formatScalar(run.result.value, run.result.dtype)}</code></p>
+		{/if}
+
+		<div class="controls">
+			<button onclick={() => (stop(), (index = Math.max(0, index - 1)))} disabled={index === 0}>
+				← <span class="visually-hidden">{t(lang, 'step.prev')}</span>
+			</button>
+			<button class="primary" onclick={play}>
+				{playing ? `❚❚ ${t(lang, 'step.pause')}` : `▶ ${t(lang, 'step.play')}`}
+			</button>
+			<button
+				onclick={() => (stop(), (index = Math.min(stages.length - 1, index + 1)))}
+				disabled={index === stages.length - 1}
+			>
+				<span class="visually-hidden">{t(lang, 'step.next')}</span> →
+			</button>
+			<span class="count">{index + 1} / {stages.length}</span>
+		</div>
+	{/if}
+</div>
+
+<style>
+	.player {
+		margin: 1.5rem 0;
+		padding: 0.85rem;
+		display: flex;
+		flex-direction: column;
+		gap: 0.7rem;
+	}
+	.query {
+		display: flex;
+		gap: 0.5rem;
+		align-items: flex-start;
+		flex-wrap: wrap;
+	}
+	.code {
+		flex: 1 1 20rem;
+		margin: 0;
+		min-width: 0;
+		padding: 0.55rem 0.75rem;
+		border: 1px solid var(--border);
+		border-radius: 6px;
+		font: 0.95rem var(--mono);
+		white-space: pre-wrap;
+		background: var(--surface);
+		color: var(--ink);
+	}
+	textarea.code {
+		resize: vertical;
+		line-height: 1.5;
+	}
+	mark {
+		background: color-mix(in srgb, var(--accent) 22%, transparent);
+		color: inherit;
+		border-radius: 3px;
+		padding: 0.05rem 0.1rem;
+		outline: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+	}
+	.query-actions {
+		display: flex;
+		gap: 0.4rem;
+		flex-wrap: wrap;
+	}
+	button {
+		font: 600 0.85rem var(--font);
+		padding: 0.35rem 0.75rem;
+		border-radius: 6px;
+		border: 1px solid var(--border);
+		background: var(--surface);
+		color: var(--ink);
+		cursor: pointer;
+	}
+	button:hover:not(:disabled) {
+		border-color: var(--accent);
+	}
+	button:disabled {
+		opacity: 0.5;
+		cursor: default;
+	}
+	button.primary {
+		background: var(--accent-fill);
+		border-color: var(--accent-fill);
+		color: var(--accent-ink);
+	}
+	.problem {
+		font-size: 0.9rem;
+		padding: 0.45rem 0.7rem;
+		border-left: 3px solid var(--critical);
+		background: color-mix(in srgb, var(--critical) 8%, transparent);
+	}
+	.problem.info {
+		border-left-color: var(--accent);
+		background: color-mix(in srgb, var(--accent) 8%, transparent);
+	}
+	.detail {
+		color: var(--ink-2);
+	}
+	.stages ol {
+		list-style: none;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.3rem;
+		margin: 0;
+		padding: 0;
+	}
+	.stages li {
+		display: flex;
+		align-items: center;
+		min-width: 0;
+	}
+	.stages li:not(:last-child)::after {
+		content: '→';
+		margin-left: 0.3rem;
+		color: var(--muted);
+	}
+	.stages button {
+		font: 700 0.78rem var(--mono);
+		padding: 0.25rem 0.55rem;
+		max-width: 22rem;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.stages button.done {
+		color: var(--ink-2);
+	}
+	.stages button.active {
+		background: var(--accent-fill);
+		border-color: var(--accent-fill);
+		color: var(--accent-ink);
+	}
+	.explain p {
+		margin: 0 0 0.25rem;
+	}
+	.scalar {
+		margin: 0;
+		font-size: 1.1rem;
+	}
+	.controls {
+		display: flex;
+		gap: 0.4rem;
+		align-items: center;
+	}
+	.count {
+		margin-left: auto;
+		font-size: 0.85rem;
+		color: var(--muted);
+		font-variant-numeric: tabular-nums;
+	}
+</style>

@@ -4,10 +4,13 @@ import { apiMember, usedMembers } from '#lib/docs/pandas.ts';
 import { chapters } from './chapters.ts';
 import { loadContent, modules } from './registry.ts';
 
-// Every string in a module's examples.ts / python.ts is Python code the module shows.
-const snippetFiles = import.meta.glob<Record<string, unknown>>('./*/*/{examples,python}.ts', {
-	eager: true
-});
+// Every string in a module's examples.ts / python.ts / frames.ts is Python code the module shows.
+const snippetFiles = import.meta.glob<Record<string, unknown>>(
+	'./*/*/{examples,python,frames}.ts',
+	{
+		eager: true
+	}
+);
 const contentSources = import.meta.glob<string>('./*/*/content.*.md', {
 	eager: true,
 	query: '?raw',

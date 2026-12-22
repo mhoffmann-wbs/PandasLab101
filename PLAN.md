@@ -131,13 +131,20 @@ written to CSV and SQL like the rest. Its 2041-03-14 06:00 rows equal `readings`
 - [x] Dataset tests in `.venv`: dtypes per column as pandas reads them, pinned (they're teaching points), plus the
       snags of the raw files
 
-### Phase 2 – Teaching engine core
+### Phase 2 – Teaching engine core ✅ (2026-12-22)
 
-- [ ] `lib/frame/`: Frame, dtypes, parser (subset), `run` with steps for `[]`, masks, `loc`/`iloc`, `head`/`tail`,
-      `assign`, arithmetic, comparisons, `sort_values`
-- [ ] Crosscheck harness vs `.venv` + `corpus.ts`
-- [ ] `FrameView`, `StepPlayer`, `/dev/frames` bench
-- [ ] ⭐ Reference module `selecting/boolean-masks`: copy pattern for all later modules
+- [x] `lib/frame/`: Frame/Series/Scalar, dtypes, parser (Python expression subset, Python precedence incl. the
+      `a > 1 & b < 2` pitfall), `runFrame` with steps for the table, `[]`, masks (comparisons, `& | ^ ~`, `isna`,
+      `notna`, `between`, `isin`), `loc`/`iloc` (labels, positions, slices, masks, rows as Series), `head`/`tail`,
+      `assign` (incl. lambdas), arithmetic, `sort_values`, reductions (`sum` bit-exact via numpy's pairwise sum)
+- [x] Crosscheck harness vs `.venv` + `corpus.ts` (one Python process; values, dtypes, index, names, order, and
+      the exception class for error cases). Finding: pandas' default sort is unstable and platform-dependent, so
+      the engine sorts stably, flags ties (`Step.ties`, explained in the UI), and the crosscheck compares tied
+      rows as a set
+- [x] `FrameView` (index column, dtypes under headers, pandas number formatting), `StepPlayer` (editing via a
+      textarea until the CodeMirror Python editor of Phase 3), `/dev/frames` bench
+- [x] ⭐ Reference module `selecting/boolean-masks`: `frames.ts` (step-player expressions, cross-checked) next to
+      `examples.ts` (panel code, claims pinned in the module test)
 
 ### Phase 3 – Chapters 0–2 (+ editable Python panel)
 
@@ -155,4 +162,6 @@ written to CSV and SQL like the rest. Its 2041-03-14 06:00 rows equal `readings`
 
 ## Additional examples (backlog)
 
+- `selecting/boolean-masks`: a mask on text (`module_id == "KEP"`) and the KEP CO₂ gap with `notna()`; a mask
+  from another table's values (`isin`, later chapter)
 - `reading/read-csv`: `na_values` for a sensor that writes `-999` instead of leaving the field empty; `dtype={"co2_ppm": "Int64"}` keeps whole numbers with a gap
