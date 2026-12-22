@@ -175,3 +175,10 @@ describe('format (as pandas prints, see the .venv output pinned here)', () => {
 		expect(formatScalar(465, 'int64')).toBe('465');
 	});
 });
+
+describe('steps', () => {
+	it('records an assign argument once', () => {
+		const run = runFrame('crew.assign(initial=crew["name"].str[0])');
+		expect(run.steps.map((s) => s.kind)).toEqual(['source', 'compute', 'assign']);
+	});
+});

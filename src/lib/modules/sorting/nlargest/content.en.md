@@ -20,8 +20,8 @@ The first argument is how many rows, the second the column that ranks them. Step
 
 <StepPlayer code={frames.top} start="nlargest" />
 
-The rows come out largest first, and keep their index labels (5, 11, 2, 9, 0). Its counterpart
-<DocLink api="DataFrame.nsmallest" /> gives the smallest rows, and <DocLink api="Series.nlargest" />
+The rows come out largest first, and keep their index labels (5, 11, 2, 9, 0).
+Its counterpart <DocLink api="DataFrame.nsmallest" /> gives the smallest rows, and <DocLink api="Series.nlargest" />
 the same for a single column.
 
 <PythonPanel code={examples.top} />

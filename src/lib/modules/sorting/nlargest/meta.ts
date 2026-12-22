@@ -13,7 +13,8 @@ export default {
 		{ api: 'DataFrame.nsmallest' },
 		{ api: 'Series.nlargest' },
 		{ api: 'DataFrame.sort_values' },
-		{ api: 'Series.head' }
+		{ api: 'Series.head' },
+		{ api: 'DataFrame.equals' }
 	],
 	related: ['sorting/sort-values', 'sorting/rank']
 } satisfies ModuleMetaInput;

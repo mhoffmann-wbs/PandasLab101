@@ -9,7 +9,7 @@
 
 The harvest log lists harvests in the order they were entered. The kitchen wants it by quality:
 best grade first, and within a grade the biggest harvest first. That is two sort keys, and
-<DocLink api="DataFrame.sort_values" /> takes them as a list.
+the method <DocLink api="DataFrame.sort_values" /> takes them as a list.
 
 ```python
 harvests.sort_values(["grade", "kg"], ascending=[True, False])

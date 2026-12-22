@@ -881,8 +881,14 @@ class Runner {
 		const accessorE = fn.name.startsWith('str.') ? (attrE.object as Expr & { type: 'attr' }) : null;
 		const span = { start: (accessorE ?? attrE).nameSpan.start - 1, end: e.span.end };
 		const label = this.text(span);
-		const args = new Args(this, e, env, fn.name);
 		const t = fn.target;
+		// assign evaluates its own keyword arguments (lambdas see the frame built so far).
+		if (fn.name === 'assign') {
+			if (t.kind !== 'frame')
+				throw runtime('AttributeError', "'Series' object has no attribute 'assign'");
+			return this.assign(t, e, env, span, label);
+		}
+		const args = new Args(this, e, env, fn.name);
 		if (accessorE)
 			return this.strMethod(e, fn.name.slice(4), t as Series, args, accessorE.object, label);
 		const objE = attrE.object;
@@ -916,11 +922,6 @@ class Runner {
 				args.scalar('expr', 0);
 				args.done();
 				return this.query(t, expr, span, label);
-			}
-			case 'assign': {
-				if (t.kind !== 'frame')
-					throw runtime('AttributeError', "'Series' object has no attribute 'assign'");
-				return this.assign(t, e, env, span, label);
 			}
 			case 'isna':
 			case 'isnull':

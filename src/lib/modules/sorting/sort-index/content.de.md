@@ -12,7 +12,7 @@ Filtern und Sortieren lassen die Index-Labels, wie sie waren. Das ist nützlich:
 waren. Manchmal willst du aber eine saubere Tabelle mit frischem `0, 1, 2` oder die ursprüngliche
 Reihenfolge zurück. Dafür gibt es zwei Methoden.
 
-<DocLink api="DataFrame.reset_index" /> wirft die alten Labels weg und nummeriert die Zeilen neu:
+Die Methode <DocLink api="DataFrame.reset_index" /> wirft die alten Labels weg und nummeriert die Zeilen neu:
 
 ```python
 harvests.nlargest(3, "kg").reset_index(drop=True)
@@ -23,7 +23,7 @@ harvests.nlargest(3, "kg").reset_index(drop=True)
 Ohne `drop=True` geht der alte Index nicht verloren, sondern wird zu einer Spalte namens `index`. Das
 ist praktisch, wenn die alten Labels etwas bedeuten, und Ballast, wenn nicht.
 
-<DocLink api="DataFrame.sort_index" /> geht den umgekehrten Weg: Es ordnet die Zeilen nach ihren
+Ihr Gegenstück <DocLink api="DataFrame.sort_index" /> geht den umgekehrten Weg: Es ordnet die Zeilen nach ihren
 Index-Labels. Weil die Labels mit ihren Zeilen gewandert sind, stellt `sort_index()` nach einem
 `sort_values` die ursprüngliche Reihenfolge wieder her.
 

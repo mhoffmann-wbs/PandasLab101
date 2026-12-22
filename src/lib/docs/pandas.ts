@@ -112,7 +112,9 @@ export const pandasApis = [
 	'to_numeric',
 	'to_datetime',
 	'isna',
-	'NA'
+	'NA',
+	'Series.equals',
+	'DataFrame.equals'
 ] as const;
 export type PandasApi = (typeof pandasApis)[number];
 
