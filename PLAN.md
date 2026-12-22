@@ -157,11 +157,11 @@ written to CSV and SQL like the rest. Its 2041-03-14 06:00 rows equal `readings`
       and `in`/`==` with a list; steps highlight inside the string). Series/Frame carry `indexName`, compared in
       the crosscheck. `shape`/`columns`/`dtypes` and the constructors stay in the Python panels (not frames or
       Series of values, nothing to step through)
-- [ ] Chapter 0 `frames/`: `series` (values + index), `dataframe` (columns sharing an index, one dtype per column),
+- [x] Chapter 0 `frames/`: `series` (values + index), `dataframe` (columns sharing an index, one dtype per column),
       `creating` (from dicts and lists)
-- [ ] Chapter 1 `reading/`: `inspect` (`head`/`tail`/`info`/`describe`), `value-counts`, `read-csv-options`
+- [x] Chapter 1 `reading/`: `inspect` (`head`/`tail`/`info`/`describe`), `value-counts`, `read-csv-options`
       (`parse_dates`, `dtype`, `na_values`, `usecols`)
-- [ ] Chapter 2 `selecting/`: `columns` (`[]`, `[[…]]`, attribute access), `combining-masks` (`&`/`|`/`~`, brackets),
+- [x] Chapter 2 `selecting/`: `columns` (`[]`, `[[…]]`, attribute access), `combining-masks` (`&`/`|`/`~`, brackets),
       `loc-iloc`, `query`, `isin-between`
 - [ ] Check both languages, both themes, `W=500`; a11y audit light + dark at zero violations
 
@@ -182,3 +182,21 @@ written to CSV and SQL like the rest. Its 2041-03-14 06:00 rows equal `readings`
 - `selecting/boolean-masks`: a mask on text (`module_id == "KEP"`) and the KEP CO₂ gap with `notna()`; a mask
   from another table's values (`isin`, later chapter)
 - `reading/read-csv`: `na_values` for a sensor that writes `-999` instead of leaving the field empty; `dtype={"co2_ppm": "Int64"}` keeps whole numbers with a gap
+- `frames/series`: a Series from a dict (keys become the index, e.g. module id → area); `co2_ppm` and how one
+  dropout makes a whole-number column `float64`
+- `frames/dataframe`: `crops.dtypes` with the strawberry NaN in `days_to_harvest`
+- `frames/creating`: a DataFrame from a list of row dicts; overriding the inferred dtype (`dtype=`, `astype`)
+- `reading/inspect`: `harvests.info()` / `describe()` (grade 14 non-null, `kg` skewed by the 41.0 outlier);
+  `describe(include="all")` on `crew`
+- `reading/value-counts`: `crew["role"]` (two ties); `shipments["arrived"].value_counts(dropna=False)` with NaN
+  on top, plus `normalize`
+- `reading/read-csv-options`: `nrows` / `skiprows` to peek at a big file; `earth_manifest.csv` with
+  `skipinitialspace` and `na_values` as a bridge to the cleaning chapter
+- `selecting/columns`: `rota.shift` (a method) vs `rota["shift"]` (the column) as the main example
+- `selecting/combining-masks`: the ARI heater glitch `(module_id == "ARI") & (temp_c > 30)`; `^`; the trap
+  `warm & readings["humidity_pct"] < 70`
+- `selecting/isin-between`: `isin([float("nan")])` matches the NaN row (unlike a comparison); `between` on
+  `harvests["kg"]`
+- `selecting/loc-iloc`: a list of labels `.loc[[5, 2, 9]]`; a column slice `.loc[:, "taken_at":"humidity_pct"]`;
+  `set_index("module_id").loc["KEP"]` (a text index)
+- `selecting/query`: `crops.query("temp_min_c <= 20 and temp_max_c >= 25")`; `@variable` as the main example
