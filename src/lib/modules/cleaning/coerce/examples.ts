@@ -1,0 +1,31 @@
+// The Python the module shows and runs. `coerce.test.ts` runs it in .venv and pins the output the
+// text describes.
+
+export default {
+	numbers: String.raw`import pandas as pd
+
+manifest = pd.read_csv("earth_manifest.csv")
+try:
+    pd.to_numeric(manifest["Qty"])
+except ValueError as e:
+    print("ValueError:", e)
+print()
+plain = pd.to_numeric(manifest["Qty"], errors="coerce")
+print(plain.isna().sum(), "of", len(plain), "are NaN")
+print()
+qty = pd.to_numeric(manifest["Qty"].str.replace(" kg", ""), errors="coerce")
+print(qty)
+print()
+print(manifest.loc[qty.isna(), "Qty"])`,
+	dates: String.raw`import pandas as pd
+
+manifest = pd.read_csv("earth_manifest.csv")
+try:
+    pd.to_datetime(manifest["Shipped"])
+except ValueError:
+    print("ValueError")
+print()
+print(pd.to_datetime(manifest["Shipped"], errors="coerce"))
+print()
+print(pd.to_datetime(manifest["Shipped"], format="mixed"))`
+};
