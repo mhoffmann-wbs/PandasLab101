@@ -1,0 +1,51 @@
+<script>
+	import StepPlayer from '#lib/viz/StepPlayer.svelte';
+	import PythonPanel from '#lib/python/PythonPanel.svelte';
+	import DocLink from '#lib/ui/DocLink.svelte';
+	import TryThis from '#lib/ui/TryThis.svelte';
+	import examples from './examples.ts';
+	import frames from './frames.ts';
+</script>
+
+Jede Ernte in Selene bekommt eine Güteklasse: A, B oder C. Wie viele Ernten gibt es pro Klasse? Du
+könntest dreimal filtern und die Zeilen zählen, oder du fragst pandas einmal:
+die Methode <DocLink api="Series.value_counts" /> zählt, wie oft jeder verschiedene Wert einer Spalte vorkommt,
+und sortiert das Ergebnis, den häufigsten zuerst.
+
+<StepPlayer code={frames.grades} start="count" />
+
+Das Ergebnis ist eine neue Series, und sie ist immer gleich aufgebaut:
+
+- Der **Index** enthält die verschiedenen Werte, `A`, `B`, `C`, und heißt wie die Spalte (`grade`).
+- Die **Werte** sind die Anzahlen. Die Series selbst heißt `count`.
+- Die Reihenfolge richtet sich nach der Anzahl, die größte zuerst. Werte mit gleicher Anzahl bleiben
+  in der Reihenfolge, in der sie zuerst in der Spalte auftauchen: pandas sortiert stabil.
+
+Jetzt in echtem pandas, mit einem zweiten Aufruf, der die Lücken behält:
+
+<PythonPanel code={examples.grades} />
+
+Der erste Aufruf gibt `A` 7, `B` 5, `C` 2 aus: 14 Ernten, aber die Tabelle hat 15 Zeilen. Eine Ernte
+ist noch nicht bewertet, und `value_counts` lässt fehlende Werte standardmäßig weg. Der zweite
+Aufruf mit `dropna=False` ergänzt eine Zeile `NaN` mit der Anzahl 1. Damit sind alle 15 Zeilen
+erklärt.
+
+<TryThis>
+
+- Ergänze `normalize=True`. Du bekommst Anteile statt Anzahlen: `A` ist 0.5, denn 7 der 14
+  bewerteten Ernten haben ein A. Die Series heißt jetzt `proportion`. Kombinierst du es mit
+  `dropna=False`, zählt die Lücke mit: `A` sinkt auf 0.466667 (7 von 15).
+- Ergänze `ascending=True`, um mit der seltensten Klasse zu beginnen. `C` steht dann vorn.
+- Probiere `value_counts()` auf `plantings["module_id"]`. Drei Module haben die Anzahl 2 (`ARI`,
+  `KEP`, `PLA`). Sie stehen in der Reihenfolge ihrer ersten Zeile in der Tabelle, nicht
+  alphabetisch.
+- <DocLink api="Series.nunique" /> und <DocLink api="Series.unique" /> beantworten kleinere Fragen.
+  `harvests["grade"].nunique()` ist 3, die Zahl der verschiedenen Klassen (wieder ohne den
+  fehlenden Wert). `harvests["grade"].unique()` listet sie in der Reihenfolge des Auftretens auf,
+  inklusive `nan`.
+
+</TryThis>
+
+**Fazit:** `value_counts()` macht aus einer Spalte eine Häufigkeitstabelle: Werte im Index, Anzahlen
+als Werte, der häufigste zuerst. Fehlende Werte fallen weg, außer du übergibst `dropna=False`.
+Prüfe also, ob die Anzahlen zur Zeilenzahl passen.
