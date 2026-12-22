@@ -31,21 +31,23 @@ dark theme follows the OS with a toggle; PostgreSQL is the default dialect of th
 A research greenhouse on the Moon. Grow modules are named after craters; sensors log every module every 10 minutes.
 Tables stay small enough to show whole in the visuals; deliberate edge cases are listed in `src/lib/data/selene.ts`.
 
-| Table       | Content                                                          | Teaches                                                       | Status |
-| ----------- | ---------------------------------------------------------------- | ------------------------------------------------------------- | ------ |
-| `modules`   | grow modules: zone, light, area, opening date                    | selecting, categories, merge target                           | ✅     |
-| `readings`  | sensor log per module every 10 min: temp, humidity, CO₂          | dtypes, NaN (dropouts), outliers, time series                 | ✅     |
-| `crops`     | species, variety, days to harvest, ideal temperature range       | merge, `between`, text methods                                |        |
-| `plantings` | crop × module × sown date (some modules grow several crops)      | many-to-one merges, dates, groupby                            |        |
-| `harvests`  | planting, date, kg, quality grade (A/B/C)                        | groupby/agg, pivot_table, categoricals, ranking               |        |
-| `crew`      | crew members, role, home country, arrival date                   | merge, text, dates                                            |        |
-| `rota`      | who tends which module on which shift (wide: one column per day) | melt / pivot (wide ↔ long)                                    |        |
-| `shipments` | supplies from Earth: item, quantity, unit, ETA, arrived          | cleaning, units, dates                                        |        |
-| raw files   | an Earth-side CSV with mixed date formats and units; a crew log  | cleaning chapter: `to_datetime`, `to_numeric`, `.str`, dedupe |        |
+| Table           | Content                                                          | Teaches                                                       | Status |
+| --------------- | ---------------------------------------------------------------- | ------------------------------------------------------------- | ------ |
+| `modules`       | grow modules: zone, light, area, opening date                    | selecting, categories, merge target                           | ✅     |
+| `readings`      | sensor log per module every 10 min: temp, humidity, CO₂          | dtypes, NaN (dropouts), outliers, time series                 | ✅     |
+| `crops`         | species, variety, days to harvest, ideal temperature range       | merge, `between`, text methods                                | ✅     |
+| `plantings`     | crop × module × sown date (some modules grow several crops)      | many-to-one merges, dates, groupby                            | ✅     |
+| `harvests`      | planting, date, kg, quality grade (A/B/C)                        | groupby/agg, pivot_table, categoricals, ranking               | ✅     |
+| `crew`          | crew members, role, home country, arrival date                   | merge, text, dates                                            | ✅     |
+| `rota`          | who tends which module on which shift (wide: one column per day) | melt / pivot (wide ↔ long)                                    | ✅     |
+| `shipments`     | supplies from Earth: item, quantity, unit, ETA, arrived          | cleaning, units, dates                                        | ✅     |
+| `readings_week` | hourly sensor log for a week (generated)                         | resample, rolling, shift/diff, gaps, time zones               | ✅     |
+| raw files       | an Earth-side CSV with mixed date formats and units; a crew log  | cleaning chapter: `to_datetime`, `to_numeric`, `.str`, dedupe | ✅     |
 
-Open question for Phase 1: time series need more rows (e.g. a week of hourly readings = 840 rows) than the visuals
-can show. Option: keep `readings` small for the visuals and add a larger `readings_week` (generated deterministically
-in TS, written to CSV like the rest) for chapter 9.
+Time series need more rows than the visuals can show, so `readings` stays small and **`readings_week`** (hourly for
+2041-03-08 to 03-14, 837 rows: KEP's logger missed 3 hours) is generated deterministically in `readingsWeek.ts` and
+written to CSV and SQL like the rest. Its 2041-03-14 06:00 rows equal `readings`' (tested). The raw files
+(`earth_manifest.csv`, `crew_log.csv`) are text in `raw.ts`: CSV only, no SQL table, not in the schema diagram.
 
 ## Architecture (target)
 
@@ -120,11 +122,14 @@ in TS, written to CSV like the rest) for chapter 9.
 - [x] First module `reading/read-csv` (claims pinned in `read-csv.test.ts`; panel output identical in Pyodide)
 - [x] CLAUDE.md, PLAN.md; check / lint / test / build green; a11y audit light + dark at zero violations
 
-### Phase 1 – Dataset
+### Phase 1 – Dataset ✅ (2026-12-22)
 
-- [ ] The remaining tables and raw files (see Dataset); decide the `readings_week` question
-- [ ] `SchemaDiagram` layout for all tables; a dataset page or sandbox preview
-- [ ] Dataset tests in `.venv`: dtypes per column as pandas reads them, pinned (they're teaching points)
+- [x] The remaining tables and raw files (see Dataset); `readings_week` generated (see above). `csv.ts` writes whole
+      floats as `21.0`, so a `float` column reads as float64
+- [x] `SchemaDiagram` default layout for all tables; the sandbox placeholder previews the data (diagram, raw files,
+      first lines of each CSV) until Phase 6
+- [x] Dataset tests in `.venv`: dtypes per column as pandas reads them, pinned (they're teaching points), plus the
+      snags of the raw files
 
 ### Phase 2 – Teaching engine core
 

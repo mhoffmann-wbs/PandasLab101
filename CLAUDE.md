@@ -82,7 +82,7 @@ python3 -m venv .venv && .venv/bin/pip install -r scripts/requirements.txt
 the content shows), optional `Lesson.svelte`(own state, local`{en,de}`strings),`Art.svelte`and a`<slug>.test.ts`that pins the text's claims with`runSnippet`. `reading/read-csv` is the module to copy until the
 Phase 2 reference module (`selecting/boolean-masks`) exists.
 - **`src/lib/data/`**: the Selene tables as data (`selene.ts`, `TableDef` in `types.ts`, column types incl. `float`
-  and `timestamp`) → `csv.ts` (`datasetCsv()`: what `pd.read_csv` reads; NULL → empty field → NaN) and `render.ts`
+  and `timestamp`; `readingsWeek.ts` generates the hourly week; `raw.ts` holds the messy raw files, CSV only) → `csv.ts` (`datasetCsv()`: what `pd.read_csv` reads; NULL → empty field → NaN) and `render.ts`
   (`datasetScript(dialect)`: CREATE + INSERT for the SQL engines). Visuals, CSVs and SQL always agree because all
   three come from here. `data.test.ts` checks keys, FKs and that pandas reads every CSV with the expected shape.
 - **`src/lib/python/`** (from ETLLab101): `PythonPanel` (`<PythonPanel code={examples.x} />`, open by default) + one

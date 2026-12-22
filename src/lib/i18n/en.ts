@@ -65,6 +65,12 @@ export default {
 		'Small jobs at the Selene greenhouse. Each mission tells you what the crew needs; you write the pandas code. Any code that gives the right DataFrame counts.',
 	'sandbox.intro':
 		'All Selene tables as CSV files, with pandas ready to go. Try anything: every run starts from the original files.',
+	'sandbox.data': 'The data',
+	'sandbox.diagram': 'Tables of the Selene greenhouse and how they are linked',
+	'sandbox.schemaHint': 'Select a table or a file to see what it holds and its first lines.',
+	'sandbox.rawFiles': 'Raw files (as they come in, for cleaning)',
+	'sandbox.shape': '{rows} rows × {cols} columns',
+	'sandbox.head': 'The first lines of {file}',
 	'module.docs': 'pandas documentation',
 	'docs.reference': 'API reference',
 	'docs.guide': 'User Guide',

@@ -9,13 +9,28 @@
 
 	interface Props {
 		tables?: TableDef[];
-		/** Top-left corner of each table box. Missing tables fall back to a grid; Phase 1 adds a layout for the full dataset. */
+		/** Top-left corner of each table box. Defaults to a layout for Selene; missing tables fall back to a grid. */
 		layout?: Record<string, { x: number; y: number }>;
 		selected?: string | null;
 		/** Accessible name of the diagram. */
 		label: string;
 	}
-	let { tables = selene, layout = {}, selected = $bindable(null), label }: Props = $props();
+	let {
+		tables = selene,
+		layout = {
+			readings: { x: 10, y: 10 },
+			readings_week: { x: 10, y: 180 },
+			modules: { x: 230, y: 10 },
+			crops: { x: 230, y: 180 },
+			plantings: { x: 450, y: 95 },
+			harvests: { x: 670, y: 95 },
+			shipments: { x: 10, y: 350 },
+			crew: { x: 230, y: 350 },
+			rota: { x: 450, y: 350 }
+		},
+		selected = $bindable(null),
+		label
+	}: Props = $props();
 
 	const lang = $derived(currentLang());
 	const W = 175;

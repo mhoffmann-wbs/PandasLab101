@@ -68,6 +68,13 @@ export default {
 		'Kleine Aufgaben im Selene-Gewächshaus. Jede Mission sagt dir, was die Crew braucht; den pandas-Code schreibst du. Jeder Code, der den richtigen DataFrame liefert, zählt.',
 	'sandbox.intro':
 		'Alle Selene-Tabellen als CSV-Dateien, pandas ist startklar. Probier alles aus: Jeder Lauf beginnt mit den Originaldateien.',
+	'sandbox.data': 'Die Daten',
+	'sandbox.diagram': 'Tabellen des Selene-Gewächshauses und wie sie verknüpft sind',
+	'sandbox.schemaHint':
+		'Wähl eine Tabelle oder Datei, um zu sehen, was sie enthält, und ihre ersten Zeilen.',
+	'sandbox.rawFiles': 'Rohdateien (so, wie sie ankommen, zum Bereinigen)',
+	'sandbox.shape': '{rows} Zeilen × {cols} Spalten',
+	'sandbox.head': 'Die ersten Zeilen von {file}',
 	'module.docs': 'pandas-Dokumentation',
 	'docs.reference': 'API-Referenz',
 	'docs.guide': 'User Guide',
