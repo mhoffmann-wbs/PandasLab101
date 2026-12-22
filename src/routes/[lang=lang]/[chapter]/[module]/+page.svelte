@@ -79,6 +79,24 @@
 	.content :global(h2) {
 		margin-top: 2rem;
 	}
+	/* Markdown tables in the text (FrameView tables are nested deeper and style themselves). */
+	.content > :global(table) {
+		display: block;
+		max-width: 100%;
+		overflow-x: auto;
+		border-collapse: collapse;
+		margin: 1rem 0;
+	}
+	.content > :global(table th),
+	.content > :global(table td) {
+		padding: 0.4rem 0.8rem;
+		border-bottom: 1px solid var(--border);
+		text-align: left;
+	}
+	.content > :global(table thead th) {
+		border-bottom-width: 2px;
+		color: var(--ink-2);
+	}
 	.related {
 		margin-top: 3rem;
 	}

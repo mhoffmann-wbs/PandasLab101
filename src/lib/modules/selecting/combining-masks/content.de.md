@@ -1,0 +1,67 @@
+<script>
+	import StepPlayer from '#lib/viz/StepPlayer.svelte';
+	import PythonPanel from '#lib/python/PythonPanel.svelte';
+	import DocLink from '#lib/ui/DocLink.svelte';
+	import TryThis from '#lib/ui/TryThis.svelte';
+	import examples from './examples.ts';
+	import frames from './frames.ts';
+</script>
+
+Warm allein ist kein Problem. Warm und trocken zugleich schon: Die Pflanzen verlieren dann schnell
+Wasser. Eine Maske kann das nicht ausdrücken, aber zwei Masken lassen sich Zeile für Zeile mit drei
+Operatoren zu einer verbinden:
+
+- `a & b` ist **und**: `True` nur dort, wo beide Masken `True` sind.
+- `a | b` ist **oder**: `True`, wo mindestens eine Maske `True` ist.
+- `~a` ist **nicht**: macht aus jedem `True` ein `False` und umgekehrt.
+
+Geh den Filter für „wärmer als 22 °C und unter 70 % Luftfeuchtigkeit“ Schritt für Schritt durch.
+Die zwei Vergleiche liefern zwei Masken, `&` führt sie zusammen, und die zusammengeführte Maske
+filtert die Tabelle.
+
+<StepPlayer code={frames.both} start="compute" />
+
+Eine Zeile kommt nur durch, wenn beide Masken `True` sagen. Messung 8 (Copernicus um 06:10) ist
+warm, aber mit 71,4 % zu feucht, die zweite Maske hält sie auf. Und der Index springt wieder: Die
+Zeilenlabels sind die der ursprünglichen Tabelle.
+
+Dieselbe Idee in echtem pandas, mit jeder Maske in einer Variablen:
+
+<PythonPanel code={examples.combine} />
+
+Die Tabelle zeigt die 8 Zeilen, die warm und trocken sind. Die letzte Zeile zählt die anderen
+Kombinationen: 29 Zeilen sind warm **oder** trocken, und `~warm` behält 15 Zeilen, die nicht warmen.
+Das ist eine mehr als bei `readings["temp_c"] <= 22` (14). Die Plato-Zeile ohne Temperatur ist
+nicht warm, deshalb behält `~` sie. Ein Vergleich kann „kühl“ nicht von „unbekannt“ unterscheiden,
+und die Verneinung auch nicht.
+
+**Warum die Klammern?** `&` und `|` binden stärker als `>` und `<`. Ohne Klammern liest Python
+`readings["temp_c"] > 22 & readings["humidity_pct"] < 70` als
+`readings["temp_c"] > (22 & readings["humidity_pct"]) < 70`, und pandas wirft einen `TypeError`:
+Ein bitweises „und“ zwischen einer Zahl und einer Spalte aus Fließkommazahlen geht nicht. Wenn du
+die Masken in Variablen schreibst oder jeden Vergleich einzeln klammerst, tritt das Problem nicht
+auf: `(readings["temp_c"] > 22) & (readings["humidity_pct"] < 70)`.
+
+**Warum nicht `and` / `or`?** Sie wollen genau ein `True` oder `False`, und eine Series mit 30
+Werten ist keins. pandas lehnt mit `ValueError: The truth value of a Series is ambiguous` ab.
+Dasselbe gilt für `not`. Nimm `&`, `|`, `~`, sobald eine Series im Spiel ist.
+
+<TryThis>
+
+- Füge eine dritte Bedingung hinzu: `readings[warm & dry & (readings["co2_ppm"] > 900)]`. Welche
+  Zeilen bleiben übrig? Warum brauchst du Klammern um den letzten Vergleich, um die Variablen aber
+  nicht?
+- Zähle die Zeilen mit <DocLink api="Series.sum" />: `(warm & dry).sum()`.
+- Wähle Copernicus oder Aristarchus mit `|`:
+  `readings[(readings["module_id"] == "COP") | (readings["module_id"] == "ARI")]`. Wie viele Zeilen?
+- Lass die Klammern in `readings["temp_c"] > 22 & readings["humidity_pct"] < 70` weg und lies den
+  Fehler. Ersetze dann `&` durch `and`: ein anderer Fehler.
+
+</TryThis>
+
+Viele Werte mit `|` aufzuzählen wird lang. Das nächste Modul zeigt einen kürzeren Weg für den Fall
+„einer dieser Werte“.
+
+**Fazit:** Verbinde Masken mit `&`, `|` und `~` und setz jeden Vergleich in eigene Klammern, denn
+`&` und `|` binden stärker als Vergleiche. `and`, `or` und `not` lösen bei einer Series einen
+`ValueError` aus.
