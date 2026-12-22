@@ -502,6 +502,8 @@
 		border-radius: 6px;
 		font: 0.95rem var(--mono);
 		white-space: pre-wrap;
+		/* Long chains without spaces wrap instead of scrolling (a scroll region must be focusable). */
+		overflow-wrap: anywhere;
 		background: var(--surface);
 		color: var(--ink);
 	}

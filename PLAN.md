@@ -165,7 +165,7 @@ written to CSV and SQL like the rest. Its 2041-03-14 06:00 rows equal `readings`
       `loc-iloc`, `query`, `isin-between`
 - [x] Check both languages, both themes, `W=500`; a11y audit light + dark at zero violations
 
-### Phase 4 – Chapters 3–5 (engine: `.str`, `where`, NaN handling, `rank`)
+### Phase 4 – Chapters 3–5 (engine: `.str`, `where`, NaN handling, `rank`) ✅ (2026-12-22)
 
 - [x] Engine: dict literals; the raw files as tables; `.str` (case, strip, len, contains/startswith/endswith,
       replace, slice/get/`[]`; NaN stays NaN, False for the tests), `where`/`mask`, `map`/`apply` (a Python
@@ -174,10 +174,13 @@ written to CSV and SQL like the rest. Its 2041-03-14 06:00 rows equal `readings`
       `ffill`/`bfill`, `drop_duplicates`/`duplicated`, `rename(columns=…)`, `drop`; `nlargest`/`nsmallest`,
       `rank`, `sort_index`, `reset_index`. New step kinds with explanations; FrameView marks filled cells and
       removed columns. Multi-column `nlargest` with NaN stays unsupported (pandas orders those rows oddly)
-- [ ] Chapter 3 `columns/`: `arithmetic`, `assign`, `where`, `str-methods`, `map-apply`
-- [ ] Chapter 4 `cleaning/`: `missing`, `dropna-fillna`, `coerce`, `duplicates`, `rename-drop`
-- [ ] Chapter 5 `sorting/`: `sort-values`, `nlargest`, `rank`, `sort-index`
-- [ ] Check both languages, both themes, `W=500`; a11y audit light + dark at zero violations
+- [x] Chapter 3 `columns/`: `arithmetic`, `assign`, `where` (`np.where` in the panel only), `str-methods`, `map-apply`
+- [x] Chapter 4 `cleaning/`: `missing`, `dropna-fillna`, `coerce` (`to_datetime` in the panel only: pandas 3 takes the
+      format of the first value; `format="mixed"` reads `03/02/2041` month first), `duplicates`, `rename-drop`
+- [x] Chapter 5 `sorting/`: `sort-values`, `nlargest`, `rank`, `sort-index`. Finding: `nlargest` keeps NaN rows
+      when n exceeds the values (last, in original order); the engine now does the same
+- [x] Check both languages, both themes, `W=500`; a11y audit light + dark at zero violations (long step-player
+      code now wraps instead of scrolling)
 
 ### Phase 5 – pandas ↔ SQL toggle (view store, `{ pandas, sql }` examples, crosscheck against PGlite/SQLite)
 
@@ -212,3 +215,20 @@ written to CSV and SQL like the rest. Its 2041-03-14 06:00 rows equal `readings`
 - `selecting/loc-iloc`: a list of labels `.loc[[5, 2, 9]]`; a column slice `.loc[:, "taken_at":"humidity_pct"]`;
   `set_index("module_id").loc["KEP"]` (a text index)
 - `selecting/query`: `crops.query("temp_min_c <= 20 and temp_max_c >= 25")`; `@variable` as the main example
+- `columns/arithmetic`: `co2_ppm / 10_000` as percent; kg per plant once `harvests` is merged with `plantings`
+- `columns/assign`: a second column built from the first in one chained `assign`; `assign` after `query`
+- `columns/where`: capping with `temp.where(temp <= 30, 30)`; nested `np.where` for three labels as the main example
+- `columns/str-methods`: `.str.extract(r"(\d+\.\d) C")` pulls temperatures out of `crew_log`
+- `columns/map-apply`: `map` with a Series as lookup table (indexed by `module_id`); `apply(axis=1)` and why it is slow
+- `cleaning/missing`: `readings.isna().mean()` as a share per column; `na_values` for a sensor's `-999`
+- `cleaning/dropna-fillna`: `interpolate()` / `ffill(limit=2)` on `readings_week`; per-module fill with
+  `groupby(...).transform("mean")` (after chapter 6)
+- `cleaning/coerce`: `Qty` normalised to kg via `str.extract` into number and unit (`80g` → 0.08)
+- `cleaning/duplicates`: `sort_values("kg").drop_duplicates("planting_id", keep="last")` keeps each planting's
+  biggest harvest; a `duplicated(keep=False)` audit before deleting
+- `cleaning/rename-drop`: `rename(columns=str.lower)` (a function); `add_prefix` / `set_axis`
+- `sorting/sort-values`: `key=lambda s: s.str.lower()` on `crew["name"]`; `readings` by `module_id` and `taken_at`
+- `sorting/nlargest`: `nlargest(2, ["kg", "harvest_id"])` breaks the tie with a second column; top harvest per
+  planting with groupby (chapter 6)
+- `sorting/rank`: rank within groups with `groupby(...)["kg"].rank()`; `rank(method="first") == 1`
+- `sorting/sort-index`: `reset_index()` after a groupby aggregate; `sort_index(axis=1)`
