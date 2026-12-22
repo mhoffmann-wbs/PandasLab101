@@ -74,6 +74,11 @@
 			const v = r.result;
 			if (v.kind === 'frame')
 				return [t(lang, 'step.explainResultFrame', { n: v.index.length, c: v.columns.length })];
+			if (v.kind === 'series' && r.steps.at(-1)?.kind === 'count')
+				return [
+					t(lang, 'step.explainResultSeries', { n: v.index.length, dtype: v.dtype }),
+					t(lang, 'step.explainResultCounts', { name: v.name ?? '', col: v.indexName ?? '' })
+				];
 			if (v.kind === 'series') {
 				const row = r.steps.at(-1)?.kind === 'loc' || r.steps.at(-1)?.kind === 'iloc';
 				// .loc[label] / .iloc[position] alone: one row, indexed by the column names
@@ -131,6 +136,8 @@
 						return [t(lang, 'step.explainBetween', { t: tr })];
 					case 'isin':
 						return [t(lang, 'step.explainIsin', { t: tr })];
+					case 'notin':
+						return [t(lang, 'step.explainNotin', { t: tr })];
 					default:
 						return [t(lang, 'step.explainArith')];
 				}
@@ -178,6 +185,16 @@
 					lines.push(t(lang, 'step.explainAssignReplace'));
 				return lines;
 			}
+			case 'count': {
+				const out = step.out;
+				const lines = [
+					t(lang, 'step.explainValueCounts', { k: out.kind === 'series' ? out.index.length : 0 })
+				];
+				if (step.op === 'proportion') lines.push(t(lang, 'step.explainNormalize'));
+				if (step.view.rows.some((x) => x.state === 'dropped'))
+					lines.push(t(lang, 'step.explainValueCountsNaN'));
+				return lines;
+			}
 			case 'reduce': {
 				const out = step.out;
 				const v = out.kind === 'scalar' ? formatScalar(out.value, out.dtype) : '';
@@ -197,9 +214,14 @@
 			after: query.slice(span.end)
 		};
 	});
-	const shown = $derived(
-		stage?.step ? stage.step.view : run && stage ? valueView(run.result) : null
-	);
+	const shown = $derived.by(() => {
+		if (stage?.step) return stage.step.view;
+		if (!run || !stage) return null;
+		const view = valueView(run.result);
+		// After value_counts, each result row keeps the colour its rows had in the count step.
+		if (view && run.steps.at(-1)?.kind === 'count') view.rows.forEach((r, i) => (r.group = i));
+		return view;
+	});
 	const caption = $derived(stage ? (stage.step ? stage.step.label : t(lang, 'step.result')) : '');
 
 	// --- controls ---

@@ -37,8 +37,22 @@ const cases: Case[] = [
 ];
 
 type Pd =
-	| { kind: 'frame'; columns: string[]; dtypes: string[]; index: Value[]; values: Value[][] }
-	| { kind: 'series'; name: Value; dtype: string; index: Value[]; values: Value[] }
+	| {
+			kind: 'frame';
+			columns: string[];
+			dtypes: string[];
+			index: Value[];
+			indexName: Value;
+			values: Value[][];
+	  }
+	| {
+			kind: 'series';
+			name: Value;
+			dtype: string;
+			index: Value[];
+			indexName: Value;
+			values: Value[];
+	  }
 	| { kind: 'scalar'; type: string; value: Value };
 type Outcome = { ok: Pd } | { error: string; message: string };
 
@@ -64,10 +78,12 @@ def ser(v):
     if isinstance(v, pd.DataFrame):
         return {"kind": "frame", "columns": [str(c) for c in v.columns],
                 "dtypes": [str(d) for d in v.dtypes], "index": [cell(x) for x in v.index],
+                "indexName": cell(v.index.name),
                 "values": [[cell(x) for x in row] for row in v.itertuples(index=False, name=None)]}
     if isinstance(v, pd.Series):
         return {"kind": "series", "name": cell(v.name), "dtype": str(v.dtype),
-                "index": [cell(x) for x in v.index], "values": [cell(x) for x in v]}
+                "index": [cell(x) for x in v.index], "indexName": cell(v.index.name),
+                "values": [cell(x) for x in v]}
     return {"kind": "scalar", "type": type(v).__name__, "value": cell(v)}
 
 out = []
@@ -88,10 +104,18 @@ function asPd(v: PdValue): Pd {
 			columns: v.columns.map((c) => c.name),
 			dtypes: v.columns.map((c) => c.dtype),
 			index: v.index,
+			indexName: v.indexName ?? null,
 			values: v.index.map((_, i) => v.columns.map((c) => c.values[i]))
 		};
 	if (v.kind === 'series')
-		return { kind: 'series', name: v.name, dtype: v.dtype, index: v.index, values: v.values };
+		return {
+			kind: 'series',
+			name: v.name,
+			dtype: v.dtype,
+			index: v.index,
+			indexName: v.indexName ?? null,
+			values: v.values
+		};
 	const type = { int64: 'int64', float64: 'float64', bool: 'bool', str: 'str', object: 'object' }[
 		v.dtype
 	];

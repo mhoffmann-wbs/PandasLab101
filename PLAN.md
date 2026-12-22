@@ -151,9 +151,12 @@ written to CSV and SQL like the rest. Its 2041-03-14 06:00 rows equal `readings`
 - [x] Editable `PythonPanel`: CodeMirror + `@codemirror/lang-python` (shared theme with the SQL editor), Ctrl/⌘+Enter
       runs, "Reset code" restores the example, Copy copies what you wrote; the highlighted `<pre>` stays as the
       prerendered fallback until the editor loads
-- [ ] Engine for chapters 0–2: `value_counts` (count order, ties as pandas orders them), `query` (the string parsed
-      as an expression over the columns), `shape`/`columns`/`dtypes`/`index` as values, `pd.Series(list, index=…)`
-      and `pd.DataFrame(dict)` from literals (the parser learns dicts); corpus cases for each
+- [x] Engine for chapters 0–2: `value_counts` (first-appearance order, then pandas' stable sort by count;
+      `normalize`, `sort`, `ascending`, `dropna`; a `count` step colours the rows by the value they count
+      towards) and `query` (the string parsed in query mode: names are columns, `&`/`|` mean `and`/`or`, chains
+      and `in`/`==` with a list; steps highlight inside the string). Series/Frame carry `indexName`, compared in
+      the crosscheck. `shape`/`columns`/`dtypes` and the constructors stay in the Python panels (not frames or
+      Series of values, nothing to step through)
 - [ ] Chapter 0 `frames/`: `series` (values + index), `dataframe` (columns sharing an index, one dtype per column),
       `creating` (from dicts and lists)
 - [ ] Chapter 1 `reading/`: `inspect` (`head`/`tail`/`info`/`describe`), `value-counts`, `read-csv-options`

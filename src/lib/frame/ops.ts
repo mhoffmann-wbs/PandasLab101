@@ -147,7 +147,15 @@ export function elementwise(op: ElemOp, left: Operand, right: Operand): Series {
 	const at = (o: Operand, i: number) => (o.kind === 'series' ? o.values[i] : o.value);
 	const values = base.values.map((_, i) => apply(op, at(left, i), at(right, i), dtype));
 	const name = ls && rs ? (ls.name === rs.name ? ls.name : null) : base.name;
-	return { kind: 'series', name, dtype, index: base.index, ids: base.ids, values };
+	return {
+		kind: 'series',
+		name,
+		dtype,
+		index: base.index,
+		indexName: base.indexName,
+		ids: base.ids,
+		values
+	};
 }
 
 export function unaryOp(op: '-' | '+' | '~', s: Series): Series {

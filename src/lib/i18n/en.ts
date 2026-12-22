@@ -112,6 +112,14 @@ export default {
 	'step.explainNotna': 'True where a value is present: {t} rows.',
 	'step.explainBetween': 'True where the value lies between the two bounds: {t} rows.',
 	'step.explainIsin': 'True where the value is one of the list: {t} rows.',
+	'step.explainNotin': 'True where the value is not in the list: {t} rows.',
+	'step.explainValueCounts':
+		'value_counts() counts how often each value occurs: {k} different values. Rows of the same colour are counted together.',
+	'step.explainNormalize':
+		'normalize=True divides each count by the total, so the shares add up to 1.',
+	'step.explainValueCountsNaN': 'Missing values (NaN) are not counted (dropna=True).',
+	'step.explainResultCounts':
+		'It is named {name}; its index holds the values that were counted and is named after the column, {col}.',
 	'step.explainFilter':
 		'Keeps the rows where the mask is True: {k} of {n}. The index keeps the original labels, so you can see which rows passed.',
 	'step.explainLoc': '.loc selects by label: {k} of {n} rows.',

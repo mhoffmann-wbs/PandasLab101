@@ -39,7 +39,8 @@ export type StepKind =
 	| 'tail'
 	| 'sort'
 	| 'assign'
-	| 'reduce';
+	| 'reduce'
+	| 'count';
 
 /** used: read by the step; new: computed by it; key: a sort key (with its position and direction). */
 export interface ViewColumn {
@@ -57,11 +58,15 @@ export interface ViewRow {
 	state?: 'kept' | 'dropped';
 	/** filter: the mask's value for the row. */
 	verdict?: boolean;
+	/** count: which result row (distinct value) the row is counted in. */
+	group?: number;
 }
 
 export interface View {
 	columns: ViewColumn[];
 	rows: ViewRow[];
+	/** The index's name, shown in its header (e.g. after value_counts). */
+	indexName?: string | null;
 }
 
 export interface Step {
@@ -78,7 +83,7 @@ export interface Step {
 	ties?: boolean;
 	/** sort: the keys in order. */
 	keys?: { name: string; ascending: boolean }[];
-	/** reduce: which reduction. compute: the operator or method. */
+	/** reduce: which reduction. compute: the operator or method. count: `count` or `proportion`. */
 	op?: string;
 	/** source: the table name. columns: the names selected. */
 	names?: string[];
@@ -118,6 +123,7 @@ const scalarOf = (value: Value): Scalar => ({ kind: 'scalar', dtype: literalDtyp
 
 export function frameView(f: Frame): View {
 	return {
+		indexName: f.indexName,
 		columns: f.columns.map((c) => ({ name: c.name, dtype: c.dtype })),
 		rows: f.index.map((label, i) => ({
 			id: f.ids[i],
@@ -129,6 +135,7 @@ export function frameView(f: Frame): View {
 
 export function seriesView(s: Series, name?: string): View {
 	return {
+		indexName: s.indexName,
 		columns: [{ name: name ?? s.name ?? '', dtype: s.dtype }],
 		rows: s.index.map((label, i) => ({ id: s.ids[i], label, cells: [s.values[i]] }))
 	};
@@ -162,8 +169,10 @@ function getColumn(f: Frame, name: Label): Column {
 	return c;
 }
 
-const columnSeries = (f: Frame, c: Column): Series =>
-	series(c.name, c.dtype, f.index, f.ids, c.values);
+const columnSeries = (f: Frame, c: Column): Series => ({
+	...series(c.name, c.dtype, f.index, f.ids, c.values),
+	indexName: f.indexName
+});
 
 function selectColumns(f: Frame, names: Label[]): Frame {
 	const missing = names.filter((n) => !f.columns.some((c) => c.name === n));
@@ -203,6 +212,8 @@ export function pyRepr(v: Value | Label): string {
 
 class Runner {
 	steps: Step[] = [];
+	/** Inside `df.query("…")`: the frame whose columns the names refer to. */
+	private queryFrame: Frame | null = null;
 	constructor(
 		private code: string,
 		private tables: Map<string, Frame>
@@ -248,6 +259,8 @@ class Runner {
 			}
 			case 'unary': {
 				const v = this.eval(e.operand, env, false);
+				if (e.op === 'not' && this.queryFrame && v.kind === 'series')
+					return this.unaryStep(e, '~', v);
 				if (e.op === 'not') {
 					if (v.kind === 'series' || v.kind === 'frame') throw ambiguous(v.kind);
 					if (v.kind !== 'scalar') throw new TeachError('unsupported', `not with a ${v.kind}`);
@@ -260,19 +273,10 @@ class Runner {
 				}
 				if (v.kind !== 'series')
 					throw new TeachError('unsupported', `unary ${e.op} on a ${typeName(v)}`);
-				const out = unaryOp(e.op, v);
-				out.name = v.name;
-				this.step({
-					kind: 'compute',
-					span: e.span,
-					label: e.op,
-					op: e.op,
-					view: this.operandView([[v, e.operand]], out, e),
-					out
-				});
-				return out;
+				return this.unaryStep(e, e.op, v);
 			}
 			case 'compare': {
+				if (this.queryFrame) return this.queryCompare(e, env);
 				// Python chains a < b < c as (a < b) and (b < c).
 				let left = this.operand(e.left, env);
 				let leftExpr = e.left;
@@ -293,6 +297,7 @@ class Runner {
 				return result!;
 			}
 			case 'boolop': {
+				if (this.queryFrame) return this.queryBoolop(e, env);
 				let last: Val | null = null;
 				for (const x of e.values) {
 					const v = this.eval(x, env, false);
@@ -304,6 +309,120 @@ class Runner {
 				return last!;
 			}
 		}
+	}
+
+	private unaryStep(e: Expr & { type: 'unary' }, op: '-' | '+' | '~', v: Series): Series {
+		const out = unaryOp(op, v);
+		out.name = v.name;
+		this.step({
+			kind: 'compute',
+			span: e.span,
+			label: e.op,
+			op,
+			view: this.operandView([[v, e.operand]], out, e),
+			out
+		});
+		return out;
+	}
+
+	/**
+	 * A comparison inside query(): a chain `20 < temp_c < 22` is combined with `&` (pandas' python
+	 * engine), and `in` / `not in`, or `==` / `!=` with a list, mean `isin`.
+	 */
+	private queryCompare(e: Expr & { type: 'compare' }, env: Env): Series | Scalar {
+		let acc: Series | Scalar | null = null;
+		let left = e.left;
+		for (const { op, right } of e.ops) {
+			const span = { start: left.span.start, end: right.span.end };
+			let part: Series | Scalar;
+			if (op === 'is' || op === 'is not')
+				throw new TeachError('unsupported', `the '${op}' operator`);
+			if (
+				op === 'in' ||
+				op === 'not in' ||
+				(right.type === 'list' && (op === '==' || op === '!='))
+			) {
+				const l = this.operand(left, env);
+				const list = this.eval(right, env, false);
+				if (l.kind !== 'series' || list.kind !== 'list')
+					throw new TeachError('unsupported', `'${op}' other than a column and a list`);
+				const values = list.items;
+				const isin = l.values.map((v) => v !== null && values.some((x) => x === v));
+				const negate = op === 'not in' || op === '!=';
+				const out: Series = { ...l, dtype: 'bool', values: isin.map((x) => x !== negate) };
+				const cmp = { span, left, right };
+				this.step({
+					kind: 'compute',
+					span,
+					label: `${op} ${this.text(right.span)}`,
+					op: negate ? 'notin' : 'isin',
+					view: this.operandView([[l, left]], out, cmp),
+					out
+				});
+				part = out;
+			} else {
+				part = this.compute(
+					{ span, left, right },
+					op,
+					this.operand(left, env),
+					this.operand(right, env)
+				);
+			}
+			if (acc) {
+				const whole = { start: e.left.span.start, end: right.span.end };
+				acc = this.combine(
+					'&',
+					acc,
+					part,
+					{ start: e.left.span.start, end: left.span.end },
+					span,
+					whole
+				);
+			} else acc = part;
+			left = right;
+		}
+		return acc!;
+	}
+
+	/** `and` / `or` (also written `&` / `|`) inside query(): elementwise on boolean Series. */
+	private queryBoolop(e: Expr & { type: 'boolop' }, env: Env): Series | Scalar {
+		const op = e.op === 'and' ? '&' : '|';
+		let acc = this.operand(e.values[0], env);
+		e.values.slice(1).forEach((x, i) => {
+			const v = this.operand(x, env);
+			const accSpan = { start: e.span.start, end: e.values[i].span.end };
+			acc = this.combine(op, acc, v, accSpan, x.span, { start: e.span.start, end: x.span.end });
+		});
+		return acc;
+	}
+
+	/** `l op r` for two already computed operands, recorded as a compute step. */
+	private combine(
+		op: '&' | '|',
+		l: Series | Scalar,
+		r: Series | Scalar,
+		lSpan: Span,
+		rSpan: Span,
+		span: Span
+	): Series | Scalar {
+		const fake = (sp: Span): Expr => ({ type: 'name', name: '', span: sp });
+		const left = fake(lSpan);
+		const right = fake(rSpan);
+		if (l.kind === 'scalar' && r.kind === 'scalar') return scalarOp(op, l, r);
+		const out = elementwise(op, l, r);
+		const operands: [Operand, Expr][] = [
+			[l, left],
+			[r, right]
+		];
+		this.step({
+			kind: 'compute',
+			span,
+			label: e2label(this.code, lSpan, rSpan),
+			op,
+			view: this.operandView(operands, out, { span }),
+			out
+		});
+		return out;
 	}
 
 	private literal(v: Val, e: Expr): Value {
@@ -372,6 +491,12 @@ class Runner {
 	private name(e: Expr & { type: 'name' }, env: Env, spine: boolean): Val {
 		const bound = env.get(e.name);
 		if (bound) return bound;
+		if (this.queryFrame) {
+			const c = this.queryFrame.columns.find((x) => x.name === e.name);
+			if (c) return columnSeries(this.queryFrame, c);
+			if (e.name === 'index') throw new TeachError('unsupported', '`index` in query()');
+			throw runtime('UndefinedVariableError', `name '${e.name}' is not defined`);
+		}
 		const f = this.tables.get(e.name);
 		if (!f) {
 			if (e.name === 'pd' || e.name === 'np')
@@ -704,6 +829,18 @@ class Runner {
 			}
 			case 'sort_values':
 				return this.sortValues(t, args, span, label);
+			case 'value_counts':
+				if (t.kind !== 'series')
+					throw new TeachError('unsupported', 'DataFrame.value_counts() (one row per combination)');
+				return this.valueCounts(t, args, span, label);
+			case 'query': {
+				if (t.kind !== 'frame')
+					throw runtime('AttributeError', "'Series' object has no attribute 'query'");
+				const expr = e.args[0];
+				args.scalar('expr', 0);
+				args.done();
+				return this.query(t, expr, span, label);
+			}
 			case 'assign': {
 				if (t.kind !== 'frame')
 					throw runtime('AttributeError', "'Series' object has no attribute 'assign'");
@@ -716,13 +853,11 @@ class Runner {
 				args.done();
 				if (t.kind !== 'series') throw new TeachError('unsupported', `DataFrame.${fn.name}()`);
 				const na = fn.name === 'isna' || fn.name === 'isnull';
-				const out = series(
-					t.name,
-					'bool',
-					t.index,
-					t.ids,
-					t.values.map((v) => (v === null) === na)
-				);
+				const out: Series = {
+					...t,
+					dtype: 'bool',
+					values: t.values.map((v) => (v === null) === na)
+				};
 				this.methodStep(e, t, out, label, fn.name);
 				return out;
 			}
@@ -748,13 +883,11 @@ class Runner {
 				const values = args.list('values', 0);
 				args.done();
 				if (t.kind !== 'series') throw new TeachError('unsupported', 'DataFrame.isin()');
-				const out = series(
-					t.name,
-					'bool',
-					t.index,
-					t.ids,
-					t.values.map((v) => v !== null && values.some((x) => x === v))
-				);
+				const out: Series = {
+					...t,
+					dtype: 'bool',
+					values: t.values.map((v) => v !== null && values.some((x) => x === v))
+				};
 				this.methodStep(e, t, out, label, fn.name);
 				return out;
 			}
@@ -789,6 +922,82 @@ class Runner {
 			view: this.operandView([[t, obj]], out, e),
 			out
 		});
+	}
+
+	/**
+	 * `s.value_counts()`: each distinct value once (in order of first appearance, NaN as one value
+	 * with dropna=False), with how often it occurs; then a stable sort by count, so ties keep
+	 * that order (pandas sorts with kind="stable"). normalize divides by the total.
+	 */
+	private valueCounts(t: Series, args: Args, span: Span, label: string): Series {
+		const normalize = args.bool('normalize', 0, false);
+		const sort = args.bool('sort', 1, true);
+		const ascending = args.bool('ascending', 2, false);
+		if (args.has('bins')) throw new TeachError('unsupported', 'value_counts(bins=…)');
+		const dropna = args.bool('dropna', 4, true);
+		args.done();
+		const slot = new Map<Value, number>();
+		const keys: Value[] = [];
+		const counts: number[] = [];
+		const firstId: number[] = [];
+		const rowSlot = t.values.map((v, i) => {
+			if (v === null && dropna) return -1;
+			let k = slot.get(v);
+			if (k === undefined) {
+				k = keys.length;
+				slot.set(v, k);
+				keys.push(v);
+				counts.push(0);
+				firstId.push(t.ids[i]);
+			}
+			counts[k]++;
+			return k;
+		});
+		const order = keys.map((_, k) => k);
+		if (sort) order.sort((a, b) => (ascending ? counts[a] - counts[b] : counts[b] - counts[a]));
+		const total = counts.reduce((a, b) => a + b, 0);
+		const out: Series = {
+			kind: 'series',
+			name: normalize ? 'proportion' : 'count',
+			indexName: t.name,
+			dtype: normalize ? 'float64' : 'int64',
+			index: order.map((k) => keys[k]),
+			ids: order.map((k) => firstId[k]),
+			values: order.map((k) => (normalize ? counts[k] / total : counts[k]))
+		};
+		const position = new Map(order.map((k, i) => [k, i]));
+		const view = seriesView(t);
+		view.columns[0].role = 'used';
+		view.rows.forEach((r, i) => {
+			if (rowSlot[i] >= 0) r.group = position.get(rowSlot[i]);
+			else r.state = 'dropped';
+		});
+		this.step({ kind: 'count', span, label, op: out.name!, view, out });
+		return out;
+	}
+
+	/**
+	 * `df.query("…")`: the string is parsed as an expression whose names are the frame's columns.
+	 * Its spans point into the string, so the steps highlight the part of the query they compute.
+	 */
+	private query(f: Frame, expr: Expr, span: Span, label: string): Frame {
+		const raw = this.code.slice(expr.span.start, expr.span.end);
+		const quote = raw.search(/['"]/);
+		if (expr.type !== 'str' || raw.slice(quote + 1, -1) !== expr.value)
+			throw new TeachError('unsupported', 'a query string with escapes or several parts');
+		const start = expr.span.start + quote + 1;
+		const ast = parse(' '.repeat(start) + expr.value, { query: true });
+		const outer = this.queryFrame;
+		this.queryFrame = f;
+		let mask: Val;
+		try {
+			mask = this.eval(ast, new Map(), false);
+		} finally {
+			this.queryFrame = outer;
+		}
+		if (mask.kind !== 'series' || mask.dtype !== 'bool')
+			throw new TeachError('unsupported', 'a query that is not a True/False condition');
+		return this.filter(span, label, f, mask);
 	}
 
 	private sortValues(t: Frame | Series, args: Args, span: Span, label: string): Val {
@@ -885,11 +1094,12 @@ class Runner {
 }
 
 const METHODS = {
-	frame: ['head', 'tail', 'sort_values', 'assign'],
+	frame: ['head', 'tail', 'sort_values', 'assign', 'query'],
 	series: [
 		'head',
 		'tail',
 		'sort_values',
+		'value_counts',
 		'isna',
 		'isnull',
 		'notna',
@@ -912,12 +1122,10 @@ const KNOWN_ATTRS = [
 	'str',
 	'dt',
 	'cat',
-	'query',
 	'groupby',
 	'merge',
 	'describe',
 	'info',
-	'value_counts',
 	'unique',
 	'nunique',
 	'apply',
@@ -1066,6 +1274,12 @@ class Args {
 		if (v.kind === 'list') return v.items as Label[];
 		throw new TeachError('unsupported', `${name}= that is a ${typeName(v)}`);
 	}
+	bool(name: string, pos: number, dflt: boolean): boolean {
+		const v = this.take(name, pos);
+		if (v === undefined) return dflt;
+		if (v.kind === 'scalar' && typeof v.value === 'boolean') return v.value;
+		throw new TeachError('unsupported', `${name}= that is not True/False`);
+	}
 	bools(name: string, pos: number, dflt: boolean, n: number): boolean[] {
 		const v = this.take(name, pos);
 		if (v === undefined) return Array(n).fill(dflt);
@@ -1089,6 +1303,12 @@ class Args {
 				throw new TeachError('unsupported', `more positional arguments for ${this.method}()`);
 		});
 	}
+}
+
+/** The chip label of `a & b` built from spans: the operator between them. */
+function e2label(code: string, l: Span, r: Span): string {
+	const between = code.slice(l.end, r.start).trim();
+	return between === 'and' || between === 'or' ? between : between || '&';
 }
 
 const isSlice = (x: Val | Slice): x is Slice => 'type' in x && x.type === 'slice';

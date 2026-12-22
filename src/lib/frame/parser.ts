@@ -91,7 +91,7 @@ const OPS = [
 	'='
 ];
 
-function lex(code: string): Token[] {
+function lex(code: string, query: boolean): Token[] {
 	const tokens: Token[] = [];
 	let i = 0;
 	let depth = 0;
@@ -165,8 +165,16 @@ function lex(code: string): Token[] {
 			i = s.end;
 			continue;
 		}
+		if (query && (c === '@' || c === '`'))
+			throw new TeachError('unsupported', c === '@' ? '@variables in query()' : 'backtick names');
 		const op = OPS.find((o) => code.startsWith(o, i));
 		if (!op) throw new TeachError('syntax', `invalid character '${c}'`);
+		// query() rewrites & and | to `and` and `or` before parsing, so they bind loosely there.
+		if (query && (op === '&' || op === '|')) {
+			i += 1;
+			tokens.push({ type: 'name', text: op === '&' ? 'and' : 'or', start, end: i });
+			continue;
+		}
 		if (op === '(' || op === '[' || op === '{') depth++;
 		if (op === ')' || op === ']' || op === '}') depth--;
 		i += op.length;
@@ -486,7 +494,10 @@ class Parser {
 	}
 }
 
-/** Parses one Python expression. Throws TeachError('syntax' | 'unsupported'). */
-export function parse(code: string): Expr {
-	return new Parser(lex(code), code).parseAll();
+/**
+ * Parses one Python expression. Throws TeachError('syntax' | 'unsupported'). `query`: parse the
+ * string of `DataFrame.query()`, where `&` and `|` mean `and` and `or` (pandas rewrites them).
+ */
+export function parse(code: string, { query = false }: { query?: boolean } = {}): Expr {
+	return new Parser(lex(code, query), code).parseAll();
 }

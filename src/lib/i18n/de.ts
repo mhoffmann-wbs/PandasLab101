@@ -117,6 +117,14 @@ export default {
 	'step.explainNotna': 'True, wo ein Wert vorhanden ist: {t} Zeilen.',
 	'step.explainBetween': 'True, wo der Wert zwischen den beiden Grenzen liegt: {t} Zeilen.',
 	'step.explainIsin': 'True, wo der Wert in der Liste vorkommt: {t} Zeilen.',
+	'step.explainNotin': 'True, wo der Wert nicht in der Liste steht: {t} Zeilen.',
+	'step.explainValueCounts':
+		'value_counts() zählt, wie oft jeder Wert vorkommt: {k} verschiedene Werte. Zeilen gleicher Farbe werden zusammen gezählt.',
+	'step.explainNormalize':
+		'normalize=True teilt jede Anzahl durch die Gesamtzahl, die Anteile ergeben zusammen also 1.',
+	'step.explainValueCountsNaN': 'Fehlende Werte (NaN) werden nicht gezählt (dropna=True).',
+	'step.explainResultCounts':
+		'Sie heißt {name}; ihr Index enthält die gezählten Werte und trägt den Namen der Spalte, {col}.',
 	'step.explainFilter':
 		'Behält die Zeilen, in denen die Maske True ist: {k} von {n}. Der Index behält die ursprünglichen Labels, so siehst du, welche Zeilen durchgekommen sind.',
 	'step.explainLoc': '.loc wählt nach Label: {k} von {n} Zeilen.',

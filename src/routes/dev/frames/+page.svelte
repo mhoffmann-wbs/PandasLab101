@@ -2,7 +2,12 @@
 <script lang="ts">
 	import StepPlayer from '#lib/viz/StepPlayer.svelte';
 
-	const cases: [string, string, ('result' | 'filter' | 'sort' | 'compute')?][] = [
+	const cases: [string, string, ('result' | 'filter' | 'sort' | 'compute' | 'count')?][] = [
+		['value_counts', 'harvests["grade"].value_counts()', 'count'],
+		['value_counts with NaN', 'shipments["arrived"].value_counts(normalize=True)', 'count'],
+		['value_counts result', 'plantings["crop_id"].value_counts()', 'result'],
+		['query', 'readings.query("temp_c > 25 & humidity_pct < 70")', 'compute'],
+		['query with in', `readings.query('module_id in ["KEP", "PLA"] and temp_c < 20')`, 'filter'],
 		['Mask filter (NaN row dropped)', 'readings[readings["temp_c"] > 22]', 'filter'],
 		['Combined mask', 'readings[(readings["temp_c"] > 22) & (readings["humidity_pct"] < 70)]'],
 		[

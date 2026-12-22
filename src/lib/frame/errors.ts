@@ -15,6 +15,7 @@ export class TeachError extends Error {
 			| 'IndexingError'
 			| 'AttributeError'
 			| 'NameError'
+			| 'UndefinedVariableError'
 	) {
 		super(message);
 		this.name = 'TeachError';

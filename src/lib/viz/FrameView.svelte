@@ -3,7 +3,8 @@
 	name, values formatted as pandas prints them. Rows are keyed by their stable id, so filtering and
 	sorting animate. Row states: kept / dropped (faded, struck through). With `verdicts`, a leading
 	column shows each row's mask value. Column roles: used (read by the step), new (computed),
-	key (a sort key, with its direction).
+	key (a sort key, with its direction). A row's `group` (value_counts) colours its index cell, so
+	rows counted together share a colour with their result row.
 -->
 <script lang="ts">
 	import { flip } from 'svelte/animate';
@@ -45,7 +46,9 @@
 			<tr>
 				{#if verdicts}<th scope="col" class="verdict-col">{t(lang, 'frame.verdict')}</th>{/if}
 				<th scope="col" class="index-col">
-					<span class="visually-hidden">{t(lang, 'frame.index')}</span>
+					{#if view.indexName}{view.indexName}{:else}<span class="visually-hidden">
+							{t(lang, 'frame.index')}
+						</span>{/if}
 				</th>
 				{#each view.columns as c, i (i)}
 					<th
@@ -80,7 +83,14 @@
 							</span>
 						</td>
 					{/if}
-					<th scope="row" class="index-col">
+					<th
+						scope="row"
+						class="index-col"
+						class:grouped={row.group !== undefined}
+						style:--group={row.group === undefined
+							? undefined
+							: `var(--series-${(row.group % 8) + 1})`}
+					>
 						{formatValue(row.label)}{#if row.state === 'dropped'}<span class="visually-hidden">
 								({t(lang, 'frame.dropped')})
 							</span>{/if}
@@ -155,6 +165,10 @@
 	.na {
 		color: var(--muted);
 		font-style: italic;
+	}
+	.index-col.grouped {
+		box-shadow: inset 5px 0 0 var(--group);
+		padding-left: 1rem;
 	}
 	.index-col {
 		position: sticky;
