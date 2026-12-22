@@ -46,7 +46,7 @@ the filter removed. The third has only two columns, and the rows 3 to 6.
 
 Keep these rules apart:
 
-|                             | `.loc`       | `.iloc`      |
+| rule                        | `.loc`       | `.iloc`      |
 | --------------------------- | ------------ | ------------ |
 | selects by                  | label        | position     |
 | slice `a:b`                 | includes `b` | excludes `b` |

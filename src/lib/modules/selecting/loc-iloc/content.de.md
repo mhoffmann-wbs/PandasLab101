@@ -48,7 +48,7 @@ Die erste Tabelle trägt die Labels 5 bis 11. Die zweite beginnt bei Label 8 und
 
 Halte diese Regeln auseinander:
 
-|                                        | `.loc`      | `.iloc`      |
+| Regel                                  | `.loc`      | `.iloc`      |
 | -------------------------------------- | ----------- | ------------ |
 | wählt nach                             | Label       | Position     |
 | Slice `a:b`                            | enthält `b` | ohne `b`     |

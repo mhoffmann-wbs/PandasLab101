@@ -211,7 +211,6 @@
 	}
 	.bar button.run small {
 		font-weight: 400;
-		opacity: 0.8;
 		margin-left: 0.25rem;
 	}
 	.editor {

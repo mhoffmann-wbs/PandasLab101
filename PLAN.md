@@ -146,7 +146,7 @@ written to CSV and SQL like the rest. Its 2041-03-14 06:00 rows equal `readings`
 - [x] ⭐ Reference module `selecting/boolean-masks`: `frames.ts` (step-player expressions, cross-checked) next to
       `examples.ts` (panel code, claims pinned in the module test)
 
-### Phase 3 – Chapters 0–2 (+ editable Python panel)
+### Phase 3 – Chapters 0–2 (+ editable Python panel) ✅ (2026-12-22)
 
 - [x] Editable `PythonPanel`: CodeMirror + `@codemirror/lang-python` (shared theme with the SQL editor), Ctrl/⌘+Enter
       runs, "Reset code" restores the example, Copy copies what you wrote; the highlighted `<pre>` stays as the
@@ -163,7 +163,7 @@ written to CSV and SQL like the rest. Its 2041-03-14 06:00 rows equal `readings`
       (`parse_dates`, `dtype`, `na_values`, `usecols`)
 - [x] Chapter 2 `selecting/`: `columns` (`[]`, `[[…]]`, attribute access), `combining-masks` (`&`/`|`/`~`, brackets),
       `loc-iloc`, `query`, `isin-between`
-- [ ] Check both languages, both themes, `W=500`; a11y audit light + dark at zero violations
+- [x] Check both languages, both themes, `W=500`; a11y audit light + dark at zero violations
 
 ### Phase 4 – Chapters 3–5 (engine: `.str`, `where`, NaN handling, `rank`)
 
