@@ -1,0 +1,61 @@
+import { describe, expect, it } from 'vitest';
+import { langs } from '#lib/i18n/langs.ts';
+import { apiMember, usedMembers } from '#lib/docs/pandas.ts';
+import { chapters } from './chapters.ts';
+import { loadContent, modules } from './registry.ts';
+
+// Every string in a module's examples.ts / python.ts is Python code the module shows.
+const snippetFiles = import.meta.glob<Record<string, unknown>>('./*/*/{examples,python}.ts', {
+	eager: true
+});
+const contentSources = import.meta.glob<string>('./*/*/content.*.md', {
+	eager: true,
+	query: '?raw',
+	import: 'default'
+});
+function strings(value: unknown): string[] {
+	if (typeof value === 'string') return [value];
+	if (typeof value === 'function') return [];
+	if (value && typeof value === 'object') return Object.values(value).flatMap(strings);
+	return [];
+}
+
+describe('module registry', () => {
+	it('has unique chapter ids numbered 0..n-1', () => {
+		expect(new Set(chapters.map((c) => c.id)).size).toBe(chapters.length);
+		expect(chapters.map((c) => c.number)).toEqual(chapters.map((_, i) => i));
+	});
+
+	it('finds at least one module', () => {
+		expect(modules.length).toBeGreaterThan(0);
+	});
+
+	it('has content in every language for every module', async () => {
+		for (const m of modules) {
+			for (const lang of langs) {
+				await expect(loadContent(m, lang)).resolves.toBeTruthy();
+			}
+		}
+	}, 60_000); // compiles every module; slow on CI
+
+	it('links the pandas docs for every pandas call in a module’s code', () => {
+		for (const m of modules) {
+			expect(m.docs.length, `${m.chapter}/${m.slug} has no docs`).toBeGreaterThan(0);
+			const documented = new Set(m.docs.flatMap((d) => ('api' in d ? [apiMember(d.api)] : [])));
+			const code = Object.entries(snippetFiles)
+				.filter(([path]) => path.startsWith(`./${m.chapter}/${m.slug}/`))
+				.flatMap(([, mod]) => strings(mod));
+			for (const name of code.flatMap(usedMembers))
+				expect(documented, `${m.chapter}/${m.slug} uses ${name} without a docs link`).toContain(
+					name
+				);
+		}
+	});
+
+	it('never starts a content line with an inline DocLink (mdsvex would break the paragraph there)', () => {
+		for (const [path, text] of Object.entries(contentSources)) {
+			const bad = text.split('\n').filter((line) => line.startsWith('<DocLink'));
+			expect(bad, path).toEqual([]);
+		}
+	});
+});

@@ -1,0 +1,153 @@
+# PandasLab101 – Implementation Plan
+
+An interactive, bilingual (EN/DE) web app that teaches pandas. Each concept is shown visually and step by step: a
+boolean mask filtering rows, groups being split and combined, keys being matched in a merge. Then you run real pandas
+in the browser. Every page links to the official pandas documentation. Missions, a sandbox and a pandas ↔ SQL toggle
+let you practise. Sister app of `../SQLLab101`, `../ETLLab101` and `../StatLab101` (same stack and conventions).
+
+## Decisions
+
+| Topic       | Decision                                                                                                                                                                                                                       |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Framework   | SvelteKit 3 + adapter-static, mdsvex, d3 for scales only. The shell is copied from SQLLab101, the Python panel from ETLLab101                                                                                                  |
+| Routing     | Prerendered `/{lang}/{chapter}/{module}`, `/{lang}/missions/`, `/{lang}/missions/{id}/`, `/{lang}/sandbox/`                                                                                                                    |
+| Languages   | EN/DE. Identifiers, code and data stay English. The text never names a target audience                                                                                                                                         |
+| Readers     | Python basics assumed (variables, lists, dicts, functions, `import`). No Python chapter                                                                                                                                        |
+| Visuals     | A pure-TS **teaching engine** for a pandas subset (`lib/frame/`) produces the intermediate frames per operation, which the UI animates. Pages prerender and visuals are instant                                                |
+| Truth       | Real pandas. Vitest cross-checks the teaching engine against **pandas in `.venv`** (CPython, same version as Pyodide). The Python panel runs **Pyodide** pandas on Run                                                         |
+| pandas      | 3.0.2 (what Pyodide v314.0.7 ships); `scripts/requirements.txt` pins the same version. Content follows pandas 3 behaviour (Copy-on-Write, the `str` dtype)                                                                     |
+| Docs links  | **Every module links the official pandas docs** for each API it teaches: inline `<DocLink>` in the text plus the `meta.docs` box. URLs only via `lib/docs/pandas.ts`; a test requires a link for every pandas call in the code |
+| Data        | **Selene Greenhouse**, a fictional research greenhouse on the Moon (see Dataset). One storyline that grows over the chapters                                                                                                   |
+| Practice    | Result-checked **missions** (story, goals = reference DataFrames, hints) + a **sandbox** (all CSVs, history) + a **pandas ↔ SQL toggle** (the SQL equivalent next to the pandas code, run on PGlite/SQLite, dialect switch)    |
+| Module text | Short intuition → visual step-through → Python panel → `<TryThis>` → (SQL comparison) → short takeaway                                                                                                                         |
+| Tests       | Vitest: teaching engine vs real pandas, module claims (`runSnippet`), docs coverage, dataset, SQL engines + dialect notes, missions played in `.venv`                                                                          |
+| Deploy      | GitHub Actions → Pages (base path `/PandasLab101`); CI sets up `.venv` so the pandas checks run there too                                                                                                                      |
+
+Assumptions (change them if you like): repo `PandasLab101` on GitHub Pages; `/` redirects by browser language; light/
+dark theme follows the OS with a toggle; PostgreSQL is the default dialect of the SQL toggle.
+
+## Dataset: Selene Greenhouse
+
+A research greenhouse on the Moon. Grow modules are named after craters; sensors log every module every 10 minutes.
+Tables stay small enough to show whole in the visuals; deliberate edge cases are listed in `src/lib/data/selene.ts`.
+
+| Table       | Content                                                          | Teaches                                                       | Status |
+| ----------- | ---------------------------------------------------------------- | ------------------------------------------------------------- | ------ |
+| `modules`   | grow modules: zone, light, area, opening date                    | selecting, categories, merge target                           | ✅     |
+| `readings`  | sensor log per module every 10 min: temp, humidity, CO₂          | dtypes, NaN (dropouts), outliers, time series                 | ✅     |
+| `crops`     | species, variety, days to harvest, ideal temperature range       | merge, `between`, text methods                                |        |
+| `plantings` | crop × module × sown date (some modules grow several crops)      | many-to-one merges, dates, groupby                            |        |
+| `harvests`  | planting, date, kg, quality grade (A/B/C)                        | groupby/agg, pivot_table, categoricals, ranking               |        |
+| `crew`      | crew members, role, home country, arrival date                   | merge, text, dates                                            |        |
+| `rota`      | who tends which module on which shift (wide: one column per day) | melt / pivot (wide ↔ long)                                    |        |
+| `shipments` | supplies from Earth: item, quantity, unit, ETA, arrived          | cleaning, units, dates                                        |        |
+| raw files   | an Earth-side CSV with mixed date formats and units; a crew log  | cleaning chapter: `to_datetime`, `to_numeric`, `.str`, dedupe |        |
+
+Open question for Phase 1: time series need more rows (e.g. a week of hourly readings = 840 rows) than the visuals
+can show. Option: keep `readings` small for the visuals and add a larger `readings_week` (generated deterministically
+in TS, written to CSV like the rest) for chapter 9.
+
+## Architecture (target)
+
+- **Shell** (done, from SQLLab101): routes, `paths.ts`, i18n, `ui/`, viz basics, registry, `sql/` (engines,
+  dialects, compare), `editor/SqlPanel`, `scripts/`, `deploy.yml`.
+- **`lib/data/`** (done): `selene.ts` (tables as data, the single source) → `csv.ts` (what pandas reads) and
+  `render.ts` (SQL per dialect). Components that draw tables import the rows from here.
+- **`lib/docs/pandas.ts`** (done): typed API and User Guide names → URLs; `DocLink`, `DocsBox`.
+- **`lib/python/`** (done): Pyodide worker with the CSVs in its working directory; `testing.ts` runs the same code in
+  `.venv`. Later: an editable panel (CodeMirror + `@codemirror/lang-python`) and returning a DataFrame as data
+  (`to_json(orient="split")` + dtypes) for missions and the result grid.
+- **`lib/frame/`**: the teaching engine, pure TS.
+  - `Frame`: index (labels), columns, dtypes (`int64`, `float64`, `str`, `bool`, `datetime64[us]`, `category`, the
+    nullable ones only if a chapter needs them), rows with a stable id.
+  - A parser for a pandas **expression subset**: method chains on a named frame (`readings[readings["temp_c"] > 22]
+.sort_values("temp_c").head(3)`), with spans for highlighting. `TeachError` `syntax` / `unsupported` (valid
+    pandas the engine doesn't model: the UI says "can't show this yet") / `runtime` (worded like pandas' error).
+  - `run` → one `Step` per operation, each with an annotated `view` (mask column, used/new columns, groups, merge
+    key matches and `_merge`-style indicator, padded NaN rows, sort keys) and the `out` frame it passes on.
+  - pandas semantics to model exactly: NaN propagation and skipna, int → float on NaN, index alignment, label vs
+    position, groupby sorting and dropna, merge row order, stable sort.
+- **Invariant**: `frame/crosscheck.test.ts` runs `corpus.ts` and every module's `examples.ts` through the engine and
+  through pandas in `.venv` (one Python process per file, results as JSON); values, dtypes, index and order must
+  match.
+- **viz/**: `FrameView` (one step table, rows keyed by id with `animate:flip`) and `StepPlayer` (code highlight,
+  step chips, explanation, back/next/play, live editing), modelled on SQLLab's.
+- **SQL toggle**: a global store (`view.svelte.ts`: pandas | pandas + SQL). An example may be `{ pandas, sql }` (the
+  `sql` a `SqlSnippet`); the crosscheck also compares the SQL result on PGlite and SQLite with pandas'. Dialect notes
+  in `sql/dialects/features.ts`, each checked in `engines.test.ts`. The header shows the dialect switch only while
+  the toggle is on.
+- **Missions**: `{ id, story, goals, hints, success, start }`; a goal is a reference pandas expression; your code's
+  last expression (or a named variable) is compared with it (a port of `sql/compare.ts` to frames: index, columns,
+  dtypes, order only when the reference sorts). `missions.test.ts` plays every mission in `.venv`.
+- **Sandbox**: Pyodide page with all CSVs, `SchemaDiagram`, history in localStorage.
+
+## Chapters
+
+0. **Series & DataFrames**: a Series is values + an index; a DataFrame is columns sharing an index; dtypes; creating
+   from dicts/lists
+1. **Reading & inspecting**: ⭐ `read_csv` and dtypes (built), `head`/`tail`/`info`/`describe`, `value_counts`,
+   `read_csv` options (`parse_dates`, `dtype`, `na_values`, `usecols`)
+2. **Selecting rows & columns**: `[]` for columns, boolean masks (the reference module for the engine), `&`/`|`/`~`,
+   `loc` vs `iloc`, `query`, `isin`/`between`
+3. **Computing columns**: vectorised arithmetic, `assign`, `where`/`np.where`, `.str` methods, `map`/`apply` (and
+   why to avoid `apply`)
+4. **Missing data & cleaning**: NaN vs None vs `pd.NA`, `isna`, `dropna`/`fillna`/`ffill`, `to_numeric`/
+   `to_datetime` with `errors="coerce"`, `drop_duplicates`, renaming
+5. **Sorting & ranking**: `sort_values` (several keys, NaN position), `nlargest`, `rank` methods, `sort_index`
+6. **Grouping**: split-apply-combine, `agg` (named aggregation), `transform`, `filter`, `size` vs `count`, `as_index`
+7. **Combining tables**: `merge` (how, on, suffixes, `indicator`, `validate`), lost and duplicated rows, `concat`,
+   `join` on the index
+8. **Reshaping**: `pivot_table`, `pivot`, `melt`, `stack`/`unstack`, `crosstab`, MultiIndex basics
+9. **Time series**: `to_datetime`, `.dt`, `DatetimeIndex`, `resample`, `rolling`, `shift`/`diff`, time zones (lunar
+   base time vs Earth time)
+10. **Copies & performance**: Copy-on-Write in pandas 3 (no more SettingWithCopyWarning), views vs copies, vectorise
+    vs loop, `category` dtype, memory usage
+11. **Output & plotting**: `to_csv`/`to_json`/`to_parquet`, `.plot` (matplotlib in the panel)
+
+## Phases
+
+### Phase 0 – Setup ✅ (2026-12-22)
+
+- [x] git init; shell copied from SQLLab101 without `teach/`, the SQL modules, missions, StepPlayer, TableView and
+      the bookshop; `python/` from ETLLab101 without the `requests` shim (the worker writes the CSVs instead)
+- [x] `lib/data/` with the first cut of Selene (`modules`, `readings`), CSV + SQL rendering, `float`/`timestamp`
+      column types
+- [x] Docs links: `lib/docs/pandas.ts`, `DocLink`, `DocsBox`, `meta.docs`, registry test (every pandas call in a
+      module's code has a docs link), `scripts/check_doc_links.mjs` (27/27 URLs ok)
+- [x] `.venv` with pandas 3.0.2 (= Pyodide), `runSnippet`; CI sets it up
+- [x] Dialect notes trimmed to 10 that a pandas comparison needs, re-pinned on the Selene data
+- [x] i18n, brand, chapters 0–11, placeholder missions/sandbox pages; chapter art borrowed from SQLLab as a placeholder
+- [x] First module `reading/read-csv` (claims pinned in `read-csv.test.ts`; panel output identical in Pyodide)
+- [x] CLAUDE.md, PLAN.md; check / lint / test / build green; a11y audit light + dark at zero violations
+
+### Phase 1 – Dataset
+
+- [ ] The remaining tables and raw files (see Dataset); decide the `readings_week` question
+- [ ] `SchemaDiagram` layout for all tables; a dataset page or sandbox preview
+- [ ] Dataset tests in `.venv`: dtypes per column as pandas reads them, pinned (they're teaching points)
+
+### Phase 2 – Teaching engine core
+
+- [ ] `lib/frame/`: Frame, dtypes, parser (subset), `run` with steps for `[]`, masks, `loc`/`iloc`, `head`/`tail`,
+      `assign`, arithmetic, comparisons, `sort_values`
+- [ ] Crosscheck harness vs `.venv` + `corpus.ts`
+- [ ] `FrameView`, `StepPlayer`, `/dev/frames` bench
+- [ ] ⭐ Reference module `selecting/boolean-masks`: copy pattern for all later modules
+
+### Phase 3 – Chapters 0–2 (+ editable Python panel)
+
+### Phase 4 – Chapters 3–5 (engine: `.str`, `where`, NaN handling, `rank`)
+
+### Phase 5 – pandas ↔ SQL toggle (view store, `{ pandas, sql }` examples, crosscheck against PGlite/SQLite)
+
+### Phase 6 – Missions + sandbox (DataFrame results from Pyodide, frame compare, progress in localStorage)
+
+### Phase 7 – Chapters 6–8 (engine: groupby, merge, pivot/melt)
+
+### Phase 8 – Chapters 9–11 (time series, CoW, plotting)
+
+### Phase 9 – Polish: chapter art for pandas (replace the SQLLab placeholders in `ui/ChapterArt.svelte`), module art, README, GitHub repo + Pages
+
+## Additional examples (backlog)
+
+- `reading/read-csv`: `na_values` for a sensor that writes `-999` instead of leaving the field empty; `dtype={"co2_ppm": "Int64"}` keeps whole numbers with a gap

@@ -1,0 +1,3 @@
+# Same versions as the Pyodide build in src/lib/python/pyodide.worker.ts, so tests and browser agree.
+pandas==3.0.2
+numpy==2.4.6
