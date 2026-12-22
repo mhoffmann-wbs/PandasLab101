@@ -148,6 +148,20 @@ written to CSV and SQL like the rest. Its 2041-03-14 06:00 rows equal `readings`
 
 ### Phase 3 – Chapters 0–2 (+ editable Python panel)
 
+- [x] Editable `PythonPanel`: CodeMirror + `@codemirror/lang-python` (shared theme with the SQL editor), Ctrl/⌘+Enter
+      runs, "Reset code" restores the example, Copy copies what you wrote; the highlighted `<pre>` stays as the
+      prerendered fallback until the editor loads
+- [ ] Engine for chapters 0–2: `value_counts` (count order, ties as pandas orders them), `query` (the string parsed
+      as an expression over the columns), `shape`/`columns`/`dtypes`/`index` as values, `pd.Series(list, index=…)`
+      and `pd.DataFrame(dict)` from literals (the parser learns dicts); corpus cases for each
+- [ ] Chapter 0 `frames/`: `series` (values + index), `dataframe` (columns sharing an index, one dtype per column),
+      `creating` (from dicts and lists)
+- [ ] Chapter 1 `reading/`: `inspect` (`head`/`tail`/`info`/`describe`), `value-counts`, `read-csv-options`
+      (`parse_dates`, `dtype`, `na_values`, `usecols`)
+- [ ] Chapter 2 `selecting/`: `columns` (`[]`, `[[…]]`, attribute access), `combining-masks` (`&`/`|`/`~`, brackets),
+      `loc-iloc`, `query`, `isin-between`
+- [ ] Check both languages, both themes, `W=500`; a11y audit light + dark at zero violations
+
 ### Phase 4 – Chapters 3–5 (engine: `.str`, `where`, NaN handling, `rank`)
 
 ### Phase 5 – pandas ↔ SQL toggle (view store, `{ pandas, sql }` examples, crosscheck against PGlite/SQLite)

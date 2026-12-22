@@ -146,6 +146,9 @@ export default {
 	'python.copied': 'Copied!',
 	'python.note':
 		'Real pandas in your browser (Pyodide). The Selene CSV files are in the working directory, so the code runs unchanged on your own computer next to them.',
+	'python.reset': 'Reset code',
+	'python.shortcut': 'Ctrl + Enter',
+	'python.editorLabel': 'Python code, editable',
 	'python.run': 'Run in browser',
 	'python.runAgain': 'Run again',
 	'python.loading':

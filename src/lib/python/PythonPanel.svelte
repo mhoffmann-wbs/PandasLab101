@@ -1,19 +1,52 @@
 <script lang="ts">
+	import { onMount, untrack } from 'svelte';
 	import hljs from 'highlight.js/lib/core';
 	import python from 'highlight.js/lib/languages/python';
 	import { currentLang, t } from '#lib/i18n/index.ts';
+	import type { PythonEditor } from '#lib/editor/codemirror.ts';
 	import { runPython } from './runner.ts';
 
 	hljs.registerLanguage('python', python);
 
 	/**
 	 * Real pandas in the browser (Pyodide). The Selene CSVs (`readings.csv`, …) are in the working
-	 * directory, so `pd.read_csv('readings.csv')` works as it does locally. `open`: start expanded.
+	 * directory, so `pd.read_csv('readings.csv')` works as it does locally. The code is editable
+	 * (CodeMirror, loaded on mount; the highlighted `<pre>` is the prerendered fallback until then).
+	 * `code`: the example; "Reset code" brings it back. `open`: start expanded.
 	 */
-	let { code, open = true }: { code: string; open?: boolean } = $props();
+	let { code: example, open = true }: { code: string; open?: boolean } = $props();
 	const lang = $derived(currentLang());
-	const html = $derived(hljs.highlight(code, { language: 'python' }).value);
+	const html = $derived(hljs.highlight(example, { language: 'python' }).value);
 	let copied = $state(false);
+
+	let host: HTMLDivElement;
+	let editor = $state<PythonEditor | null>(null);
+	let code = $state(untrack(() => example));
+	const edited = $derived(code !== example);
+
+	onMount(() => {
+		let destroyed = false;
+		import('#lib/editor/codemirror.ts').then(({ createPythonEditor }) => {
+			if (destroyed) return;
+			editor = createPythonEditor({
+				parent: host,
+				text: code,
+				label: t(lang, 'python.editorLabel'),
+				onRun: execute,
+				onChange: (text) => (code = text)
+			});
+		});
+		return () => {
+			destroyed = true;
+			editor?.destroy();
+		};
+	});
+
+	function reset() {
+		code = example;
+		editor?.setText(example);
+		editor?.view.focus();
+	}
 
 	type RunState =
 		| { kind: 'idle' }
@@ -33,6 +66,7 @@
 	});
 
 	function execute() {
+		if (busy) return;
 		run = { kind: 'busy', status: 'running' };
 		runPython(code, (message) => {
 			if (message.type === 'status') run = { kind: 'busy', status: message.status };
@@ -58,19 +92,31 @@
 		<div class="bar">
 			<small>{t(lang, 'python.note')}</small>
 			<div class="actions">
+				<button type="button" onclick={reset} disabled={!edited}>
+					{t(lang, 'python.reset')}
+				</button>
 				<button type="button" onclick={copy}>
 					{copied ? t(lang, 'python.copied') : t(lang, 'python.copy')}
 				</button>
 				<button type="button" class="run" onclick={execute} disabled={busy}>
 					▶ {run.kind === 'idle' ? t(lang, 'python.run') : t(lang, 'python.runAgain')}
+					<small>{t(lang, 'python.shortcut')}</small>
 				</button>
 			</div>
 		</div>
-		<!-- Scrollable code must be keyboard-reachable (WCAG 2.1.1), hence the tabindex. -->
-		<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-		<!-- eslint-disable-next-line svelte/no-at-html-tags -->
-		<pre tabindex="0" role="region" aria-label="Python code"><code class="hljs">{@html html}</code
-			></pre>
+		<div class="editor">
+			{#if !editor}
+				<!-- Scrollable code must be keyboard-reachable (WCAG 2.1.1), hence the tabindex. -->
+				<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+				<!-- The highlighted HTML comes from highlight.js over the module's own example. -->
+				<!-- eslint-disable svelte/no-at-html-tags -->
+				<pre tabindex="0" role="region" aria-label="Python code"><code class="hljs"
+						>{@html html}</code
+					></pre>
+				<!-- eslint-enable svelte/no-at-html-tags -->
+			{/if}
+			<div bind:this={host}></div>
+		</div>
 		{#if run.kind !== 'idle'}
 			<div class="output" aria-live="polite">
 				<h4>{t(lang, 'python.output')}</h4>
@@ -162,6 +208,14 @@
 		border-color: var(--accent-fill);
 		color: var(--accent-ink);
 		font-weight: 600;
+	}
+	.bar button.run small {
+		font-weight: 400;
+		opacity: 0.8;
+		margin-left: 0.25rem;
+	}
+	.editor {
+		border-top: 1px solid var(--border);
 	}
 	.bar button:disabled {
 		opacity: 0.6;

@@ -1,8 +1,14 @@
-// CodeMirror setup for the SQL panel. Imported dynamically from SqlPanel (client only).
+// CodeMirror setup for the SQL and Python panels. Imported dynamically (client only).
 import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirror/commands';
+import { python } from '@codemirror/lang-python';
 import { MySQL, PostgreSQL, SQLite, sql } from '@codemirror/lang-sql';
-import { HighlightStyle, bracketMatching, syntaxHighlighting } from '@codemirror/language';
-import { Compartment, EditorState, Prec } from '@codemirror/state';
+import {
+	HighlightStyle,
+	bracketMatching,
+	indentUnit,
+	syntaxHighlighting
+} from '@codemirror/language';
+import { Compartment, EditorState, Prec, type Extension } from '@codemirror/state';
 import { EditorView, keymap, lineNumbers, placeholder } from '@codemirror/view';
 import { tags } from '@lezer/highlight';
 import type { Dialect } from '#lib/sql/types.ts';
@@ -43,16 +49,21 @@ export interface SqlEditor {
 	destroy(): void;
 }
 
-export function createSqlEditor(opts: {
+interface EditorOptions {
 	parent: HTMLElement;
 	text: string;
-	dialect: Dialect;
 	label: string;
 	onRun: () => void;
 	onChange: (text: string) => void;
-}): SqlEditor {
-	const language = new Compartment();
-	const view = new EditorView({
+}
+
+/** What both editors share: line numbers, history, Ctrl/⌘+Enter runs, theme, change events. */
+function createEditor(opts: EditorOptions, extensions: Extension[]): EditorView {
+	const run = () => {
+		opts.onRun();
+		return true;
+	};
+	return new EditorView({
 		parent: opts.parent,
 		state: EditorState.create({
 			doc: opts.text,
@@ -60,22 +71,12 @@ export function createSqlEditor(opts: {
 				lineNumbers(),
 				history(),
 				bracketMatching(),
-				Prec.highest(
-					keymap.of([
-						{
-							key: 'Mod-Enter',
-							run: () => {
-								opts.onRun();
-								return true;
-							}
-						}
-					])
-				),
+				// Mod is ⌘ on macOS; Ctrl-Enter too, so the button's "Ctrl + Enter" holds everywhere.
+				Prec.highest(keymap.of(['Mod-Enter', 'Ctrl-Enter'].map((key) => ({ key, run })))),
 				keymap.of([...defaultKeymap, ...historyKeymap, indentWithTab]),
-				language.of(sql({ dialect: langs[opts.dialect], upperCaseKeywords: true })),
+				...extensions,
 				syntaxHighlighting(highlight),
 				theme,
-				placeholder('SELECT …'),
 				EditorView.lineWrapping,
 				EditorView.contentAttributes.of({ 'aria-label': opts.label }),
 				EditorView.updateListener.of((u) => {
@@ -84,6 +85,18 @@ export function createSqlEditor(opts: {
 			]
 		})
 	});
+}
+
+function replaceAll(view: EditorView, text: string) {
+	view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: text } });
+}
+
+export function createSqlEditor(opts: EditorOptions & { dialect: Dialect }): SqlEditor {
+	const language = new Compartment();
+	const view = createEditor(opts, [
+		language.of(sql({ dialect: langs[opts.dialect], upperCaseKeywords: true })),
+		placeholder('SELECT …')
+	]);
 	return {
 		view,
 		setDialect(d) {
@@ -91,10 +104,20 @@ export function createSqlEditor(opts: {
 				effects: language.reconfigure(sql({ dialect: langs[d], upperCaseKeywords: true }))
 			});
 		},
-		setText(text) {
-			view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: text } });
-		},
+		setText: (text) => replaceAll(view, text),
 		getText: () => view.state.doc.toString(),
 		destroy: () => view.destroy()
 	};
+}
+
+export interface PythonEditor {
+	view: EditorView;
+	setText(text: string): void;
+	destroy(): void;
+}
+
+export function createPythonEditor(opts: EditorOptions): PythonEditor {
+	// Python indents with four spaces; the default indent unit is two.
+	const view = createEditor(opts, [python(), indentUnit.of('    ')]);
+	return { view, setText: (text) => replaceAll(view, text), destroy: () => view.destroy() };
 }
