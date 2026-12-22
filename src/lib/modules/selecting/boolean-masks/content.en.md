@@ -3,8 +3,10 @@
 	import PythonPanel from '#lib/python/PythonPanel.svelte';
 	import DocLink from '#lib/ui/DocLink.svelte';
 	import TryThis from '#lib/ui/TryThis.svelte';
+	import SqlCompare from '#lib/editor/SqlCompare.svelte';
 	import examples from './examples.ts';
 	import frames from './frames.ts';
+	import sql from './sql.ts';
 </script>
 
 The botanists want to know when a grow module ran warmer than 22 °C. In a spreadsheet you would
@@ -45,6 +47,15 @@ The first print shows the mask itself, the first 8 values via <DocLink api="Seri
 - Masks work on text too: `readings[readings["module_id"] == "PLA"]` gives Plato's six readings.
 
 </TryThis>
+
+<SqlCompare pair={sql.hot}>
+
+The mask becomes the `WHERE` clause: SQL also asks every row the question and keeps the rows that
+answer yes. Plato's dropout behaves the same way. `NULL > 22` is neither true nor false but
+unknown, and `WHERE` keeps only true rows, so you get the same 15 rows. There is no index in SQL:
+`reading_id` is an ordinary column, and without `ORDER BY` the database doesn't promise any order.
+
+</SqlCompare>
 
 **Takeaway:** a comparison on a column gives a boolean mask, and `df[mask]` keeps the rows where it
 is `True`. The index stays as it was, and a row with `NaN` fails every comparison except `!=`.

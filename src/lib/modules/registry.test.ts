@@ -11,6 +11,10 @@ const snippetFiles = import.meta.glob<Record<string, unknown>>(
 		eager: true
 	}
 );
+// In sql.ts only the `pandas` side is Python (the rest is SQL).
+const sqlFiles = import.meta.glob<{ default: Record<string, { pandas: string }> }>('./*/*/sql.ts', {
+	eager: true
+});
 const contentSources = import.meta.glob<string>('./*/*/content.*.md', {
 	eager: true,
 	query: '?raw',
@@ -47,7 +51,12 @@ describe('module registry', () => {
 			const documented = new Set(m.docs.flatMap((d) => ('api' in d ? [apiMember(d.api)] : [])));
 			const code = Object.entries(snippetFiles)
 				.filter(([path]) => path.startsWith(`./${m.chapter}/${m.slug}/`))
-				.flatMap(([, mod]) => strings(mod));
+				.flatMap(([, mod]) => strings(mod))
+				.concat(
+					Object.entries(sqlFiles)
+						.filter(([path]) => path.startsWith(`./${m.chapter}/${m.slug}/`))
+						.flatMap(([, mod]) => Object.values(mod.default).map((p) => p.pandas))
+				);
 			for (const name of code.flatMap(usedMembers))
 				expect(documented, `${m.chapter}/${m.slug} uses ${name} without a docs link`).toContain(
 					name

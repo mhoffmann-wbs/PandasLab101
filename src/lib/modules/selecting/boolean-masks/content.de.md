@@ -3,8 +3,10 @@
 	import PythonPanel from '#lib/python/PythonPanel.svelte';
 	import DocLink from '#lib/ui/DocLink.svelte';
 	import TryThis from '#lib/ui/TryThis.svelte';
+	import SqlCompare from '#lib/editor/SqlCompare.svelte';
 	import examples from './examples.ts';
 	import frames from './frames.ts';
+	import sql from './sql.ts';
 </script>
 
 Die Botanikerinnen und Botaniker wollen wissen, wann ein Anbaumodul wärmer als 22 °C war. In einer
@@ -46,6 +48,16 @@ durchgekommen sind: Tycho ab 06:30, ganz Copernicus und ganz Aristarchus.
   Messungen.
 
 </TryThis>
+
+<SqlCompare pair={sql.hot}>
+
+Aus der Maske wird die `WHERE`-Klausel: Auch SQL stellt jeder Zeile die Frage und behält die
+Zeilen, die mit Ja antworten. Platos Aussetzer verhält sich genauso. `NULL > 22` ist weder wahr noch
+falsch, sondern unbekannt, und `WHERE` behält nur wahre Zeilen, also bekommst du dieselben 15
+Zeilen. Einen Index gibt es in SQL nicht: `reading_id` ist eine gewöhnliche Spalte, und ohne
+`ORDER BY` verspricht die Datenbank keine Reihenfolge.
+
+</SqlCompare>
 
 **Fazit:** Ein Vergleich auf einer Spalte liefert eine boolesche Maske, und `df[maske]` behält die
 Zeilen, in denen sie `True` ist. Der Index bleibt, wie er war, und eine Zeile mit `NaN` fällt bei jedem

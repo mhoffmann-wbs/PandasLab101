@@ -14,7 +14,10 @@
 		switchLangHref
 	} from '#lib/paths.ts';
 	import ThemeToggle from '#lib/ui/ThemeToggle.svelte';
+	import SqlToggle from '#lib/ui/SqlToggle.svelte';
+	import DialectSwitch from '#lib/ui/DialectSwitch.svelte';
 	import { dialect } from '#lib/sql/dialect.svelte.ts';
+	import { sqlView } from '#lib/sql/view.svelte.ts';
 	import type { LayoutProps } from './$types';
 
 	let { data, children }: LayoutProps = $props();
@@ -31,7 +34,10 @@
 		const chapter = to?.params?.chapter;
 		if (chapter && chapter !== from?.params?.chapter) delete expanded[chapter];
 	});
-	onMount(() => dialect.load());
+	onMount(() => {
+		dialect.load();
+		sqlView.load();
+	});
 
 	const isCurrent = (href: string) => page.url.pathname === href;
 	const inMissions = $derived(page.route.id?.startsWith('/[lang=lang]/missions') ?? false);
@@ -55,6 +61,10 @@
 	</button>
 	<a class="brand" href={homeHref(lang)}>Pandas<span>Lab</span>101</a>
 	<div class="spacer"></div>
+	<SqlToggle label={t(lang, 'sqlView.toggle')} />
+	{#if sqlView.on}
+		<DialectSwitch label={t(lang, 'dialect.label')} />
+	{/if}
 	<nav class="langs" aria-label={t(lang, 'nav.language')}>
 		{#each langs as l (l)}
 			<a
