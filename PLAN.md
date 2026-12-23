@@ -228,8 +228,8 @@ written to CSV and SQL like the rest. Its 2041-03-14 06:00 rows equal `readings`
 - [x] Chapter 7 `combining/`: `merge`, `merge-how`, `merge-validate`, `concat`, `join`
 - [x] Engine: `melt`, `pivot`, `pivot_table` (`aggfunc`, `fill_value`), `pd.crosstab`, `stack`/`unstack`, column-index
       names (`columnsName`); one `reshape` step
-- [ ] Chapter 8 `reshaping/`: `melt`, `pivot`, `pivot-table` (+ `crosstab` in the panel), `stack-unstack`
-- [ ] SQL comparisons where honest (GROUP BY, JOIN, UNION ALL, conditional aggregation); missions for chapters 6–8
+- [x] Chapter 8 `reshaping/`: `melt`, `pivot`, `pivot-table` (+ `crosstab` in the panel), `stack-unstack`
+- [x] SQL comparisons where honest (GROUP BY, JOIN, UNION ALL, conditional aggregation); missions for chapters 6–8
 - [ ] Check both languages, both themes, `W=500`; a11y audit light + dark (+ `SQL=on`) at zero violations
 
 ### Phase 8 – Chapters 9–11 (time series, CoW, plotting)
@@ -299,3 +299,11 @@ written to CSV and SQL like the rest. Its 2041-03-14 06:00 rows equal `readings`
 - `combining/concat`: `keys=` for a MultiIndex of sources; `axis=1`; `join="inner"`; a list comprehension over many
   files
 - `combining/join`: a list of lookup tables; `how="inner"`/`"outer"`; `validate="m:1"`
+- `reshaping/melt`: `ignore_index=False` (the crew row repeats); the day as an ordered `Categorical` (mon…sun) so
+  sorting follows the week; melt then `groupby` (shifts per crew member)
+- `reshaping/pivot`: `reindex`/column list to restore mon…sun; a list for `values=`; `pivot` then `diff(axis=1)` to
+  compare modules; `readings_week` as a daily heatmap
+- `reshaping/pivot-table`: `aggfunc` as a list or dict (column MultiIndex); `margins=True` with `margins_name`;
+  several `index` keys; `crosstab(normalize="index")`; `pd.Grouper` for months
+- `reshaping/stack-unstack`: `unstack(0)`; a three-level MultiIndex; `reset_index()` + `rename_axis(columns=None)`
+  for a flat report; `unstack(fill_value=0).astype(int)`; a duplicate index pair raises ValueError
