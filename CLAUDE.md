@@ -128,7 +128,8 @@ strings are smaller there, so state memory sizes of text only as ranges or ratio
   `missions/compare.ts` decides what counts as the same result (rules at the top of the file, pinned in
   `compare.test.ts`); `check.ts` picks reached goals and feedback. A mission file per chapter
   (`missions/<chapter>.ts`, `selecting.ts` is the reference): a goal is a reference `solution` run after the
-  mission's `setup`; `missions.test.ts` plays all of them in `.venv`. Mission routes: `missions/[id]/Mission.svelte`.
+  mission's `setup`; `missions.test.ts` plays all of them in `.venv`. The capstone (`missions/capstone.ts`, `chapter: 'capstone'`, no
+  chapter of its own) chains five missions: each step's `setup` is the reference work of the steps before it. Mission routes: `missions/[id]/Mission.svelte`.
 - **Theme**: CSS tokens in `src/app.css` (light/dark). Never use raw hex in components. Links inside inline-code
   chips use `--series-1-ink` (the link blue fails contrast on the chip).
 

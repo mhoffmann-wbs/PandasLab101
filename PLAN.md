@@ -329,6 +329,26 @@ the module test against real pandas.
 - [x] `reading/read-csv`: a step-through of `pd.read_csv` and a section on `shipments.csv` (bool column,
       floats written as `40.0`, empty dates)
 
+### Phase 12 – Capstone: the first harvest report ✅ (2026-12-23)
+
+One story across the chapters, as a chain of missions: Mission Control wants the report on the greenhouse's
+first season. Each step's `setup` is the work of the steps before it (read as the reference solutions wrote
+it), so every step can be played on its own. The capstone is its own track (`chapter: 'capstone'`,
+`missions/capstone.ts`), not a chapter: listed after the chapters on the missions page, with "step n of 5" in
+the mission eyebrow instead of a chapter link.
+
+- [x] Step 1 `capstone-harvest-table`: `parse_dates`, the harvest log merged with plantings, crops and modules,
+      days from sowing to harvest (chapters 1, 7, 9)
+- [x] Step 2 `capstone-yield`: kg per module, kg per m² ranked (ARI ahead of TYC, which has the most kg), the
+      whole greenhouse's kg per m² (trap: summing `area_m2` over the harvest rows) (chapters 3, 5, 6)
+- [x] Step 3 `capstone-on-schedule`: first harvest per planting against `days_to_harvest` (trap:
+      `late != 0` keeps the strawberries' NaN) (chapters 4, 6)
+- [x] Step 4 `capstone-climate`: `readings_week` against each crop's temperature range, hours with a value per
+      module, the plantings below 90 % (trap: NaN temperatures count as out of range) (chapters 4, 7, 9)
+- [x] Step 5 `capstone-report`: weekly kg with a running total, the report table (yield and worst climate share
+      per module) and its CSV text (chapters 7, 9, 11)
+- [x] Missions page section, mission eyebrow, i18n; claims pinned in `missions.test.ts`; a11y audit
+
 ## Additional examples (backlog)
 
 _(Ideas for further examples inside existing modules go here. Empty: everything from the first backlog is done or

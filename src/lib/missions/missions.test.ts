@@ -13,16 +13,13 @@ import {
 	type CellOutcome
 } from '#lib/python/testing.ts';
 import { feedback, reachedGoals, referenceCode, type Expected } from './check.ts';
-import { missions } from './index.ts';
+import { CAPSTONE, missions } from './index.ts';
 
 describe('mission definitions', () => {
 	it('have unique ids, known chapters and unique goal ids', () => {
 		expect(new Set(missions.map((m) => m.id)).size).toBe(missions.length);
 		for (const m of missions) {
-			expect(
-				chapters.some((c) => c.id === m.chapter),
-				m.id
-			).toBe(true);
+			expect(m.chapter === CAPSTONE || chapters.some((c) => c.id === m.chapter), m.id).toBe(true);
 			expect(m.id.startsWith(`${m.chapter}-`), m.id).toBe(true);
 			expect(m.goals.length, m.id).toBeGreaterThan(0);
 			expect(new Set(m.goals.map((g) => g.id)).size, m.id).toBe(m.goals.length);
@@ -146,5 +143,97 @@ print(c["author"].str.split(" ").str[0].tolist())`);
 			'[0, 3, 4]',
 			"['Kenji', 'Priya', 'Jonas', 'Wanjiru', 'Ayla', 'Priya']"
 		]);
+	});
+});
+
+describe.skipIf(!hasVenvPython())('capstone claims', () => {
+	// The numbers the capstone's stories, hints and success texts state, and its traps.
+	const setupOf = (id: string) => missions.find((m) => m.id === id)!.setup;
+	const lines = (id: string, code: string) =>
+		runSnippet(`${setupOf(id)}\n${code}`)
+			.trim()
+			.split('\n');
+
+	it('step 1: no harvest lost in the merges; days range from 30 (basil) to 100 (potato)', () => {
+		const next = setupOf('capstone-yield');
+		expect(
+			runSnippet(`${next}
+print(len(full))
+print(full.loc[full["days"].idxmax(), "species"], full["days"].max())
+print(full.loc[full["days"].idxmin(), "species"], full["days"].min())`)
+				.trim()
+				.split('\n')
+		).toEqual(['15', 'potato 100', 'basil 30']);
+	});
+
+	it('step 2: TYC has most kg, ARI best per m²; 0.95 overall, 0.34 with full["area_m2"], 0.97 as a mean', () => {
+		expect(
+			lines(
+				'capstone-yield',
+				`kg = full.groupby("name")["kg"].sum()
+print(kg.idxmax(), kg.max())
+print(round(full["kg"].sum() / modules["area_m2"].sum(), 2))
+print(round(full["kg"].sum() / full["area_m2"].sum(), 2))
+${'yield_table = full.groupby(["module_id", "name"]).agg(kg=("kg", "sum"), area_m2=("area_m2", "first")).reset_index()'}
+yield_table["kg_per_m2"] = (yield_table["kg"] / yield_table["area_m2"]).round(2)
+print(round(yield_table["kg_per_m2"].mean(), 2))
+print(yield_table.sort_values("kg_per_m2")["name"].tolist(), yield_table["kg_per_m2"].max(), yield_table["kg_per_m2"].min())`
+			)
+		).toEqual([
+			'Tycho 41.0',
+			'0.95',
+			'0.34',
+			'0.97',
+			"['Copernicus', 'Plato', 'Tycho', 'Kepler', 'Aristarchus'] 1.24 0.66"
+		]);
+	});
+
+	it('step 3: five on time, planting 2 one day late, 4 one day early; late != 0 keeps the strawberries', () => {
+		expect(
+			lines(
+				'capstone-on-schedule',
+				`first = full.groupby("planting_id").agg(days=("days", "min"), days_to_harvest=("days_to_harvest", "first"), species=("species", "first"))
+late = first["days"] - first["days_to_harvest"]
+print((late == 0).sum())
+print(late[late.abs() > 0].to_dict())
+print(late[late != 0].index.tolist(), first.loc[8, "species"])`
+			)
+		).toEqual(['5', '{2: 1.0, 4: -1.0}', '[2, 4, 8] strawberry']);
+	});
+
+	it('step 4: hours per module; the three plantings below 0.9; without dropna PLA drops', () => {
+		expect(
+			lines(
+				'capstone-climate',
+				`print(readings.groupby("module_id")["temp_c"].count().to_dict())
+def share(r):
+    m = r.merge(plantings, on="module_id").merge(crops, on="crop_id")
+    m["in_range"] = m["temp_c"].between(m["temp_min_c"], m["temp_max_c"])
+    return m.groupby("planting_id")["in_range"].mean().round(3)
+s = share(readings.dropna(subset=["temp_c"]))
+print(s[s < 0.9].to_dict(), s[8])
+raw = share(readings)
+print(raw[4], raw[8])
+print(round(readings.loc[readings["module_id"] == "ARI", "temp_c"].mean()), crops.loc[crops["crop_id"] == 8, "temp_max_c"].item())`
+			)
+		).toEqual([
+			"{'ARI': 168, 'COP': 168, 'KEP': 165, 'PLA': 166, 'TYC': 168}",
+			'{2: 0.333, 4: 0.602, 5: 0.5} 1.0',
+			'0.595 0.988',
+			'26 26.0'
+		]);
+	});
+
+	it('step 5: 146.6 kg, 79.7 in the week to 10 March, a partial last week to 17 March; ARI worst', () => {
+		expect(
+			lines(
+				'capstone-report',
+				`w = harvests.resample("W", on="harvested")["kg"].sum()
+print(round(w.sum(), 1), w.idxmax().date(), w.max(), w.index[-1].date(), w.iloc[-1], harvests["harvested"].max().date())
+worst = climate.groupby("module_id")["share"].min().round(3)
+print(worst.idxmin(), worst.min())
+print(climate.loc[climate["planting_id"] == 1, "share"].round(3).item())`
+			)
+		).toEqual(['146.6 2041-03-10 79.7 2041-03-17 56.1 2041-03-14', 'ARI 0.333', '0.994']);
 	});
 });

@@ -19,9 +19,18 @@
 	<p class="eyebrow">
 		<a href={missionsHref(lang)}>{t(lang, 'missions.title')}</a>
 		·
-		<a href={chapterHref(lang, data.chapter.id)}>
-			{t(lang, 'chapter.label', { n: data.chapter.number })}: {data.chapter.title[lang]}
-		</a>
+		{#if data.chapter}
+			<a href={chapterHref(lang, data.chapter.id)}>
+				{t(lang, 'chapter.label', { n: data.chapter.number })}: {data.chapter.title[lang]}
+			</a>
+		{:else}
+			<a href={`${missionsHref(lang)}#capstone`}>
+				{t(lang, 'capstone.title')}, {t(lang, 'capstone.step', {
+					n: data.step ?? 1,
+					total: data.steps
+				})}
+			</a>
+		{/if}
 	</p>
 	<h1>{data.mission.title[lang]}</h1>
 	{#key data.mission.id}

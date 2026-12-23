@@ -3,7 +3,7 @@
 	import PageMeta from '#lib/ui/PageMeta.svelte';
 	import { t } from '#lib/i18n/index.ts';
 	import { chapters } from '#lib/modules/chapters.ts';
-	import { missionsOf } from '#lib/missions/index.ts';
+	import { capstoneMissions, missionsOf } from '#lib/missions/index.ts';
 	import { progress } from '#lib/missions/progress.svelte.ts';
 	import { chapterHref, missionHref } from '#lib/paths.ts';
 	import type { PageProps } from './$types';
@@ -63,6 +63,33 @@
 			</section>
 		{/if}
 	{/each}
+
+	<section id="capstone" class="capstone">
+		<h2>{t(lang, 'capstone.title')}</h2>
+		<p class="learn">{t(lang, 'capstone.intro')}</p>
+		<ol class="missions">
+			{#each capstoneMissions as m, i (m.id)}
+				{@const reached = progress.goals(m.id).length}
+				{@const complete = progress.isComplete(m)}
+				<li>
+					<a class="panel" class:complete href={missionHref(lang, m.id)}>
+						<span class="step">{t(lang, 'capstone.stepLabel', { n: i + 1 })}</span>
+						<strong>{m.title[lang]}</strong>
+						<span class="status">
+							{#if complete}
+								<span class="check" aria-hidden="true">✓</span>
+								{t(lang, 'missions.complete')}
+							{:else if reached}
+								{t(lang, 'missions.progress', { done: reached, n: m.goals.length })}
+							{:else}
+								{t(lang, 'missions.goalCount', { n: m.goals.length })}
+							{/if}
+						</span>
+					</a>
+				</li>
+			{/each}
+		</ol>
+	</section>
 </div>
 
 <style>
@@ -125,5 +152,20 @@
 	}
 	.check {
 		color: var(--good);
+	}
+	.capstone {
+		margin-top: 3rem;
+	}
+	.capstone .learn {
+		max-width: var(--content-width);
+		font-size: 1rem;
+		color: var(--ink-2);
+	}
+	.step {
+		font-size: 0.8rem;
+		font-weight: 700;
+		text-transform: uppercase;
+		letter-spacing: 0.04em;
+		color: var(--ink-2);
 	}
 </style>

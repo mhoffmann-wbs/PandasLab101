@@ -127,6 +127,11 @@ export default {
 	'missions.feedbackRows':
 		'Closest goal: “{goal}”. The shape fits, but some values are different. Check your conditions.',
 	'missions.feedbackNone': 'This result doesn’t match an open goal.',
+	'capstone.title': 'Capstone: the first harvest report',
+	'capstone.intro':
+		'One story across the chapters: Mission Control wants a report on the first season, and you build it in five steps, from the raw tables to the CSV for the uplink. Each step starts with the work of the steps before it, so you can begin anywhere.',
+	'capstone.step': 'step {n} of {total}',
+	'capstone.stepLabel': 'Step {n}',
 	'missions.intro':
 		'Small jobs at the Selene greenhouse. Each mission tells you what the crew needs; you write the pandas code. Any code that gives the right DataFrame counts.',
 	'sandbox.intro':

@@ -131,6 +131,11 @@ export default {
 	'missions.feedbackRows':
 		'Nächstes Ziel: „{goal}“. Die Form passt, aber einige Werte weichen ab. Prüf deine Bedingungen.',
 	'missions.feedbackNone': 'Dieses Ergebnis passt zu keinem offenen Ziel.',
+	'capstone.title': 'Abschlussprojekt: der erste Erntebericht',
+	'capstone.intro':
+		'Eine Geschichte quer durch die Kapitel: Die Missionskontrolle will einen Bericht über die erste Saison, und du baust ihn in fünf Schritten, von den Rohtabellen bis zum CSV für die Funkverbindung. Jeder Schritt beginnt mit der Arbeit der Schritte davor, du kannst also überall einsteigen.',
+	'capstone.step': 'Schritt {n} von {total}',
+	'capstone.stepLabel': 'Schritt {n}',
 	'missions.intro':
 		'Kleine Aufgaben im Selene-Gewächshaus. Jede Mission sagt dir, was die Crew braucht; den pandas-Code schreibst du. Jeder Code, der den richtigen DataFrame liefert, zählt.',
 	'sandbox.intro':
