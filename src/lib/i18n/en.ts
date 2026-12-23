@@ -293,6 +293,26 @@ export default {
 	'step.explainTransformNaN': 'A row with a missing key (NaN) belongs to no group and gets NaN.',
 	'step.explainGroupFilter':
 		'The function runs once per group and decides for all its rows: the rows of groups where it is True stay, {k} of {n}.',
+	'frame.joinKey': 'merge key',
+	'step.explainMatch':
+		'Looks up the key of every row ({keys}) in the other table: {matched} of {n} rows find a partner; the new column counts the partners.',
+	'step.explainMatchLost':
+		'Rows without a partner ({k}) are lost: how="{how}" keeps only rows that match.',
+	'step.explainMatchKept':
+		'how="{how}" keeps rows without a partner ({k}) and fills the other table\'s columns with NaN.',
+	'step.explainMatchMany': 'A row with several partners appears once per partner in the result.',
+	'step.explainMerge':
+		'The result: {rows} rows, each a row of the left table next to its partner from the right table (new columns). Rows with the same key share a colour; the index is new, 0, 1, 2, …',
+	'step.explainMergeRightOnly':
+		'{k} rows of the right table had no partner; their left-hand columns are NaN.',
+	'step.explainJoin':
+		"join matches the key with the index of the other table: {rows} rows. The result keeps the left table's index.",
+	'step.explainConcat':
+		"Stacks the rows of {k} tables, one after the other; each colour is one table. A column a table doesn't have is filled with NaN.",
+	'step.explainConcatIndex': 'The index labels are kept, so they can repeat.',
+	'step.explainConcatIgnore': 'ignore_index=True gives a fresh index 0, 1, 2, …',
+	'step.explainSetIndex':
+		'The column {names} becomes the index: its values now label the rows, and it is no longer a column.',
 	'module.docs': 'pandas documentation',
 	'docs.reference': 'API reference',
 	'docs.guide': 'User Guide',

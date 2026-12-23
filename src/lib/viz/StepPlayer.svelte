@@ -349,6 +349,50 @@
 			}
 			case 'groupfilter':
 				return [t(lang, 'step.explainGroupFilter', { k, n })];
+			case 'match': {
+				const m = step.merge!;
+				const keys = step.view.columns.filter((c) => c.role === 'join').map((c) => c.name);
+				const lines = [
+					t(lang, 'step.explainMatch', {
+						keys: keys.join(', '),
+						matched: m.left - m.leftOnly,
+						n: m.left
+					})
+				];
+				if (m.leftOnly)
+					lines.push(
+						t(
+							lang,
+							step.op === 'inner' || step.op === 'right'
+								? 'step.explainMatchLost'
+								: 'step.explainMatchKept',
+							{
+								k: m.leftOnly,
+								how: step.op!
+							}
+						)
+					);
+				if (step.view.rows.some((x) => Number(x.cells.at(-1)) > 1))
+					lines.push(t(lang, 'step.explainMatchMany'));
+				return lines;
+			}
+			case 'merge': {
+				const m = step.merge!;
+				if (step.op === 'join') return [t(lang, 'step.explainJoin', { rows: m.rows })];
+				const lines = [t(lang, 'step.explainMerge', { rows: m.rows })];
+				if (m.rightOnly) lines.push(t(lang, 'step.explainMergeRightOnly', { k: m.rightOnly }));
+				return lines;
+			}
+			case 'concat': {
+				const parts = new Set(step.view.rows.map((x) => x.group));
+				const fresh = text(step.span).includes('ignore_index=True');
+				return [
+					t(lang, 'step.explainConcat', { k: parts.size }),
+					t(lang, fresh ? 'step.explainConcatIgnore' : 'step.explainConcatIndex')
+				];
+			}
+			case 'set_index':
+				return [t(lang, 'step.explainSetIndex', { names: step.names!.join(', ') })];
 			case 'reduce': {
 				const out = step.out;
 				if (out.kind === 'series') return [t(lang, 'step.explainReduceFrame', { op: step.op! })];

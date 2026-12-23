@@ -503,6 +503,65 @@ export const corpus: CorpusEntry[] = [
 	'len(readings)',
 	'len(readings[readings["temp_c"] > 22])',
 
+	// merge: row order per how, NaN padding (int → float64, bool → object), suffixes, indicator
+	'harvests.merge(plantings, on="planting_id")',
+	'plantings.merge(harvests, on="planting_id")',
+	'plantings.merge(harvests, on="planting_id", how="left")',
+	'plantings.merge(harvests, on="planting_id", how="right")',
+	'plantings.merge(harvests, on="planting_id", how="outer")',
+	'plantings.merge(harvests, on="planting_id", how="left", indicator=True)',
+	'crops.merge(plantings, on="crop_id", how="left")',
+	'crops.merge(plantings, on="crop_id", how="outer", indicator="source")',
+	'crew.merge(rota, on="crew_id", how="outer", indicator=True)',
+	'rota.merge(crew, on="crew_id")',
+	'plantings.merge(crops, on="crop_id").merge(modules, on="module_id")',
+	'harvests.merge(plantings, on="planting_id").groupby("module_id")["kg"].sum()',
+	'pd.merge(plantings, crops, on="crop_id")',
+	'pd.merge(plantings, modules)',
+	'modules.merge(crew, on="name")',
+	'modules.merge(crew, left_on="module_id", right_on="name")',
+	'modules.merge(crew, left_on="name", right_on="name", how="outer")',
+	'modules[["module_id", "name"]].merge(crew[["crew_id", "name"]], how="cross")',
+	'shipments.merge(shipments, on="unit")',
+	'shipments.merge(shipments, on="unit", suffixes=("_a", "_b"))',
+	'harvests[["harvest_id", "planting_id"]].merge(harvests[["planting_id", "kg"]], on="planting_id")',
+	'harvests[["harvest_id", "planting_id"]].merge(harvests[["planting_id", "kg"]], on="planting_id", how="right")',
+	'harvests[["harvest_id", "planting_id"]].merge(harvests[["planting_id", "kg"]], on="planting_id", how="outer")',
+	'harvests[["harvest_id", "planting_id"]].merge(harvests[["planting_id", "kg"]], on="planting_id", sort=True)',
+	'plantings.merge(harvests, on="planting_id", validate="one_to_many")',
+	'harvests.merge(plantings, on="planting_id", validate="m:1")',
+	{
+		code: 'plantings.merge(harvests, on="planting_id", validate="one_to_one")',
+		error: 'MergeError'
+	},
+	{ code: 'harvests.merge(plantings, on="planting_id", validate="1:1")', error: 'MergeError' },
+	{
+		code: 'plantings.merge(modules, left_on="crop_id", right_on="module_id")',
+		error: 'ValueError'
+	},
+	{ code: 'plantings.merge(harvests, on="nope")', error: 'KeyError' },
+	{ code: 'modules.merge(crops)', error: 'MergeError' },
+	{
+		code: 'plantings.merge(harvests, on="planting_id", left_on="planting_id")',
+		error: 'MergeError'
+	},
+
+	// concat, set_index, join
+	'pd.concat([plantings.head(2), plantings.tail(2)])',
+	'pd.concat([plantings.head(2), plantings.tail(2)], ignore_index=True)',
+	'pd.concat([plantings.head(2), harvests.head(2)])',
+	'pd.concat([readings[readings["module_id"] == "ARI"], readings[readings["module_id"] == "KEP"]])',
+	'pd.concat([shipments.head(2), crops.head(1)])',
+	'modules.set_index("module_id")',
+	'plantings.set_index(["module_id", "crop_id"])',
+	'modules.set_index("module_id").loc["KEP"]',
+	'plantings.join(modules.set_index("module_id"), on="module_id")',
+	'plantings.join(modules.set_index("module_id"), on="module_id", how="inner")',
+	'crew.set_index("crew_id").join(rota.set_index("crew_id"))',
+	'crew.set_index("crew_id").join(rota.set_index("crew_id"), how="inner")',
+	{ code: 'crew.join(modules.set_index("module_id"))', error: 'ValueError' },
+	'crew.join(modules.set_index("module_id"), lsuffix="_crew")',
+
 	// chains over several lines
 	`(readings
     [readings["temp_c"] > 22]

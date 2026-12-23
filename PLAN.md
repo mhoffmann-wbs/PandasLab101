@@ -222,9 +222,9 @@ written to CSV and SQL like the rest. Its 2041-03-14 06:00 rows equal `readings`
       group, `len`); new step kinds `group` (rows coloured by group) and `aggregate` (rows ordered by group next to
       the result)
 - [x] Chapter 6 `groupby/`: `split-apply-combine`, `agg`, `size-count`, `transform`, `filter`, `multiple-keys`
-- [ ] Engine: `merge` (`pd.merge` and the method; `on`/`left_on`/`right_on`, `how`, `suffixes`, `indicator`
-      with the `category` dtype, `validate` → `MergeError`), `pd.concat` (frames, `ignore_index`), `set_index`; a
-      `merge` step that shows each row's matches
+- [x] Engine: `merge` (`pd.merge` and the method; `on`/`left_on`/`right_on`, `how`, `suffixes`, `indicator`
+      with the `category` dtype, `validate` → `MergeError`), `pd.concat` (frames, `ignore_index`), `set_index`, `join` (left/inner); a
+      `match` step (each left row's number of partners, lost rows) before the `merge` step
 - [ ] Chapter 7 `combining/`: `merge`, `merge-how`, `merge-validate`, `concat`, `join`
 - [ ] Engine: `melt`, `pivot`, `pivot_table` (`aggfunc`, `fill_value`), `unstack`, column-index names
 - [ ] Chapter 8 `reshaping/`: `melt`, `pivot`, `pivot-table` (+ `crosstab` in the panel), `stack-unstack`

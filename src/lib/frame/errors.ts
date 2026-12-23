@@ -18,6 +18,7 @@ export class TeachError extends Error {
 			| 'UndefinedVariableError'
 			| 'PatternError'
 			| 'IntCastingNaNError'
+			| 'MergeError'
 	) {
 		super(message);
 		this.name = 'TeachError';

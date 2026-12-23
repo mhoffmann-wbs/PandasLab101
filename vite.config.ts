@@ -23,6 +23,9 @@ export default defineConfig({
 	worker: { format: 'es' },
 	test: {
 		expect: { requireAssertions: true },
+		// Module tests run real pandas (and the SQL engines) in subprocesses; with every file in
+		// parallel a single test can take longer than vitest's default 5 s.
+		testTimeout: 30_000,
 		projects: [
 			{
 				extends: './vite.config.ts',

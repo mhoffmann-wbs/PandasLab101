@@ -4,6 +4,14 @@
 	import type { StepKind } from '#lib/frame/run.ts';
 
 	const cases: [string, string, (StepKind | 'result')?][] = [
+		['merge match', 'plantings.merge(harvests, on="planting_id")', 'match'],
+		[
+			'merge left',
+			'plantings.merge(harvests, on="planting_id", how="left", indicator=True)',
+			'merge'
+		],
+		['concat', 'pd.concat([plantings.head(2), harvests.head(2)])', 'concat'],
+		['join', 'plantings.join(modules.set_index("module_id"), on="module_id")', 'merge'],
 		['groupby split', 'readings.groupby("module_id")["temp_c"].mean()', 'group'],
 		['groupby aggregate', 'readings.groupby("module_id")["temp_c"].mean()', 'aggregate'],
 		['groupby result', 'readings.groupby("module_id")["temp_c"].mean()', 'result'],

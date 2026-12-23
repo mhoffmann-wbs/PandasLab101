@@ -305,6 +305,27 @@ export default {
 		'Eine Zeile mit fehlendem Schlüssel (NaN) gehört zu keiner Gruppe und bekommt NaN.',
 	'step.explainGroupFilter':
 		'Die Funktion läuft einmal pro Gruppe und entscheidet für alle ihre Zeilen: Die Zeilen der Gruppen mit True bleiben, {k} von {n}.',
+	'frame.joinKey': 'Schlüssel',
+	'step.explainMatch':
+		'Sucht den Schlüssel jeder Zeile ({keys}) in der anderen Tabelle: {matched} von {n} Zeilen finden einen Partner; die neue Spalte zählt die Partner.',
+	'step.explainMatchLost':
+		'Zeilen ohne Partner ({k}) gehen verloren: how="{how}" behält nur Zeilen, die passen.',
+	'step.explainMatchKept':
+		'how="{how}" behält Zeilen ohne Partner ({k}) und füllt die Spalten der anderen Tabelle mit NaN.',
+	'step.explainMatchMany':
+		'Eine Zeile mit mehreren Partnern erscheint im Ergebnis einmal pro Partner.',
+	'step.explainMerge':
+		'Das Ergebnis: {rows} Zeilen, jede eine Zeile der linken Tabelle neben ihrem Partner aus der rechten (neue Spalten). Zeilen mit demselben Schlüssel haben dieselbe Farbe; der Index ist neu, 0, 1, 2, …',
+	'step.explainMergeRightOnly':
+		'{k} Zeilen der rechten Tabelle hatten keinen Partner; ihre linken Spalten sind NaN.',
+	'step.explainJoin':
+		'join vergleicht den Schlüssel mit dem Index der anderen Tabelle: {rows} Zeilen. Das Ergebnis behält den Index der linken Tabelle.',
+	'step.explainConcat':
+		'Stapelt die Zeilen von {k} Tabellen untereinander; jede Farbe ist eine Tabelle. Eine Spalte, die eine Tabelle nicht hat, wird mit NaN gefüllt.',
+	'step.explainConcatIndex': 'Die Index-Labels bleiben erhalten, sie können sich also wiederholen.',
+	'step.explainConcatIgnore': 'ignore_index=True ergibt einen frischen Index 0, 1, 2, …',
+	'step.explainSetIndex':
+		'Die Spalte {names} wird zum Index: Ihre Werte beschriften jetzt die Zeilen, und sie ist keine Spalte mehr.',
 	'module.docs': 'pandas-Dokumentation',
 	'docs.reference': 'API-Referenz',
 	'docs.guide': 'User Guide',

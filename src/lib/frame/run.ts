@@ -21,6 +21,7 @@ import {
 	type Grouping
 } from './groupby.ts';
 import { frameFromCsv, frameFromTable } from './load.ts';
+import { concat, merge, type How, type MergeSpec, type Validate } from './merge.ts';
 import {
 	astype,
 	duplicates,
@@ -77,7 +78,11 @@ export type StepKind =
 	| 'group'
 	| 'aggregate'
 	| 'transform'
-	| 'groupfilter';
+	| 'groupfilter'
+	| 'match'
+	| 'merge'
+	| 'concat'
+	| 'set_index';
 
 /**
  * used: read by the step; new: computed (or renamed) by it; key: a sort key (with its direction);
@@ -86,7 +91,7 @@ export type StepKind =
 export interface ViewColumn {
 	name: string;
 	dtype: Dtype;
-	role?: 'used' | 'new' | 'key' | 'dropped' | 'group';
+	role?: 'used' | 'new' | 'key' | 'dropped' | 'group' | 'join';
 	ascending?: boolean;
 }
 
@@ -128,6 +133,8 @@ export interface Step {
 	out: PdValue;
 	/** sort: rows tie on every key (pandas' default sort may order them differently). */
 	ties?: boolean;
+	/** match / merge: rows of each table, rows without a partner, rows of the result. */
+	merge?: { left: number; right: number; leftOnly: number; rightOnly: number; rows: number };
 	/** sort: the keys in order. */
 	keys?: { name: string; ascending: boolean }[];
 	/** reduce: which reduction. compute: the operator or method. count: `count` or `proportion`. */
@@ -158,7 +165,7 @@ type Val =
 	| GroupBy
 	| { kind: 'gmethod'; name: string; target: GroupBy }
 	| { kind: 'module'; name: 'pd' }
-	| { kind: 'function'; name: 'to_numeric' | 'len' }
+	| { kind: 'function'; name: 'to_numeric' | 'len' | 'merge' | 'concat' }
 	| { kind: 'type'; name: 'int' | 'float' | 'str' };
 
 /** `df.groupby(…)`, optionally with columns selected (`…["kg"]`): nothing is computed yet. */
@@ -619,7 +626,8 @@ class Runner {
 	private attr(e: Expr & { type: 'attr' }, env: Env, spine: boolean): Val {
 		const obj = this.eval(e.object, env, spine);
 		if (obj.kind === 'module') {
-			if (e.name === 'to_numeric') return { kind: 'function', name: e.name };
+			if (e.name === 'to_numeric' || e.name === 'merge' || e.name === 'concat')
+				return { kind: 'function', name: e.name };
 			throw new TeachError('unsupported', `pd.${e.name}`);
 		}
 		if (obj.kind === 'accessor') {
@@ -956,6 +964,8 @@ class Runner {
 			if (v.kind === 'scalar' && typeof v.value === 'string') return scalarOf([...v.value].length);
 			throw runtime('TypeError', `object of type '${typeName(v)}' has no len()`);
 		}
+		if (fn.kind === 'function' && fn.name === 'merge') return this.mergeCall(e, env, null);
+		if (fn.kind === 'function' && fn.name === 'concat') return this.concatCall(e, env);
 		if (fn.kind === 'function') return this.toNumeric(e, env);
 		if (fn.kind === 'gmethod') return this.groupCall(e, fn.name, fn.target, env);
 		if (fn.kind === 'type') throw new TeachError('unsupported', `${fn.name}(…)`);
@@ -975,6 +985,10 @@ class Runner {
 			if (t.kind !== 'frame')
 				throw runtime('AttributeError', "'Series' object has no attribute 'assign'");
 			return this.assign(t, e, env, span, label);
+		}
+		if (fn.name === 'merge' || fn.name === 'join') {
+			if (t.kind !== 'frame') throw new TeachError('unsupported', `Series.${fn.name}()`);
+			return fn.name === 'merge' ? this.mergeCall(e, env, t) : this.joinCall(e, env, t);
 		}
 		const args = new Args(this, e, env, fn.name);
 		if (accessorE)
@@ -1103,6 +1117,9 @@ class Runner {
 			case 'groupby':
 				if (t.kind !== 'frame') throw new TeachError('unsupported', 'Series.groupby()');
 				return this.groupby(t, args, span, label);
+			case 'set_index':
+				if (t.kind !== 'frame') throw new TeachError('unsupported', 'Series.set_index()');
+				return this.setIndex(t, args, span, label);
 			default: {
 				if ((reductions as string[]).includes(fn.name)) {
 					if (t.kind === 'frame')
@@ -2328,6 +2345,309 @@ class Runner {
 		return out;
 	}
 
+	// --- chapter 7: combining tables ---
+
+	/** A frame argument, evaluated on the spine so the table gets its own step. */
+	private frameArg(e: Expr | undefined, env: Env, what: string): Frame {
+		if (!e) throw runtime('TypeError', `merge() missing 1 required positional argument: '${what}'`);
+		const v = this.eval(e, env, true);
+		if (v.kind !== 'frame')
+			throw new TeachError('unsupported', `${what}= that is a ${typeName(v)} (use a DataFrame)`);
+		return v;
+	}
+
+	/** `left.merge(right, …)` or `pd.merge(left, right, …)`. */
+	private mergeCall(e: Expr & { type: 'call' }, env: Env, self: Frame | null): Frame {
+		const n = self ? 1 : 2;
+		const take = (name: string, pos: number) =>
+			e.args[pos] ?? e.kwargs.find((k) => k.name === name)?.value;
+		const left = self ?? this.frameArg(take('left', 0), env, 'left');
+		const rightE = take('right', n - 1);
+		const right = this.frameArg(rightE, env, 'right');
+		const rest = {
+			...e,
+			args: e.args.slice(n),
+			kwargs: e.kwargs.filter((k) => k.name !== 'left' && k.name !== 'right')
+		};
+		const args = new Args(this, rest, env, 'merge');
+		const how = args.choice('how', 0, ['inner', 'left', 'right', 'outer', 'cross'], 'inner') as How;
+		const on = args.has('on') ? args.labels('on', -1) : null;
+		let leftOn = args.has('left_on') ? args.labels('left_on', -1) : null;
+		let rightOn = args.has('right_on') ? args.labels('right_on', -1) : null;
+		const suffixes = args.val('suffixes', -1);
+		const indicator = args.val('indicator', -1);
+		const validate = args.has('validate')
+			? args.choice(
+					'validate',
+					-1,
+					['one_to_one', '1:1', 'one_to_many', '1:m', 'many_to_one', 'm:1', 'many_to_many', 'm:m'],
+					'many_to_many'
+				)
+			: null;
+		const sort = args.bool('sort', -1, false);
+		if (args.has('left_index') || args.has('right_index') || args.has('copy'))
+			throw new TeachError('unsupported', 'merge() on the index (use set_index and join)');
+		args.done();
+		if (on && (leftOn || rightOn))
+			throw runtime(
+				'MergeError',
+				'Can only pass argument "on" OR "left_on" and "right_on", not a combination of both.'
+			);
+		if (how === 'cross') {
+			if (on || leftOn || rightOn)
+				throw runtime(
+					'MergeError',
+					'Can not pass on, right_on, left_on or set right_index=True or left_index=True'
+				);
+			leftOn = rightOn = [];
+		} else if (on) leftOn = rightOn = on;
+		else if (leftOn || rightOn) {
+			if (!leftOn || !rightOn)
+				throw runtime('MergeError', 'Must pass right_on or right_index=True');
+			if (leftOn.length !== rightOn.length)
+				throw runtime('ValueError', 'len(right_on) must equal len(left_on)');
+		} else {
+			const common = left.columns
+				.map((c) => c.name)
+				.filter((name) => right.columns.some((c) => c.name === name));
+			if (!common.length)
+				throw runtime(
+					'MergeError',
+					'No common columns to perform merge on. Merge options: left_on=None, right_on=None, left_index=False, right_index=False'
+				);
+			leftOn = rightOn = common;
+		}
+		let sfx: [string | null, string | null] = ['_x', '_y'];
+		if (suffixes) {
+			const items = suffixes.kind === 'tuple' || suffixes.kind === 'list' ? suffixes.items : null;
+			if (!items || items.length !== 2 || items.some((x) => x !== null && typeof x !== 'string'))
+				throw new TeachError('unsupported', 'suffixes= other than two texts');
+			sfx = items as [string | null, string | null];
+		}
+		let ind: string | null = null;
+		if (indicator?.kind === 'scalar') {
+			if (typeof indicator.value === 'string') ind = indicator.value;
+			else if (indicator.value === true) ind = '_merge';
+			else if (indicator.value !== false)
+				throw new TeachError('unsupported', 'indicator= other than True/False or a name');
+		} else if (indicator)
+			throw new TeachError('unsupported', 'indicator= other than True/False or a name');
+		const longValidate: Record<string, Validate> = {
+			'1:1': 'one_to_one',
+			'1:m': 'one_to_many',
+			'm:1': 'many_to_one',
+			'm:m': 'many_to_many'
+		};
+		const spec: MergeSpec = {
+			how,
+			leftOn: leftOn as string[],
+			rightOn: rightOn as string[],
+			suffixes: sfx,
+			indicator: ind,
+			validate: validate ? (longValidate[validate] ?? (validate as Validate)) : null,
+			sort
+		};
+		const span = self
+			? { start: (e.func as Expr & { type: 'attr' }).nameSpan.start - 1, end: e.span.end }
+			: e.span;
+		const res = merge(left, right, spec);
+		this.mergeSteps(e, left, right, res, how, span, spec.leftOn, 'merge');
+		return res.frame;
+	}
+
+	/**
+	 * Two steps: `match` (the left table, how many right rows each row matches; rows that find none
+	 * are lost in an inner or right merge) and `merge` (the result, rows coloured by key).
+	 */
+	private mergeSteps(
+		e: Expr & { type: 'call' },
+		left: Frame,
+		right: Frame,
+		res: ReturnType<typeof merge>,
+		how: How,
+		span: Span,
+		leftKeys: string[],
+		op: 'merge' | 'join',
+		leftKeyColumn?: Column
+	) {
+		const rightOnly = res.pairs.filter(([i]) => i === null).length;
+		const leftOnly = res.leftMatches.filter((m) => m === 0).length;
+		const stats = {
+			left: left.index.length,
+			right: right.index.length,
+			leftOnly,
+			rightOnly,
+			rows: res.frame.index.length
+		};
+		if (how !== 'cross') {
+			const keyE = e.kwargs.find((k) => k.name === 'on' || k.name === 'left_on');
+			const keySpan = keyE
+				? { start: keyE.value.span.start - keyE.name.length - 1, end: keyE.value.span.end }
+				: span;
+			const view = frameView(left);
+			const matches: Column = { name: 'matches', dtype: 'int64', values: res.leftMatches };
+			if (leftKeyColumn) {
+				view.columns.push({ name: leftKeyColumn.name, dtype: leftKeyColumn.dtype, role: 'join' });
+				view.rows.forEach((r, i) => r.cells.push(leftKeyColumn.values[i]));
+			}
+			for (const c of view.columns) if (leftKeys.includes(c.name)) c.role = 'join';
+			view.columns.push({ name: matches.name, dtype: 'int64', role: 'new' });
+			view.rows.forEach((r, i) => {
+				r.cells.push(res.leftMatches[i]);
+				const lost = res.leftMatches[i] === 0 && (how === 'inner' || how === 'right');
+				r.state = lost ? 'dropped' : 'kept';
+			});
+			this.step({
+				kind: 'match',
+				span: keySpan,
+				label: keyE ? this.text(keySpan) : 'matches',
+				op: how,
+				view,
+				out: left,
+				merge: stats
+			});
+		}
+		const view = frameView(res.frame);
+		for (const c of view.columns) {
+			if (res.keyColumns.includes(c.name)) c.role = 'join';
+			else if (res.rightColumns.includes(c.name)) c.role = 'new';
+		}
+		view.rows.forEach((r, i) => (r.group = res.keyGroup[i]));
+		this.step({
+			kind: 'merge',
+			span,
+			label: this.text(span),
+			op: op === 'join' ? 'join' : how,
+			view,
+			out: res.frame,
+			merge: stats
+		});
+	}
+
+	/**
+	 * `left.join(right, on=…, how=…)`: a merge with the right table's index as its key. The result
+	 * keeps the left table's index labels.
+	 */
+	private joinCall(e: Expr & { type: 'call' }, env: Env, left: Frame): Frame {
+		const otherE = e.args[0] ?? e.kwargs.find((k) => k.name === 'other')?.value;
+		const right = this.frameArg(otherE, env, 'other');
+		const rest = {
+			...e,
+			args: e.args.slice(1),
+			kwargs: e.kwargs.filter((k) => k.name !== 'other')
+		};
+		const args = new Args(this, rest, env, 'join');
+		const on = args.has('on') ? args.labels('on', 0) : null;
+		const how = args.choice('how', 1, ['left', 'inner'], 'left') as How;
+		const lsuffix = args.has('lsuffix') ? args.str('lsuffix', 2) : '';
+		const rsuffix = args.has('rsuffix') ? args.str('rsuffix', 3) : '';
+		if (args.has('sort') || args.has('validate'))
+			throw new TeachError('unsupported', 'this join() argument');
+		args.done();
+		if (right.levels || left.levels)
+			throw new TeachError('unsupported', 'join() with a MultiIndex');
+		if (on && on.length !== 1) throw new TeachError('unsupported', 'join() on several columns');
+		const LK = '\u0000left';
+		const RK = '\u0000right';
+		const lkey: Column = on
+			? { ...getColumn(left, on[0]), name: LK }
+			: {
+					name: LK,
+					dtype: left.indexDtype ?? inferDtype(left.index as Value[]),
+					values: left.index as Value[]
+				};
+		const rkey: Column = {
+			name: RK,
+			dtype: right.indexDtype ?? inferDtype(right.index as Value[]),
+			values: right.index as Value[]
+		};
+		const L: Frame = { ...left, columns: [...left.columns, lkey] };
+		const R: Frame = { ...right, columns: [...right.columns, rkey] };
+		const res = merge(L, R, {
+			how,
+			leftOn: [LK],
+			rightOn: [RK],
+			suffixes: [lsuffix || null, rsuffix || null],
+			indicator: null,
+			validate: null,
+			sort: false,
+			looseKeys: true
+		});
+		const columns = res.frame.columns.filter((c) => c.name !== LK && c.name !== RK);
+		const index = res.pairs.map(([i]) => left.index[i!]);
+		const frame: Frame = { ...res.frame, index, columns };
+		if (left.indexName) frame.indexName = left.indexName;
+		if (left.indexDtype) frame.indexDtype = left.indexDtype;
+		const out = { ...res, frame, keyColumns: on ? [on[0] as string] : [] };
+		const span = { start: (e.func as Expr & { type: 'attr' }).nameSpan.start - 1, end: e.span.end };
+		this.mergeSteps(e, left, right, out, how, span, on ? [on[0] as string] : [], 'join');
+		return frame;
+	}
+
+	/** `pd.concat([a, b], ignore_index=…)`: the rows of every frame, one after the other. */
+	private concatCall(e: Expr & { type: 'call' }, env: Env): Frame {
+		const listE = e.args[0] ?? e.kwargs.find((k) => k.name === 'objs')?.value;
+		if (!listE || (listE.type !== 'list' && listE.type !== 'tuple'))
+			throw new TeachError('unsupported', 'concat() of other than a list of DataFrames');
+		const frames = listE.items.map((x) => {
+			const v = this.eval(x, env, true);
+			if (v.kind !== 'frame') throw new TeachError('unsupported', `concat() of a ${typeName(v)}`);
+			return v;
+		});
+		const rest = { ...e, args: e.args.slice(1), kwargs: e.kwargs.filter((k) => k.name !== 'objs') };
+		const args = new Args(this, rest, env, 'concat');
+		const ignoreIndex = args.bool('ignore_index', -1, false);
+		if (args.has('axis') || args.has('join') || args.has('keys'))
+			throw new TeachError('unsupported', 'this concat() argument');
+		args.done();
+		if (!frames.length) throw runtime('ValueError', 'No objects to concatenate');
+		const { frame, part } = concat(frames, ignoreIndex);
+		const view = frameView(frame);
+		view.rows.forEach((r, i) => (r.group = part[i]));
+		this.step({
+			kind: 'concat',
+			span: e.span,
+			label: this.text(e.span),
+			names: [],
+			view,
+			out: frame
+		});
+		return frame;
+	}
+
+	/** `set_index("col")`: the column becomes the index (several columns: a MultiIndex). */
+	private setIndex(t: Frame, args: Args, span: Span, label: string): Frame {
+		const keys = args.labels('keys', 0);
+		const drop = args.bool('drop', 1, true);
+		if (args.has('append') || args.has('inplace') || args.has('verify_integrity') || !drop)
+			throw new TeachError('unsupported', 'this set_index() argument');
+		args.done();
+		const missing = keys.filter((k) => !t.columns.some((c) => c.name === k));
+		if (missing.length)
+			throw runtime('KeyError', `"None of [${missing.map(pyRepr).join(', ')}] are in the columns"`);
+		const cols = keys.map((k) => getColumn(t, k));
+		const out: Frame = {
+			kind: 'frame',
+			index:
+				cols.length === 1 ? cols[0].values : t.index.map((_, i) => cols.map((c) => c.values[i])),
+			ids: t.ids,
+			columns: t.columns.filter((c) => !keys.includes(c.name))
+		};
+		if (cols.length === 1) {
+			out.indexName = cols[0].name;
+			out.indexDtype = cols[0].dtype;
+		} else out.levels = cols.map((c) => ({ name: c.name, dtype: c.dtype }));
+		this.step({
+			kind: 'set_index',
+			span,
+			label,
+			names: keys as string[],
+			view: frameView(out),
+			out
+		});
+		return out;
+	}
+
 	private assign(t: Frame, e: Expr & { type: 'call' }, env: Env, span: Span, label: string): Val {
 		if (e.args.length)
 			throw runtime('TypeError', 'DataFrame.assign() takes 1 positional argument but 2 were given');
@@ -2402,6 +2722,9 @@ const METHODS = {
 		'sort_index',
 		'reset_index',
 		'groupby',
+		'merge',
+		'join',
+		'set_index',
 		...reductions
 	],
 	series: [

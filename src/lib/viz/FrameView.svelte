@@ -71,7 +71,7 @@
 						class:num={numeric(c.dtype)}
 						class:used={c.role === 'used'}
 						class:new={c.role === 'new'}
-						class:key={c.role === 'key' || c.role === 'group'}
+						class:key={c.role === 'key' || c.role === 'group' || c.role === 'join'}
 						class:removed={c.role === 'dropped'}
 					>
 						<span class="name">{c.name}</span>
@@ -80,6 +80,7 @@
 								{t(lang, c.ascending === false ? 'frame.sortDesc' : 'frame.sortAsc')}
 							</small>
 						{:else if c.role === 'group'}<small class="role">{t(lang, 'frame.groupKey')}</small>
+						{:else if c.role === 'join'}<small class="role">{t(lang, 'frame.joinKey')}</small>
 						{:else if c.role === 'new'}<small class="role">{t(lang, 'frame.new')}</small>
 						{:else if c.role === 'used'}<small class="role">{t(lang, 'frame.read')}</small>
 						{:else if c.role === 'dropped'}<small class="role">
@@ -130,7 +131,7 @@
 							class:na={cell === null}
 							class:used={col.role === 'used'}
 							class:new={col.role === 'new'}
-							class:key={col.role === 'key'}
+							class:key={col.role === 'key' || col.role === 'group' || col.role === 'join'}
 							class:removed={col.role === 'dropped'}
 							class:changed={row.changed?.includes(i)}
 						>
