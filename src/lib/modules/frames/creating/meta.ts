@@ -12,7 +12,8 @@ export default {
 		{ api: 'Series' },
 		{ api: 'DataFrame' },
 		{ api: 'DataFrame.dtypes' },
-		{ api: 'DataFrame.shape' }
+		{ api: 'DataFrame.shape' },
+		{ api: 'DataFrame.astype' }
 	],
 	related: ['frames/series', 'frames/dataframe']
 } satisfies ModuleMetaInput;

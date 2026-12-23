@@ -44,8 +44,25 @@ Spalten mit Text wie `module_id` fehlen in der Ausgabe.
   Werte: 29, dieselbe Zahl wie in `info()`.
 - Gib `readings["temp_c"].describe()` aus. <DocLink api="Series.describe" /> liefert dieselbe
   Zusammenfassung für eine einzelne Spalte, als Series.
+- Lies `crew.csv` ein und gib `crew.describe(include="all")` aus. Jetzt erscheinen auch die
+  Textspalten, mit `unique` (verschiedene Werte: 4 Rollen für 6 Personen), `top` und `freq`. Zahlen
+  passen nicht auf Text, diese Zellen sind `NaN`, ebenso die Textstatistiken der numerischen
+  `crew_id`.
 
 </TryThis>
+
+## Eine schiefe Spalte
+
+Dieselben beiden Aufrufe auf der Tabelle `harvests`, mit einer Lücke und einem Extremwert:
+
+<PythonPanel code={examples.skew} />
+
+`info()` sagt, dass `grade` 14 Werte hat, nicht 15: Eine Ernte ist noch nicht bewertet. Die
+Textspalte `grade` fehlt in `describe`, das nur `harvest_id`, `planting_id` und `kg` zeigt. Sieh dir
+`kg` an. Der Median (`50%`) ist 6.2 kg und der Mittelwert 9.77. Liegt der Mittelwert weit über dem
+Median, ziehen wenige große Werte ihn nach oben: Das Maximum ist 41.0 kg, während drei Viertel der
+Ernten bei 11.1 kg oder darunter liegen. Eine einzige riesige Ernte, etwa Kartoffeln aus Tycho, genügt. Der Median
+sagt also mehr über eine typische Ernte als der Mittelwert.
 
 <SqlCompare pair={sql.first}>
 
@@ -53,6 +70,17 @@ Aus `head(3)` wird `LIMIT 3`. Ein Unterschied zählt: Eine Tabelle in einer Date
 feste Reihenfolge, „die ersten drei Zeilen“ bedeutet also erst mit `ORDER BY` etwas. pandas behält
 die Zeilen in der Reihenfolge der Datei, und der Index zählt sie; SQL braucht eine Spalte, nach der
 es sortiert, hier `reading_id`.
+
+</SqlCompare>
+
+<SqlCompare pair={sql.stats}>
+
+Ein Teil von `describe` ist einfache Aggregation: `count`, `mean`, `min` und `max` sind `COUNT`,
+`AVG`, `MIN` und `MAX`. Für die Ernten sind das 15 Werte, ein Mittelwert von 9,77 kg, 1,2 kg und
+41,0 kg. Wie `describe` zählt `COUNT(kg)` nur die Werte, die da sind. Der Rest hat keine gemeinsame
+Schreibweise: Die Standardabweichung heißt in PostgreSQL `STDDEV_SAMP` und fehlt in SQLite, die
+Quartile brauchen in PostgreSQL `percentile_cont`. `describe` liefert dir alle acht Zahlen für jede
+numerische Spalte in einem Aufruf.
 
 </SqlCompare>
 

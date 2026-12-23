@@ -22,7 +22,9 @@ export default {
 		{ api: 'MultiIndex' },
 		{ api: 'Series.dropna' },
 		{ api: 'DataFrame.pivot_table' },
-		{ api: 'DataFrame.columns' }
+		{ api: 'DataFrame.columns' },
+		{ api: 'DataFrame.reset_index' },
+		{ api: 'DataFrame.rename_axis' }
 	],
 	related: ['groupby/multiple-keys', 'groupby/size-count', 'cleaning/dropna-fillna']
 } satisfies ModuleMetaInput;

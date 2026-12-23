@@ -41,4 +41,10 @@ describe.skipIf(!hasVenvPython())('combining/merge-validate', () => {
 			run('print(len(plantings.merge(harvests, on="planting_id", validate="1:m")))').trim()
 		).toBe('15');
 	});
+
+	it('total section: 146.6 kg stays with many_to_one; the explosion makes 90 rows and 879.6 kg (6x)', () => {
+		const o = runSnippet(examples.total);
+		expect(o).toBe('15 146.6\n15\nFalse\n30 of 30\n90 879.6\n');
+		expect(Math.round(146.6 * 6 * 10) / 10).toBe(879.6);
+	});
 });

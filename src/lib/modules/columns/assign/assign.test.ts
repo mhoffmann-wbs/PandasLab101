@@ -53,4 +53,12 @@ describe.skipIf(!hasVenvPython())('columns/assign', () => {
 			).trim()
 		).toBe('KeyError');
 	});
+
+	it('TryThis: query then assign gives 5 rows (labels 0, 4, 5, 6, 7); the original is untouched', () => {
+		expect(
+			run(
+				'fresh = pd.read_csv("crops.csv")\nq = fresh.query("temp_min_c >= 18").assign(span_c=lambda d: d["temp_max_c"] - d["temp_min_c"])\nprint(len(q), q.index.tolist(), "span_c" in fresh.columns)'
+			).trim()
+		).toBe('5 [0, 4, 5, 6, 7] False');
+	});
 });

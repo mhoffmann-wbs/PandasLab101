@@ -42,8 +42,26 @@ with `dropna=False`, adds a row `NaN` with a count of 1. So the 15 rows are acco
 - <DocLink api="Series.nunique" /> and <DocLink api="Series.unique" /> answer smaller questions.
   `harvests["grade"].nunique()` is 3, the number of distinct grades (again without the missing one).
   `harvests["grade"].unique()` lists them in order of appearance, `nan` included.
+- Read `crew.csv` and run `crew["role"].value_counts()`. Four roles for six people: `botanist` and
+  `engineer` have 2 each, `commander` and `nutritionist` 1 each. Two counts are shared by two
+  values each, and pandas doesn't promise which of a tie comes first, so don't build on that order.
+  If you need a fixed one, sort the result by index too.
 
 </TryThis>
+
+## When the gaps are the answer
+
+Sometimes the missing values are what you want to count. The `shipments` table has an `arrived`
+date, and a shipment without one is still on its way:
+
+<PythonPanel code={examples.arrived} />
+
+The table has 8 shipments, but the plain `value_counts()` adds up to 5. The three that have not
+arrived are silently missing. With `dropna=False` they show up as a row of their own, `NaN` with 3, and
+as the largest count it comes first: more shipments are on the way than arrived on any single day.
+The third call adds `normalize=True`. The shares add up to 1, and `NaN` is 0.375: three of eight
+shipments are still outstanding. Without `dropna=False` the shares would be relative to the 5
+that arrived and hide that.
 
 <SqlCompare pair={sql.grades}>
 

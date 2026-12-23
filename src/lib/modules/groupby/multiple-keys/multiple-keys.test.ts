@@ -90,6 +90,48 @@ describe.skipIf(!hasVenvPython())('groupby/multiple-keys', () => {
 			).trim()
 		).toBe('14 1.9 8 True');
 	});
+
+	describe('unstack', () => {
+		const wout = runSnippet(examples.wide);
+		const [table, shape] = wout.split('\n\n');
+		const wrun = (extra: string) =>
+			runSnippet(`${examples.wide}\nprint("---")\n${extra}`).split('---\n')[1].trim();
+
+		it('8 rows, columns A B C; 11 NaN of 24 cells; planting 5 only has a B', () => {
+			expect(shape.trim()).toBe('(8, 3)');
+			const lines = table.trim().split('\n');
+			expect(lines[0].trim().split(/\s+/)).toEqual(['grade', 'A', 'B', 'C']);
+			expect(lines[1].trim()).toBe('planting_id');
+			expect(lines.slice(2).map((l) => l.trim().split(/\s+/)[0])).toEqual([
+				'1',
+				'2',
+				'3',
+				'4',
+				'5',
+				'6',
+				'7',
+				'8'
+			]);
+			expect(table.match(/NaN/g)).toHaveLength(11);
+			expect(lines[6].trim().split(/\s+/)).toEqual(['5', 'NaN', '41.0', 'NaN']);
+		});
+
+		it('TryThis: fill_value=0 leaves no NaN', () => {
+			expect(
+				wrun(
+					't = per_grade.unstack(fill_value=0)\nprint(t.isna().sum().sum(), (t == 0).sum().sum())'
+				)
+			).toBe('0 11');
+		});
+
+		it('TryThis: planting 3 grade A: total 18.0, n 2', () => {
+			expect(
+				wrun(
+					'r = harvests.groupby(["planting_id", "grade"]).agg(total=("kg", "sum"), n=("kg", "size"))\nprint(r.loc[(3, "A")].tolist())'
+				)
+			).toBe('[18.0, 2.0]');
+		});
+	});
 });
 
 describe('groupby/multiple-keys: SQL', () => {

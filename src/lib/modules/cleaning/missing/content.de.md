@@ -48,6 +48,8 @@ Was die Ausgabe zeigt:
 - Führe `(readings["temp_c"] == np.nan).sum()` aus und vergleiche mit
   `readings["temp_c"].isna().sum()`. Eines von beiden ist falsch. Welches?
 - Zeige nur die Zeilen, in denen `humidity_pct` eine Lücke hat.
+- Sieh dir den Anteil fehlender Werte je Spalte an mit `readings.isna().mean().round(3)`. Die drei
+  Spalten mit einer Lücke zeigen 0.033 (1 von 30 Messungen), alle anderen 0.0.
 
 </TryThis>
 

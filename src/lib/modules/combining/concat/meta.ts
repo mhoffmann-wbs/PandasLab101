@@ -16,7 +16,11 @@ export default {
 		{ api: 'concat' },
 		{ api: 'DataFrame' },
 		{ api: 'DataFrame.head' },
-		{ api: 'DataFrame.tail' }
+		{ api: 'DataFrame.tail' },
+		{ api: 'DataFrame.loc' },
+		{ api: 'DataFrame.index' },
+		{ api: 'DataFrame.groupby' },
+		{ api: 'api.typing.SeriesGroupBy.mean' }
 	],
 	related: ['combining/merge', 'selecting/boolean-masks']
 } satisfies ModuleMetaInput;

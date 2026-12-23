@@ -14,7 +14,9 @@ export default {
 		{ guide: 'indexing' },
 		{ api: 'read_csv' },
 		{ api: 'DataFrame.loc' },
-		{ api: 'DataFrame.iloc' }
+		{ api: 'DataFrame.iloc' },
+		{ api: 'DataFrame.set_index' },
+		{ api: 'DataFrame.head' }
 	],
 	related: ['selecting/boolean-masks', 'selecting/columns']
 } satisfies ModuleMetaInput;

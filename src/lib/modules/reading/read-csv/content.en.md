@@ -38,6 +38,8 @@ The attribute <DocLink api="DataFrame.shape" label="shape" /> says how big the t
 - Print `readings["co2_ppm"]` on its own. Which row has the gap (it shows `NaN`)?
 - Read the file with `pd.read_csv("readings.csv", parse_dates=["taken_at"])`. What dtype does
   `taken_at` get now?
+- Read it with `dtype={"co2_ppm": "Int64"}`. The column keeps whole numbers, the gap prints as `<NA>`
+  and `832.0` becomes `832`. The next module explains the options of `read_csv`.
 
 </TryThis>
 

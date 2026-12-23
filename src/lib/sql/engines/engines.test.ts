@@ -139,6 +139,15 @@ describe('dialect notes hold in the real engines', () => {
 			]);
 	});
 
+	it('like: case-sensitive in PostgreSQL (ILIKE is not), ASCII-only case-insensitive in SQLite', async () => {
+		expect(
+			await first('postgres', "SELECT 'Micro Tom' LIKE '%tom%', 'Micro Tom' ILIKE '%tom%'")
+		).toEqual([[false, true]]);
+		expect(await first('sqlite', "SELECT 'Micro Tom' LIKE '%tom%', 'Ä' LIKE 'ä'")).toEqual([
+			[1, 0]
+		]);
+	});
+
 	it('roundFloat: exact in PostgreSQL, binary in SQLite', async () => {
 		expect(await first('postgres', 'SELECT ROUND(22.50 * 1.19, 2)')).toEqual([['26.78']]);
 		expect(await first('sqlite', 'SELECT ROUND(22.50 * 1.19, 2)')).toEqual([[26.77]]);

@@ -58,4 +58,59 @@ describe.skipIf(!hasVenvPython())('groupby/agg', () => {
 		).trim();
 		expect(r).toBe('KeyError');
 	});
+
+	describe('own function', () => {
+		const sout = runSnippet(examples.spread);
+		const srun = (extra: string) =>
+			runSnippet(`${examples.spread}\nprint("---")\n${extra}`).split('---\n')[1].trim();
+
+		it('spread: ARI 6.2, the others 1.1 or less', () => {
+			const rows = sout
+				.trim()
+				.split('\n')
+				.slice(2)
+				.map((r) => r.trim().split(/\s+/));
+			expect(rows.map((r) => [r[0], r[2]])).toEqual([
+				['ARI', '6.2'],
+				['COP', '1.1'],
+				['KEP', '0.7'],
+				['PLA', '1.1'],
+				['TYC', '0.7']
+			]);
+		});
+
+		it('TryThis: harvests by grade', () => {
+			expect(
+				srun(
+					'h = pd.read_csv("harvests.csv")\nprint(h.groupby("grade").agg(total=("kg", "sum"), n=("kg", "size"), biggest=("kg", "max")).round(1).to_string())'
+				)
+			).toBe(
+				[
+					'total  n  biggest',
+					'grade                   ',
+					'A       45.5  7     12.6',
+					'B       85.9  5     41.0',
+					'C       13.3  2      8.4'
+				].join('\n')
+			);
+		});
+
+		it('TryThis: two columns, two functions: 4 columns in two levels, flattened names', () => {
+			expect(
+				srun(
+					'by_module = readings.groupby("module_id")\nr = by_module[["temp_c", "humidity_pct"]].agg(["mean", "std"])\nprint(r.shape[1], r.columns.nlevels, r.columns.tolist()[0])\nr.columns = ["_".join(c) for c in r.columns]\nprint(r.columns.tolist())'
+				)
+			).toBe(
+				"4 2 ('temp_c', 'mean')\n['temp_c_mean', 'temp_c_std', 'humidity_pct_mean', 'humidity_pct_std']"
+			);
+		});
+
+		it('TryThis: a lambda in a list is called <lambda_0>', () => {
+			expect(
+				srun(
+					'print(readings.groupby("module_id")["temp_c"].agg(["mean", lambda s: s.max() - s.min()]).columns.tolist())'
+				)
+			).toBe("['mean', '<lambda_0>']");
+		});
+	});
 });

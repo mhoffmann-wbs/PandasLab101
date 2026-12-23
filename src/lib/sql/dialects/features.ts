@@ -133,6 +133,18 @@ export const features = {
 			en: 'MySQL has no FULL OUTER JOIN. You combine a LEFT and a RIGHT JOIN with UNION instead. SQLite supports it since version 3.39.',
 			de: 'MySQL kennt kein FULL OUTER JOIN. Stattdessen verbindest du einen LEFT und einen RIGHT JOIN mit UNION. SQLite kann es seit Version 3.39.'
 		}
+	},
+	like: {
+		title: { en: 'LIKE and upper case', de: 'LIKE und Großschreibung' },
+		syntax: {
+			postgres: "variety ILIKE '%tom%'",
+			sqlite: "variety LIKE '%tom%'",
+			mysql: "variety LIKE '%tom%'"
+		},
+		note: {
+			en: 'LIKE ignores upper and lower case in SQLite (for the letters A to Z only) and in MySQL (with the default collation). In PostgreSQL LIKE matches case exactly; ILIKE ignores it.',
+			de: 'LIKE ignoriert Groß- und Kleinschreibung in SQLite (nur für die Buchstaben A bis Z) und in MySQL (mit der Standard-Kollation). In PostgreSQL achtet LIKE genau auf die Schreibung; ILIKE ignoriert sie.'
+		}
 	}
 } satisfies Record<string, DialectFeature>;
 

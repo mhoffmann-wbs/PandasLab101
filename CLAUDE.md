@@ -141,7 +141,9 @@ every rebuild**: it indexes `build/` at startup, so new hashed files 404 and pag
   size, `HOVER=x,y`, `CDP_PORT` when running several at once. To check a Python panel, click `button.run` and poll
   for `.python pre[aria-label=Output]` (the first run downloads Pyodide + pandas).
 - `find build/en build/de -name index.html | sed -e 's#build##' -e 's#index.html##' | xargs node scripts/a11y-audit.mjs http://localhost:4173/PandasLab101 dark`
-  (with a `BASE_PATH=/PandasLab101` build in `vite preview`): axe-core audit of all pages. Run it for `light` and
+  (with a `BASE_PATH=/PandasLab101` build in `vite preview`): axe-core audit of all pages. Both helpers take `CDP_PORT`;
+  set your own (e.g. 9577): the sibling apps' sessions use the same scripts, and on a shared default port two
+  audits drive one Chrome and report each other's pages (blank pages: no title, no `main`). Run it for `light` and
   `dark`, and once with `SQL=on` (the SQL boxes open), and keep it at zero violations. In zsh an unquoted `$(…)` list is not word-split, hence `xargs`.
 
 Check both languages, both themes and a narrow width (`W=500`).

@@ -54,6 +54,28 @@ their original order, pass `kind="stable"`.
 
 </TryThis>
 
+## Sort by something you compute
+
+The crew list should read by surname. But `name` holds "first last", so a plain sort goes by first
+name. The argument `key` of `sort_values` takes a function: it gets the column to sort by as a
+Series and returns the values pandas should sort by instead. Here the last word of each name,
+from <DocLink api="Series.str.split" />:
+
+<PythonPanel code={examples.bySurname} />
+
+The ids come out as 5, 1, 3, 4, 6, 2: Becker, Demir, Ferreira, Kamau, Nair, Watanabe. The `name`
+column still holds the full names; the key only decides the order and is thrown away afterwards. The
+function must return a Series as long as the column it got. With a list of keys, it is called once
+for each key column.
+
+<TryThis>
+
+- Add `ascending=False` to the surname sort. Who is first?
+- Sort `crew["home_country"]` by length: `key=lambda s: s.str.len()`, with `kind="stable"`. Japan,
+  Kenya and India all have five letters: in which order do they come out?
+
+</TryThis>
+
 <SqlCompare pair={sql.byGrade}>
 
 Several keys with their own direction are `ORDER BY grade, kg DESC`. The harvest without a
@@ -65,4 +87,5 @@ there `grade IS NULL` sorts first (false before true).
 
 **Takeaway:** `sort_values` takes a list of keys; the first decides and the next ones break ties.
 Give each key its own `ascending`. `NaN` goes last (or first with `na_position`), the index
-travels with the rows, and `kind="stable"` keeps tied rows in their original order.
+travels with the rows, and `kind="stable"` keeps tied rows in their original order. With `key=` you sort by
+something computed from the column, such as the surname, while the values stay as they are.

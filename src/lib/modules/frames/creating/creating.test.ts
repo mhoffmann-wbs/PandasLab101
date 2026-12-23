@@ -52,6 +52,51 @@ describe.skipIf(!hasVenvPython())('frames/creating', () => {
 		expect(() => run(code)).toThrow(/ValueError: All arrays must be of the same length/);
 	});
 
+	it('rows: list of dicts, missing key is NaN, column order by first appearance', () => {
+		const o = run(`${examples.rows}\nprint("---")\nprint(list(trays.columns))`);
+		const [first, between, after] = o.split('dtype: object');
+		expect(first).toMatch(
+			/0\s+101\s+spinach\s+40\s+NaN\n1\s+102\s+lettuce\s+25\s+0\.85\n2\s+103\s+basil\s+60\s+0\.90/
+		);
+		expect(first.trim().split('\n')[0].trim().split(/\s+/)).toEqual([
+			'tray_id',
+			'crop',
+			'seeds',
+			'germ_rate'
+		]);
+		const dt = first.trim().split('\n').slice(-4);
+		expect(dt.map((l) => l.trim().split(/\s+/))).toEqual([
+			['tray_id', 'int64'],
+			['crop', 'str'],
+			['seeds', 'int64'],
+			['germ_rate', 'float64']
+		]);
+		expect(between).toBeDefined();
+		expect(after).toContain("['tray_id', 'crop', 'seeds', 'germ_rate']");
+	});
+
+	it('astype turns tray_id into str and leaves the rest', () => {
+		const o = run(examples.rows);
+		const last = o.split('dtype: object')[1];
+		expect(
+			last
+				.trim()
+				.split('\n')
+				.map((l) => l.trim().split(/\s+/))
+		).toEqual([
+			['tray_id', 'str'],
+			['crop', 'str'],
+			['seeds', 'int64'],
+			['germ_rate', 'float64']
+		]);
+	});
+
+	it('astype("int64") on the column with a NaN raises IntCastingNaNError', () => {
+		expect(() => run(`${examples.rows}\ntrays["germ_rate"].astype("int64")`)).toThrow(
+			/IntCastingNaNError/
+		);
+	});
+
 	it('TryThis: by_crop["basil"] is 60', () => {
 		expect(
 			run(`${examples.trays}\nprint("---")\nprint(by_crop["basil"])`).split('---\n')[1].trim()

@@ -53,10 +53,33 @@ floats too.
   and `pd.read_csv("harvests.csv")`). The result has 9 columns, the union of both. Where a table
   lacks a column, pandas fills `NaN`. Integer columns that get a `NaN` (`crop_id`, `plants`,
   `harvest_id`) become `float64`, because an `int64` column can't hold it.
+- Keep only what both tables share: `pd.concat([plantings.head(2), harvests.head(2)], join="inner")`.
+  The default is `join="outer"` (the union of the columns). Only `planting_id` is in both, so the result
+  has 4 rows and 1 column, and no `NaN`.
+- With `axis=1`, `concat` places tables side by side and aligns them by index **label**, not by a key:
+  `pd.concat([plantings.head(3), harvests.head(2)], axis=1)` has 3 rows and 10 columns, and the third row
+  has `NaN` in the harvest columns. Both tables have `planting_id`, so that column appears twice. For a match on a key, use `merge`.
 - Which column do the two tables share, so it has no gaps and stays `int64`? Which labels does the
   result have?
 
 </TryThis>
+
+## Remember the source
+
+Stacking throws away where a row came from, unless a column says so. Instead of a list,
+pass <DocLink api="concat" /> a **dict** of tables, and its keys become an extra index level. `names=` labels the
+levels:
+
+<PythonPanel code={examples.keys} />
+
+Things to notice:
+
+- The index now has two levels: `source` (the dict key) and `row` (the old label from `readings`). The 12
+  rows are the same as before, but no label can clash any more, because the source is part of it.
+- `south.loc["KEP"]` picks all rows of one source: 6 rows, with the old labels 12 to 17.
+  `south.loc[("KEP", 12)]` picks one row.
+- `groupby(level="source")` groups by that level: ARI averages 27.27 °C, KEP 19.85 °C. ARI's mean
+  includes the heater spike.
 
 <SqlCompare pair={sql.south}>
 

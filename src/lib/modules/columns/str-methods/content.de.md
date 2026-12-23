@@ -49,6 +49,24 @@ Fehlende Werte sind kein Problem: `.str`-Methoden lassen `NaN` stehen, wo kein T
 `contains` und `startswith` ist das Ergebnis für einen fehlenden Wert `False`, die Maske filtert also
 weiter. `len` eines fehlenden Werts ist `NaN`.
 
+## Zahlen aus Text holen
+
+Die Einträge enthalten auch Zahlen. <DocLink api="Series.str.extract" /> liefert den Teil jedes Eintrags,
+auf den ein regulärer Ausdruck passt, und der Teil in Klammern (eine **Gruppe**) ist das, was du
+zurückbekommst. `r"(\d+\.\d) C"` sucht Ziffern, einen Punkt, eine Ziffer, ein Leerzeichen und ein `C`
+und liefert die Zahl ohne die Einheit. `expand=False` gibt eine Series statt einer Tabelle mit einer
+Spalte zurück.
+
+<PythonPanel code={examples.extract} />
+
+Die Einträge 0, 3 und 4 enthalten eine Temperatur: 21.8, 31.8 und 26.5. Die anderen drei haben keinen
+Treffer und ergeben `NaN`. Auch der Ernte-Eintrag hat eine Zahl, 5.8, aber darauf folgt `kg` und nicht
+`C`.
+
+Die extrahierten Werte sind noch Text (`str`). <DocLink api="to_numeric" /> macht daraus `float64`, und
+erst dann kannst du sie vergleichen: `temp > 30` findet den ARI-Ausreißer, eingetragen von Wanjiru
+Kamau.
+
 <TryThis>
 
 - Suche nach `"ari"` in Kleinbuchstaben. Es gibt keinen Treffer, denn `contains` unterscheidet
@@ -65,8 +83,18 @@ weiter. `len` eines fehlenden Werts ist `NaN`.
 
 Viele `.str`-Methoden haben eine SQL-Funktion mit derselben Idee: `str.lower()` ist `LOWER()`,
 `str.len()` ist `LENGTH()`, `str.replace()` ist `REPLACE()`. Namen und Details unterscheiden sich
-aber zwischen den Datenbanken. Für `str.contains` gibt es `LIKE '%ARI%'`, das in SQLite Groß- und
-Kleinschreibung ignoriert, in PostgreSQL aber nicht.
+aber zwischen den Datenbanken.
+
+</SqlCompare>
+
+<SqlCompare pair={sql.contains}>
+
+Für `str.contains` hat SQL `LIKE`, mit `%` für „beliebiger Text“. Bei Groß- und Kleinschreibung
+gehen die Dialekte auseinander. `str.contains("tom")` achtet genau auf die Schreibung und findet
+hier nichts; `case=False` findet die `Micro Tom (dwarf)`. In PostgreSQL achtet auch `LIKE` genau auf
+die Schreibung, `ILIKE` ignoriert sie. In SQLite und MySQL ignoriert schon das einfache `LIKE` die
+Schreibung. Reguläre Ausdrücke kennt `LIKE` nicht: `contains("ARI|KEP")` braucht zwei
+`LIKE`-Bedingungen, verbunden mit `OR`.
 
 </SqlCompare>
 

@@ -66,6 +66,31 @@ describe.skipIf(!hasVenvPython())('selecting/query', () => {
 		expect(run('limit = 25\nprint(len(readings.query("temp_c > @limit")))').trim()).toBe('8');
 	});
 
+	it('crops: four crops fit 20 to 25 (labels 4 to 7); @ equals literals', () => {
+		const c = runSnippet(examples.crops).trim().split('\n');
+		expect(c.at(-1)).toBe('True');
+		const rows = c.slice(1, -1);
+		expect(rows.map((r) => r.trim().split(/\s+/)[0])).toEqual(['4', '5', '6', '7']);
+		expect(rows.map((r) => r.trim().split(/\s+/)[1])).toEqual([
+			'soybean',
+			'strawberry',
+			'basil',
+			'tomato'
+		]);
+		expect(rows[3]).toContain('Micro Tom (dwarf)');
+	});
+
+	it('TryThis: 18 to 22 leaves potato and strawberry', () => {
+		expect(
+			runSnippet(
+				`${examples.crops}\nlow, high = 18, 22\nprint(crops.query("temp_min_c <= @low and temp_max_c >= @high")["species"].tolist())`
+			)
+				.trim()
+				.split('\n')
+				.at(-1)
+		).toBe("['potato', 'strawberry']");
+	});
+
 	it('an unknown name is an UndefinedVariableError', () => {
 		expect(err('readings.query("temp > 22")')).toBe('UndefinedVariableError');
 	});

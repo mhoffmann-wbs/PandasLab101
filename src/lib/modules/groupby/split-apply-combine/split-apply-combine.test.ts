@@ -58,4 +58,49 @@ describe.skipIf(!hasVenvPython())('groupby/split-apply-combine', () => {
 			"['reading_id', 'temp_c', 'humidity_pct', 'co2_ppm']"
 		);
 	});
+
+	describe('describe per group', () => {
+		const dout = runSnippet(examples.describe);
+		const lines = dout.trim().split('\n');
+		const row = (key: string) =>
+			lines
+				.find((l) => l.startsWith(key))!
+				.trim()
+				.split(/\s+/);
+
+		it('eight statistic columns, one row per module', () => {
+			expect(lines[0].trim().split(/\s+/)).toEqual([
+				'count',
+				'mean',
+				'std',
+				'min',
+				'25%',
+				'50%',
+				'75%',
+				'max'
+			]);
+			expect(lines).toHaveLength(7);
+		});
+
+		it('PLA has count 5; ARI: max 31.8, 75% 26.78, mean 27.27, median 26.55', () => {
+			expect(row('PLA')[1]).toBe('5.0');
+			expect(row('ARI').slice(1)).toEqual([
+				'6.0',
+				'27.27',
+				'2.26',
+				'25.6',
+				'26.32',
+				'26.55',
+				'26.78',
+				'31.8'
+			]);
+		});
+
+		it('TryThis: merge then groupby sums kg per module; TYC is the most with 41.0', () => {
+			const r = runSnippet(
+				'import pandas as pd\nh = pd.read_csv("harvests.csv")\np = pd.read_csv("plantings.csv")\ns = h.merge(p, on="planting_id").groupby("module_id")["kg"].sum()\nprint(s.idxmax(), s.max())'
+			).trim();
+			expect(r).toBe('TYC 41.0');
+		});
+	});
 });

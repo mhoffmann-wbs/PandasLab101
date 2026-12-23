@@ -25,7 +25,6 @@ export default {
 	'sqlView.heading': 'Dasselbe in SQL',
 	'sqlView.show': 'Mit SQL vergleichen',
 	'sqlView.hide': 'SQL ausblenden',
-	'sqlView.pandasCode': 'pandas-Code',
 	'dialect.label': 'SQL-Dialekt',
 	'sql.editorLabel': 'SQL-Editor',
 	'sql.run': 'Ausführen',

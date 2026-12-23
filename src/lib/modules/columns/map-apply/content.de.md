@@ -39,6 +39,18 @@ kompiliertem Code ausführt. Nimm `apply`, wenn es keinen vektorisierten Weg gib
 Vergleiche, `.str`, `map` oder `where`, wenn es einen gibt. Im letzten Beispiel wäre die
 vektorisierte Version `np.where(harvests["kg"] > 10, "big", "small")`.
 
+## Eine Series als Nachschlagetabelle
+
+Ein Dict ist nicht die einzige Nachschlagetabelle. `map` nimmt auch eine Series und schlägt jeden Wert
+in deren **Index** nach. Die Tabelle `modules` enthält die Grundfläche jedes Moduls. Mit `module_id`
+als Index wird die Spalte `area_m2` zu einem Nachschlagen von Modulcode zu Fläche.
+
+<PythonPanel code={examples.lookup} />
+
+Jede der 30 Messungen findet ihr Modul, also hat `area_m2` keine Lücken, und die Spalte ist `float64`
+wie die Spalte, aus der sie stammt. Ein Code, der nicht im Index steht, ergäbe `NaN`, wie bei einem
+Dict. Die letzte Zeile gibt `True` aus: `map(area)` und `map(area.to_dict())` liefern dasselbe.
+
 <TryThis>
 
 - Lass `"C"` im Dict weg: `harvests["grade"].map({"A": 3, "B": 2})`. Die Ernten 11 und 13 werden
@@ -46,6 +58,9 @@ vektorisierte Version `np.where(harvests["kg"] > 10, "big", "small")`.
 - Mach aus der Note Text: `harvests["grade"].map({"A": "excellent", "B": "good", "C": "fair"})`.
 - Ersetze das Dict durch eine Funktion: `harvests["grade"].map(lambda g: g.lower())` löst einen
   `AttributeError` aus, weil die fehlende Note ein Float ist. Welche Lösung würdest du wählen?
+- Rufe <DocLink api="DataFrame.apply" /> mit `axis=1` auf, um eine Funktion einmal pro **Zeile**
+  auszuführen: `harvests.apply(lambda row: row["kg"] * 2, axis=1)`. Das Ergebnis ist wieder gleich
+  `harvests["kg"] * 2`, aber für jede Zeile entsteht ein Python-Objekt, und das ist der langsamste Weg.
 
 </TryThis>
 

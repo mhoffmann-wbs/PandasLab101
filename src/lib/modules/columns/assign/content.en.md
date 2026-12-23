@@ -46,6 +46,10 @@ and Tycho Early, both with a range of 8.0, are `wide`.
 - Assign a single value: `crops["unit"] = "C"` fills every row with it.
 - Print `crops.columns.tolist()` before and after the plain assignment to see where the new column
   lands: always at the end.
+- Filter first, then add the column: `crops.query("temp_min_c >= 18").assign(span_c=lambda d: d["temp_max_c"] - d["temp_min_c"])`.
+  The lambda gets the 5 crops that passed the query, with their original labels 0, 4, 5, 6 and 7.
+  `query` already returned a new table, so `assign` adds the column to that copy and the original
+  `crops` is not touched.
 
 </TryThis>
 

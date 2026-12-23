@@ -67,6 +67,35 @@ Paar nie vorkam. Auch hier fehlt die Ernte ohne Güteklasse. Lies die Tabellen z
 
 </TryThis>
 
+## Mehrere Zahlen pro Zelle
+
+`aggfunc` nimmt auch eine **Liste**. Verbinde die Ernten mit ihren Pflanzungen und frag nach Summe, Anzahl
+und größter Ernte pro Modul in einer Tabelle:
+
+<PythonPanel code={examples.stats} />
+
+Das fällt auf:
+
+- Die Spalten sind ein **MultiIndex** mit zwei Ebenen: oben die Funktion (`sum`, `count`, `max`), darunter
+  die Wertspalte `kg`. Eine Liste mehrerer Funktionen fügt die Funktion immer als Ebene hinzu.
+- `stats["count"]` wählt eine Funktion und gibt eine Tabelle mit der Spalte `kg` zurück;
+  `stats[("sum", "kg")]` wählt eine einzelne Spalte als Series.
+- Ohne `columns="grade"` fällt die Ernte ohne Note nicht heraus: Die fünf Summen ergeben 146.6 kg, die ganze
+  Ernte, und `count` zählt 15 Ernten.
+
+<TryThis>
+
+- Gib mit einem Dict jeder Spalte ihre eigene Funktion:
+  `values=["kg", "plants"], aggfunc={"kg": "sum", "plants": "max"}` hat die Spalten `kg` und `plants`
+  und keine zusätzliche Ebene.
+- Benenne die Summenzeile und -spalte mit `margins=True, margins_name="total"` statt `All`.
+- Nimm zwei Zeilenschlüssel, `index=["module_id", "planting_id"]`, zusammen mit `columns="grade"` und
+  `fill_value=0`: 8 Zeilen, eine pro Pflanzung, mit dem Modul als äußerer Zeilenebene.
+- Zeig Anteile statt Anzahlen: `pd.crosstab(merged["module_id"], merged["grade"], normalize="index")` lässt
+  jede Zeile zu 1 summieren. Tycho hat 1.0 unter `B`.
+
+</TryThis>
+
 <SqlCompare pair={sql.kg}>
 
 SQL hat kein Pivot-Schlüsselwort, das alle Datenbanken teilen. Die portable Form ist die **bedingte

@@ -38,6 +38,22 @@ the same length`.
 
 </TryThis>
 
-**Fazit:** `pd.Series(liste, index=…, name=…)` und `pd.DataFrame({"col": liste, …})` bauen die beiden
+## Aus einer Liste von Zeilen, und den dtype wählen
+
+Oft kommen die Daten zeilenweise an, ein Dict pro Schale, so wie ein Log oder eine API sie liefert.
+Übergib diese Liste von Dicts an <DocLink api="DataFrame" />, und die Schlüssel werden zu Spalten:
+
+<PythonPanel code={examples.rows} />
+
+Der ersten Schale fehlt der Schlüssel `germ_rate`. pandas stört das nicht: Die Spalte gibt es, weil
+andere Zeilen sie haben, die Lücke wird zu `NaN`, und die Spalte ist wieder `float64`. Die Spalten
+erscheinen in der Reihenfolge, in der ihre Schlüssel zum ersten Mal auftauchen.
+
+Die Ableitung ist nur eine Vermutung. `tray_id` wurde `int64`, aber eine Schalennummer ist ein
+Label und nichts zum Aufaddieren. <DocLink api="DataFrame.astype" /> nimmt ein Dict aus Spaltenname und
+dtype und gibt eine neue Tabelle zurück; danach ist `tray_id` `str`, die anderen Spalten bleiben
+gleich. Eine Spalte mit Lücken ist beim Ziel wählerisch: `trays["germ_rate"].astype("int64")` löst
+einen `IntCastingNaNError` aus, weil `NaN` keine ganzzahlige Form hat.
+`pd.Series(liste, index=…, name=…)` und `pd.DataFrame({"col": liste, …})` bauen die beiden
 Strukturen. pandas leitet pro Spalte einen dtype ab: Ganze Zahlen bleiben `int64`, ein Float oder ein
 `None` unter ganzen Zahlen ergibt `float64`, Text ist `str`.

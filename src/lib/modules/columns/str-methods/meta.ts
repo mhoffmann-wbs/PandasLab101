@@ -18,7 +18,10 @@ export default {
 		{ api: 'Series.str.slice' },
 		{ api: 'Series.str.split' },
 		{ api: 'read_csv' },
-		{ api: 'Series.head' }
+		{ api: 'Series.head' },
+		{ api: 'Series.str.extract' },
+		{ api: 'to_numeric' },
+		{ api: 'DataFrame.loc' }
 	],
 	related: ['selecting/boolean-masks', 'columns/arithmetic']
 } satisfies ModuleMetaInput;

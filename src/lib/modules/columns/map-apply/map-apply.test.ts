@@ -61,4 +61,32 @@ describe.skipIf(!hasVenvPython())('columns/map-apply', () => {
 			'1'
 		);
 	});
+
+	it('lookup: map(Series) finds all 30 areas (float64); five modules; same as the dict', () => {
+		const out2 = runSnippet(examples.lookup);
+		const [area, rest] = out2.split('\n\n');
+		expect(area).toMatch(
+			/^module_id\nTYC\s+42\.5\nCOP\s+38\.0\nKEP\s+25\.0\nARI\s+30\.5\nPLA\s+18\.0\nName: area_m2, dtype: float64$/
+		);
+		const lines = rest.trim().split('\n');
+		expect(lines.slice(1, 6).map((l) => l.trim().split(/\s+/).slice(1))).toEqual([
+			['TYC', '42.5'],
+			['COP', '38.0'],
+			['KEP', '25.0'],
+			['ARI', '30.5'],
+			['PLA', '18.0']
+		]);
+		expect(lines.slice(6)).toEqual(['0', 'True']);
+		expect(runSnippet(`${examples.lookup}\nprint(len(readings))`).trim().split('\n').at(-1)).toBe(
+			'30'
+		);
+	});
+
+	it('TryThis: apply(axis=1) equals the vectorised kg * 2', () => {
+		expect(
+			run(
+				'print(harvests.apply(lambda row: row["kg"] * 2, axis=1).equals(harvests["kg"] * 2))'
+			).trim()
+		).toBe('True');
+	});
 });

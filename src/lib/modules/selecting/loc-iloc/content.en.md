@@ -70,6 +70,26 @@ Keep these rules apart:
 
 </TryThis>
 
+## Lists, column slices and text labels
+
+A label doesn't have to be a number, and you don't have to ask for a range. `.loc` takes three more
+things:
+
+- **A list of labels**: `readings.loc[[5, 2, 9]]` returns exactly these rows, **in the order of the
+  list**. A label that doesn't exist makes the whole call fail with a `KeyError`.
+- **A slice of column names**: `readings.loc[:, "taken_at":"humidity_pct"]`. The first `:` means all
+  rows, and the column slice includes its end, like the row slice.
+- **Text labels**: after <DocLink api="DataFrame.set_index" /> with `"module_id"`, the labels are the
+  module ids, and `by_module.loc["KEP"]` gives every row with that label.
+
+<PythonPanel code={examples.more} />
+
+The first table has the rows 5, 2 and 9, in this order. The second has three columns, from
+`taken_at` to `humidity_pct`, and no `reading_id`. The third has Kepler's six rows: an index may
+repeat a label, and one label then selects all rows that carry it. Because `module_id` moved into
+the index, it is no longer a column. `.loc["KEP"]` on a table with a unique index would give a
+single row instead.
+
 <SqlCompare pair={sql.slice}>
 
 `iloc[5:11]` counts positions: from position 5 up to, but not including, 11. In SQL that is

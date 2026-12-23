@@ -44,6 +44,13 @@ describe.skipIf(!hasVenvPython())('sorting/nlargest', () => {
 		).toBe('7 [4, 11]');
 	});
 
+	it('TryThis: a second column breaks the tie, larger harvest_id wins; keep="all" gives 6 rows', () => {
+		expect(run('print(harvests.nlargest(6, ["kg", "harvest_id"])["harvest_id"].iloc[-1])')).toBe(
+			'11'
+		);
+		expect(run('print(len(harvests.nlargest(6, ["kg", "harvest_id"], keep="all")))')).toBe('6');
+	});
+
 	it('a text column raises TypeError', () => {
 		expect(
 			run(

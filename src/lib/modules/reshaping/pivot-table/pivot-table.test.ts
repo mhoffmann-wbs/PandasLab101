@@ -119,4 +119,34 @@ describe.skipIf(!hasVenvPython())('reshaping/pivot-table', () => {
 			)
 		).toBe('All All 144.7');
 	});
+
+	it('stats section: aggfunc list gives (function, kg) columns; sums add up to 146.6, 15 harvests', () => {
+		const o = runSnippet(examples.stats);
+		expect(o).toMatch(/^ARI\s+37\.8\s+4\s+14\.8$/m);
+		expect(o).toMatch(/^COP\s+25\.1\s+3\s+22\.5$/m);
+		expect(o).toMatch(/^KEP\s+26\.4\s+3\s+9\.6$/m);
+		expect(o).toMatch(/^PLA\s+16\.3\s+4\s+6\.2$/m);
+		expect(o).toMatch(/^TYC\s+41\.0\s+1\s+41\.0$/m);
+		expect(o).toContain("[('sum', 'kg'), ('count', 'kg'), ('max', 'kg')]");
+		expect(o.trimEnd().endsWith('146.6\n15')).toBe(true);
+	});
+
+	it('TryThis: a dict aggfunc has plain columns; margins_name; two row keys; normalize="index"', () => {
+		const m = 'merged = harvests.merge(plantings, on="planting_id")\n';
+		expect(
+			run(
+				m +
+					'd = merged.pivot_table(index="module_id", values=["kg", "plants"], aggfunc={"kg": "sum", "plants": "max"})\n' +
+					'print(d.columns.tolist(), d.loc["COP"].tolist())\n' +
+					't = merged.pivot_table(index="module_id", columns="grade", values="kg", aggfunc="sum", margins=True, margins_name="total")\n' +
+					'print(t.index[-1], t.columns[-1], round(t.loc["total", "total"], 1))\n' +
+					'e = merged.pivot_table(index=["module_id", "planting_id"], columns="grade", values="kg", aggfunc="sum", fill_value=0)\n' +
+					'print(e.shape, e.index.names)\n' +
+					'c = pd.crosstab(merged["module_id"], merged["grade"], normalize="index")\n' +
+					'print(c.sum(axis=1).round(6).tolist(), c.loc["TYC", "B"])'
+			)
+		).toBe(
+			"['kg', 'plants'] [25.1, 80.0]\ntotal total 144.7\n(8, 3) ['module_id', 'planting_id']\n[1.0, 1.0, 1.0, 1.0, 1.0] 1.0"
+		);
+	});
 });

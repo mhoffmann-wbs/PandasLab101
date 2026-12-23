@@ -67,4 +67,20 @@ describe.skipIf(!hasVenvPython())('groupby/filter', () => {
 		expect(f('g["kg"].sum() > 10')).toBe('[1, 2, 3, 4, 5, 6] 11');
 		expect(f('g["kg"].sum() > 25')).toBe('[1, 3, 5] 6');
 	});
+
+	it('TryThis: the ungraded harvest finds harvests 8 and 14 of planting 8', () => {
+		expect(
+			run(
+				'x = harvests.groupby("planting_id").filter(lambda g: g["grade"].isna().any())\nprint(x["harvest_id"].tolist(), x["planting_id"].tolist())'
+			).trim()
+		).toBe('[8, 14] [8, 8]');
+	});
+
+	it('TryThis: a filter on the mean > 12 keeps plantings 1, 5, 6 (4 rows); planting 3 has mean 8.8', () => {
+		expect(
+			run(
+				'x = harvests.groupby("planting_id").filter(lambda g: g["kg"].mean() > 12)\nprint(sorted(set(map(int, x["planting_id"]))), len(x))\nprint(round(harvests.groupby("planting_id")["kg"].mean()[3], 1))'
+			).trim()
+		).toBe('[1, 5, 6] 4\n8.8');
+	});
 });

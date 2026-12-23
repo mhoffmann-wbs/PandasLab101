@@ -53,9 +53,38 @@ als Spalte. Die zweite sind die verbundenen Pflanzungen. Die Pflanzungen 4 und 8
 - Verbinde die Crew mit der Nachschlagetabelle: `crew.join(modules.set_index("module_id"))`. pandas
   wirft einen `ValueError`: columns overlap but no suffix specified. Beide Tabellen haben eine Spalte
   `name`. Mit `lsuffix="_crew"` heißt die der Crew `name_crew`; `rsuffix` benennt die rechte um.
+- Sag, was du erwartest: `plantings.join(modules.set_index("module_id"), on="module_id", validate="m:1")`
+  läuft durch, wie bei `merge`. Dreh es um mit
+  `modules.set_index("module_id").join(plantings.set_index("module_id"), validate="1:1")`, und du bekommst
+  einen `MergeError`, weil ein Modul mehrere Pflanzungen hat.
 - Behalte nur einige Pflanzungen, zum Beispiel `plantings[plantings["plants"] > 40]`, und verbinde
   erneut. Das Ergebnis behält die ursprünglichen Indexwerte dieser Zeilen. Mit `merge` beginnt der
   Index dagegen bei 0.
+
+</TryThis>
+
+## Mehrere Nachschlagetabellen auf einmal
+
+`join` nimmt auch eine **Liste** von Tabellen und hängt alle an die linke an. Sie werden über den Index
+abgeglichen, gib also jedem Teil zuerst denselben Index. Hier bekommt `modules` zwei Zusammenfassungen pro
+Modul: die geernteten Kilogramm und die Zahl der Pflanzungen, beide
+mit <DocLink api="api.typing.DataFrameGroupBy.agg" /> und benannter Aggregation gebaut:
+
+<PythonPanel code={examples.many} />
+
+Das fällt auf:
+
+- Ein Aufruf, drei Tabellen: Das Ergebnis hat 5 Zeilen (eine pro Modul) und die Spalten `name`, `zone`, `kg`,
+  `plantings`. Der linke Index, `module_id`, bleibt.
+- Eine Liste geht nur Index auf Index. Für ein Nachschlagen über eine Spalte, wie im ersten Beispiel, nimm
+  `on=` mit jeweils einer Tabelle.
+- Die Liste benutzt für alle Joins dasselbe `how=`. Beim Standard `"left"` bleiben alle Module.
+
+<TryThis>
+
+- Behalte in der `kg`-Tabelle nur die Module mit mehr als 20 kg (`kg[kg["kg"] > 20]`) und übergib `how="inner"`
+  an `join`: Plato fällt weg, 4 Zeilen bleiben. Mit `how="outer"` bleiben alle 5, Plato mit `NaN` in `kg`,
+  und der Index kommt sortiert heraus.
 
 </TryThis>
 

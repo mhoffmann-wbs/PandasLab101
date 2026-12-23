@@ -37,6 +37,18 @@ tables it is much slower than a vectorised expression, which pandas runs in comp
 `apply` when there is no vectorised way, and use arithmetic, comparisons, `.str`, `map` or `where`
 when there is. In the last example, the vectorised version is `np.where(harvests["kg"] > 10, "big", "small")`.
 
+## A Series as lookup table
+
+A dict is not the only lookup table. `map` also takes a Series and looks each value up in its
+**index**. The `modules` table holds the floor area of every module. With `module_id` as the index,
+the `area_m2` column becomes a lookup from module code to area.
+
+<PythonPanel code={examples.lookup} />
+
+Every one of the 30 readings finds its module, so `area_m2` has no gaps, and it is `float64` like the
+column it came from. A code that is not in the index would give `NaN`, as with a dict. The last line
+prints `True`: `map(area)` and `map(area.to_dict())` give the same result.
+
 <TryThis>
 
 - Leave out `"C"` from the dict: `harvests["grade"].map({"A": 3, "B": 2})`. Harvests 11 and 13 become
@@ -44,6 +56,9 @@ when there is. In the last example, the vectorised version is `np.where(harvests
 - Turn the grade into text: `harvests["grade"].map({"A": "excellent", "B": "good", "C": "fair"})`.
 - Replace the dict by a function: `harvests["grade"].map(lambda g: g.lower())` raises an
   `AttributeError`, because the missing grade is a float. Which fix would you pick?
+- Call <DocLink api="DataFrame.apply" /> with `axis=1` to run a function once per **row**:
+  `harvests.apply(lambda row: row["kg"] * 2, axis=1)`. It equals `harvests["kg"] * 2` again, but it
+  builds a Python object for every row, which is the slowest way to do it.
 
 </TryThis>
 

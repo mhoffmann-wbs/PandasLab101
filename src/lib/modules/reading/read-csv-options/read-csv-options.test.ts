@@ -37,6 +37,42 @@ describe.skipIf(!hasVenvPython())('reading/read-csv-options', () => {
 		expect(r[3]).toBe('0');
 	});
 
+	it('peek: nrows=10 is (10, 6) with int64 co2 (gap is row 16); whole file float64', () => {
+		const p = runSnippet(examples.peek).split('\n\n');
+		expect(p[0].trim().split('\n')).toEqual(['(10, 6)', 'int64']);
+		expect(run('print(pd.read_csv("readings.csv")["co2_ppm"].isna().idxmax())').trim()).toBe('16');
+		expect(run('print(pd.read_csv("readings.csv")["co2_ppm"].dtype)').trim()).toBe('float64');
+		expect(run('print(pd.read_csv("readings.csv", nrows=16)["co2_ppm"].dtype)').trim()).toBe(
+			'int64'
+		);
+	});
+
+	it('peek: skiprows=range(1, 11) keeps the header and gives readings 11 to 13', () => {
+		const later = runSnippet(examples.peek).split('\n\n')[1].trim().split('\n');
+		expect(later[0].trim().split(/\s+/)).toEqual([
+			'reading_id',
+			'module_id',
+			'taken_at',
+			'temp_c',
+			'humidity_pct',
+			'co2_ppm'
+		]);
+		expect(later.slice(1).map((l) => l.trim().split(/\s+/)[1])).toEqual(['11', '12', '13']);
+	});
+
+	it('peek: skiprows=10 turns a data row into the header', () => {
+		const trap = runSnippet(examples.peek).split('\n\n')[2].trim();
+		expect(trap).toBe("['10', 'COP', '2041-03-14 06:30:00', '25.2', '68.7', '906']");
+	});
+
+	it('TryThis: skipinitialspace strips only the leading blank of the first Item', () => {
+		const r = run(
+			'print(pd.read_csv("earth_manifest.csv")["Item"].iloc[0].__repr__())\nprint(pd.read_csv("earth_manifest.csv", skipinitialspace=True)["Item"].iloc[0].__repr__())'
+		).split('\n');
+		expect(r[0]).toBe("' Potassium nitrate '");
+		expect(r[1]).toBe("'Potassium nitrate '");
+	});
+
 	it('TryThis: without usecols 6 columns; reading_id then int64 without its dtype entry', () => {
 		expect(run('print(pd.read_csv("readings.csv").shape[1])').trim()).toBe('6');
 		expect(

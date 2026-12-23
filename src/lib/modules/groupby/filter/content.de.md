@@ -60,6 +60,12 @@ Schritt; die Maske ist praktisch, wenn du die Summe auch als Spalte brauchst.
 - Schreibe die Transform-Maske von oben und vergleiche das Ergebnis mit `big`: `.equals(big)` ist
   `True`.
 - Gib statt eines Bools eine Zahl zurück, `lambda g: len(g)`, und lies den `TypeError`.
+- Finde die Pflanzungen, die noch eine Ernte ohne Klasse haben: `lambda g: g["grade"].isna().any()`.
+  Du bekommst die Ernten 8 und 14, beide von Pflanzung 8: Der Filter liefert alle Zeilen einer
+  Pflanzung, mit und ohne Klasse.
+- Filtere auf den Gruppenmittelwert statt auf die Summe: `lambda g: g["kg"].mean() > 12`. Nur die
+  Pflanzungen 1, 5 und 6 bestehen (4 Zeilen). Pflanzung 3 hat insgesamt 26.4 kg, aber nur einen
+  Mittelwert von 8.8.
 
 </TryThis>
 

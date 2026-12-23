@@ -15,7 +15,10 @@ export default {
 		{ api: 'read_csv' },
 		{ api: 'DataFrame.groupby' },
 		{ api: 'api.typing.DataFrameGroupBy.agg' },
-		{ api: 'api.typing.SeriesGroupBy.agg' }
+		{ api: 'api.typing.SeriesGroupBy.agg' },
+		{ api: 'Series.max' },
+		{ api: 'Series.min' },
+		{ api: 'DataFrame.round' }
 	],
 	related: ['groupby/split-apply-combine', 'groupby/size-count']
 } satisfies ModuleMetaInput;

@@ -48,8 +48,22 @@ asks the Series for its parts:
   are not missing: 30 rows, 29 values.
 - Print `type(temp)` and then `type(readings)`. One is a Series, the other a DataFrame, the next
   module.
+- Print `readings["co2_ppm"].dtype`. It is `float64`, although every CO₂ value in the file is a whole
+  number. The one dropout, at label 16 (`readings["co2_ppm"].loc[16]` is `nan`), forces the whole
+  column to floats.
 
 </TryThis>
+
+## A Series from a dict
+
+You don't need a table to get a Series. A dict is one already: the keys become the index, the
+values become the values. Here are three modules and their area in m², with the module id as label:
+
+<PythonPanel code={examples.areas} />
+
+The labels are text now, not 0, 1, 2. The index is a plain <DocLink api="Index" /> of `str`, not a
+`RangeIndex`, and the order of the dict is kept. A lookup by label, `areas.loc["KEP"]`, gives
+Kepler's 25.0. There is no `name` line in the output, because nobody set one.
 
 **Takeaway:** a Series is values plus an index, a name and one dtype. Taking a column from a table
 gives you a Series that keeps the table's index, and missing values stay in it as `NaN`.

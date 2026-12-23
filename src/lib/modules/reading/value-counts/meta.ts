@@ -13,7 +13,8 @@ export default {
 		{ api: 'Series.unique' },
 		{ api: 'Series.nunique' },
 		{ api: 'Series.index' },
-		{ api: 'Series.name' }
+		{ api: 'Series.name' },
+		{ api: 'Series.sum' }
 	],
 	related: ['reading/inspect']
 } satisfies ModuleMetaInput;

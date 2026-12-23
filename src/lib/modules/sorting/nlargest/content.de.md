@@ -47,6 +47,10 @@ Die Rangspalte muss numerisch sein (oder ein Datum). Eine Textspalte löst einen
 
 - Führe `harvests.nlargest(6, "kg")` aus und ergänze dann `keep="last"` und `keep="all"`. Welche
   Ernte ist jeweils die sechste, und wie viele Zeilen bekommst du?
+- Gib eine Liste von Spalten an: `harvests.nlargest(6, ["kg", "harvest_id"])`. Die zweite Spalte löst
+  den Gleichstand auf, in derselben Richtung wie die erste, es gewinnt also die größere `harvest_id`.
+  Welche Ernte ist jetzt die sechste? Mit `keep="all"` bekommst du 6 Zeilen: Es bleibt kein
+  Gleichstand übrig.
 - Probiere `harvests.nlargest(3, "grade")`. Was sagt pandas?
 - Lade mit `readings = pd.read_csv("readings.csv")` die Sensormessungen und nimm `readings.nsmallest(3, "temp_c")` darauf. Zeile 26 hat keine Temperatur:
   taucht sie auf? Probiere dann `readings.nlargest(29, "temp_c")` und `readings.nlargest(30, "temp_c")`: Wo steht

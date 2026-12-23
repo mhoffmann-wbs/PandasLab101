@@ -68,10 +68,31 @@ bekommt 6 Schichten, Tycho, Aristarchus und Plato je 5 und Copernicus 4.
   `value`.
 - Welcher Tag ist am vollsten? `shifts.groupby("day").size()` liefert an fünf Tagen 4 Schichten,
   am Samstag 3 und am Sonntag 2.
+- Behalte die alten Labels: `rota.melt(..., ignore_index=False)` wiederholt den Index 0 bis 4 siebenmal,
+  jede Crew-Zeile steht also einmal pro Tag unter ihrem eigenen Label. `long.loc[0]` gibt dann die ganze
+  Woche dieser Person zurück.
 - Wie viele der 25 Schichten sind `late`? Zähle mit `shifts["shift"].value_counts()`. Nur
   Crew-Mitglied 3 arbeitet spät, die Antwort ist also 5.
 
 </TryThis>
+
+## Tage in Wochenreihenfolge
+
+Die Spalte `day` enthält Text, und Text sortiert alphabetisch: `fri` kommt zuerst, `mon` an dritter
+Stelle. Für die Woche eines Crew-Mitglieds ist das die falsche Reihenfolge. Gib der Spalte eine
+**geordnete** <DocLink api="Categorical" /> mit den Wochentagen in Kalenderreihenfolge, dann folgt das
+Sortieren der Woche:
+
+<PythonPanel code={examples.order} />
+
+Das fällt auf:
+
+- Kenji (Crew 2) arbeitet an fünf Tagen. Als Text sortiert lauten sie `mon, sat, thu, tue, wed`; als
+  geordnete Kategorie `mon, tue, wed, thu, sat`.
+- Der Dtype von `day` ist jetzt `category`. Die Werte sehen gleich aus, kennen aber ihre Reihenfolge,
+  deshalb funktionieren Vergleiche wie `shifts["day"] >= "fri"`: 9 der 25 Schichten liegen auf Freitag
+  oder später.
+- `groupby("crew_id").size()` ist ein Aufruf auf der langen Tabelle: Jedes Crew-Mitglied hat genau 5 Schichten.
 
 <SqlCompare pair={sql.melt}>
 

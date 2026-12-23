@@ -61,6 +61,36 @@ Dasselbe gilt für `not`. Nimm `&`, `|`, `~`, sobald eine Series im Spiel ist.
 
 </TryThis>
 
+## Ein Modul, ein Ausreißer
+
+Masken aus verschiedenen Spalten beantworten oft eine Frage zu einem Modul: Die Heizung von
+Aristarchus (`ARI`) steht im Verdacht, einen Ausreißer zu haben. Aristarchus läuft bei etwa 26 °C,
+ein Wert über 30 °C ist also nicht normal. „Modul ARI **und** über 30 °C“ ist eine Maske für das
+Modul und eine für den Wert, verbunden mit `&`.
+
+Ein vierter Operator ist `^`, das **ausschließende Oder**: `True`, wo genau eine der beiden Masken
+`True` ist. Warm xor trocken lässt die Zeilen übrig, die warm, aber feucht oder kühl, aber trocken
+sind.
+
+<PythonPanel code={examples.glitch} />
+
+Die erste Tabelle hat genau eine Zeile: Aristarchus um 06:50 mit 31,8 °C, Label 23, nach fünf
+Messungen zwischen 25,6 und 26,8 °C. Die zweite Ausgabe zeigt drei Zahlen: 21 Zeilen für `^`, 8 für
+`&` und 29 für `|`. Die Zahlen gehen auf, denn `|` ist „genau eine“ plus „beide“: 21 + 8 = 29.
+
+Die letzte Zeile ist die Falle von oben, mit den Masken in Variablen.
+`warm & readings["humidity_pct"] < 70` wird als `(warm & readings["humidity_pct"]) < 70` gelesen.
+pandas löst hier keinen Fehler aus: Es macht aus der Luftfeuchte `True` und `False`, und der
+Vergleich dieser Maske mit 70 ist überall `True`. Der Filter behält alle 30 Zeilen. Liefert ein
+Filter mehr, als du erwartest, prüf zuerst die Klammern.
+
+<TryThis>
+
+- Welche Messungen liefert `readings[ari | spike]`? Vergleiche die Anzahl mit der `&`-Version.
+- Ersetze `^` durch `!=` zwischen den beiden Masken: `warm != dry`. Ist es dieselbe Maske?
+
+</TryThis>
+
 Viele Werte mit `|` aufzuzählen wird lang. Das nächste Modul zeigt einen kürzeren Weg für den Fall
 „einer dieser Werte“.
 

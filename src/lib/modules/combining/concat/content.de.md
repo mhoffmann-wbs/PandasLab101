@@ -57,10 +57,34 @@ auch die neuen ganzen Zahlen als Floats gespeichert.
   Tabelle eine Spalte fehlt, füllt pandas `NaN` ein. Ganzzahl-Spalten, die ein `NaN` bekommen
   (`crop_id`, `plants`, `harvest_id`), werden zu `float64`, weil eine `int64`-Spalte es nicht
   aufnehmen kann.
+- Behalte nur, was beide Tabellen gemeinsam haben: `pd.concat([plantings.head(2), harvests.head(2)], join="inner")`.
+  Standard ist `join="outer"` (die Vereinigung der Spalten). Nur `planting_id` steht in beiden, das Ergebnis
+  hat also 4 Zeilen und 1 Spalte, ohne `NaN`.
+- Mit `axis=1` legt `concat` Tabellen nebeneinander und richtet sie am Index-**Label** aus, nicht an einem
+  Schlüssel: `pd.concat([plantings.head(3), harvests.head(2)], axis=1)` hat 3 Zeilen und 10 Spalten, und die
+  dritte Zeile hat `NaN` in den Ernte-Spalten. Beide Tabellen haben `planting_id`, die Spalte steht also zweimal da. Für den Abgleich über einen Schlüssel nimm `merge`.
 - Welche Spalte haben beide Tabellen gemeinsam, sodass sie keine Lücken hat und `int64` bleibt?
   Welche Labels hat das Ergebnis?
 
 </TryThis>
+
+## Die Herkunft merken
+
+Beim Stapeln geht verloren, woher eine Zeile kam, außer eine Spalte sagt es.
+Übergib <DocLink api="concat" /> statt einer Liste ein **Dict** von Tabellen, dann werden die Schlüssel zu einer
+zusätzlichen Index-Ebene. `names=` benennt die Ebenen:
+
+<PythonPanel code={examples.keys} />
+
+Das fällt auf:
+
+- Der Index hat jetzt zwei Ebenen: `source` (der Dict-Schlüssel) und `row` (das alte Label aus `readings`).
+  Die 12 Zeilen sind dieselben wie vorher, aber kein Label kann mehr kollidieren, weil die Quelle zum Label
+  gehört.
+- `south.loc["KEP"]` wählt alle Zeilen einer Quelle: 6 Zeilen, mit den alten Labels 12 bis 17.
+  `south.loc[("KEP", 12)]` wählt eine Zeile.
+- `groupby(level="source")` gruppiert nach dieser Ebene: ARI liegt im Mittel bei 27.27 °C, KEP bei 19.85 °C.
+  Bei ARI ist der Heizungs-Ausreißer mit eingerechnet.
 
 <SqlCompare pair={sql.south}>
 

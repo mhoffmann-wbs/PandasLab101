@@ -44,4 +44,20 @@ describe.skipIf(!hasVenvPython())('cleaning/rename-drop', () => {
 		expect(run('print(manifest.drop(columns=["notes", "shipped"]).shape)').trim()).toBe('(7, 3)');
 		expect(run('print(manifest.item[0].strip())').trim()).toBe('Potassium nitrate');
 	});
+
+	it('TryThis: rename(columns=str.lower) keeps the space; add_prefix; set_axis and its length check', () => {
+		expect(
+			run(
+				'print(pd.read_csv("earth_manifest.csv").rename(columns=str.lower).columns.tolist())'
+			).trim()
+		).toBe("['shipment no', 'item', 'qty', 'shipped', 'notes']");
+		expect(run('print(manifest.add_prefix("m_").columns.tolist())').trim()).toBe(
+			"['m_shipment_no', 'm_item', 'm_qty', 'm_shipped', 'm_notes']"
+		);
+		expect(
+			run(
+				'print(manifest.set_axis(["no", "item", "qty", "date", "note"], axis=1).columns.tolist())\ntry:\n    manifest.set_axis(["a", "b"], axis=1)\nexcept ValueError:\n    print("ValueError")'
+			).trim()
+		).toBe("['no', 'item', 'qty', 'date', 'note']\nValueError");
+	});
 });

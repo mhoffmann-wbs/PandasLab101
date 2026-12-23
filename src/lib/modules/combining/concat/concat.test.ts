@@ -57,4 +57,27 @@ describe.skipIf(!hasVenvPython())('combining/concat', () => {
 			].join('\n')
 		);
 	});
+
+	it('keys section: dict gives a (source, row) index; KEP has 6 rows labelled 12-17; means 27.27 / 19.85', () => {
+		const o = runSnippet(examples.keys);
+		expect(o).toContain("['source', 'row']");
+		expect(o).toContain('ARI    18   2041-03-14 06:00:00    25.6');
+		expect(o).toContain('(6, 6)\n19.7\n');
+		expect(o).toMatch(/ARI\s+27\.266667\nKEP\s+19\.850000/);
+		expect(
+			runSnippet(
+				`${examples.keys}\nprint("---")\nprint(south.loc["KEP"].index.tolist(), len(south))`
+			).split('---\n')[1]
+		).toBe('[12, 13, 14, 15, 16, 17] 12\n');
+	});
+
+	it('TryThis: join="inner" keeps only planting_id (4 rows, 1 column, no NaN); axis=1 aligns by label', () => {
+		expect(
+			run(
+				'p = pd.read_csv("plantings.csv"); h = pd.read_csv("harvests.csv")\n' +
+					'z = pd.concat([p.head(2), h.head(2)], join="inner")\nprint(z.shape, list(z.columns), z.isna().sum().sum())\n' +
+					'a = pd.concat([p.head(3), h.head(2)], axis=1)\nprint(a.shape, a.iloc[2, 5:].isna().tolist(), list(a.columns).count("planting_id"))'
+			)
+		).toBe("(4, 1) ['planting_id'] 0\n(3, 10) [True, True, True, True, True] 2");
+	});
 });

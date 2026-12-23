@@ -55,6 +55,32 @@ describe.skipIf(!hasVenvPython())('frames/dataframe', () => {
 		expect(run('print(modules["name"].shape, modules[["name"]].shape)').trim()).toBe('(5,) (5, 1)');
 	});
 
+	it('crops: days_to_harvest is float64 with one nan (strawberry, crop 6)', () => {
+		const c = runSnippet(examples.crops);
+		expect(
+			c
+				.split('dtype: object')[0]
+				.trim()
+				.split('\n')
+				.map((l) => l.trim().split(/\s+/))
+		).toEqual([
+			['crop_id', 'int64'],
+			['species', 'str'],
+			['variety', 'str'],
+			['days_to_harvest', 'float64'],
+			['temp_min_c', 'float64'],
+			['temp_max_c', 'float64']
+		]);
+		expect(c).toContain('[75.0, 45.0, 100.0, 40.0, 90.0, nan, 30.0, 60.0]');
+		expect(c.trim().split('\n').pop()).toBe('1');
+		expect(
+			runSnippet(`${examples.crops}\nprint(crops.loc[5, "species"], crops.loc[5, "crop_id"])`)
+				.trim()
+				.split('\n')
+				.pop()
+		).toBe('strawberry 6');
+	});
+
 	it('TryThis: total area 154.0; dtypes["area_m2"] is float64', () => {
 		expect(run('print(modules["area_m2"].sum())').trim()).toBe('154.0');
 		expect(run('print(modules.dtypes["area_m2"])').trim()).toBe('float64');

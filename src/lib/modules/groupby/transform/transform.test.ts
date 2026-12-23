@@ -62,4 +62,53 @@ describe.skipIf(!hasVenvPython())('groupby/transform', () => {
 		).toBe('[6]');
 		expect(run('print(len(readings["temp_c"] / module_mean))').trim()).toBe('30');
 	});
+
+	describe('share of the group total', () => {
+		const sout = runSnippet(examples.share);
+		const [table, sums] = sout.split('\n\n');
+		const rows = table
+			.trim()
+			.split('\n')
+			.slice(1)
+			.map((r) => r.trim().split(/\s+/));
+
+		it('15 rows; planting 3: 0.364, 0.318, 0.318; plantings 5 and 6: 1.0', () => {
+			expect(rows).toHaveLength(15);
+			expect(rows.filter((r) => r[2] === '3').map((r) => [r[1], r[3], r[4]])).toEqual([
+				['1', '9.6', '0.364'],
+				['4', '8.4', '0.318'],
+				['11', '8.4', '0.318']
+			]);
+			expect(rows.filter((r) => r[2] === '5' || r[2] === '6').map((r) => r[4])).toEqual([
+				'1.000',
+				'1.000'
+			]);
+		});
+
+		it('the shares of every planting add up to 1.0: eight times', () => {
+			expect(sums.trim()).toBe('[1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]');
+		});
+
+		it('planting 3 totals 26.4 kg; there are eight plantings', () => {
+			expect(
+				runSnippet(
+					'import pandas as pd\nh = pd.read_csv("harvests.csv")\ns = h.groupby("planting_id")["kg"].sum()\nprint(round(s[3], 1), len(s))'
+				).trim()
+			).toBe('26.4 8');
+		});
+
+		it('TryThis: the highest z-score is ARI at 06:50, 2.01', () => {
+			const r = run(
+				'g = readings.groupby("module_id")["temp_c"]\nz = (readings["temp_c"] - module_mean) / g.transform("std")\ni = z.idxmax()\nprint(readings.loc[i, "module_id"], readings.loc[i, "taken_at"], round(z.max(), 2))'
+			).trim();
+			expect(r).toBe('ARI 2041-03-14 06:50:00 2.01');
+		});
+
+		it('TryThis: fillna with the module mean fills Plato (21.14); no missing left', () => {
+			const r = run(
+				'f = readings["temp_c"].fillna(module_mean)\nprint(readings["temp_c"].isna().sum(), round(f[26], 2), f.isna().sum())'
+			).trim();
+			expect(r).toBe('1 21.14 0');
+		});
+	});
 });

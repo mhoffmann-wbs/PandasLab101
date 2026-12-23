@@ -68,6 +68,35 @@ happened. It also leaves out the harvest without a grade. Read the tables with <
 
 </TryThis>
 
+## Several numbers per cell
+
+`aggfunc` also takes a **list**. Merge the harvests with their plantings and ask for the sum, the count and the
+largest harvest per module in one table:
+
+<PythonPanel code={examples.stats} />
+
+Things to notice:
+
+- The columns are a **MultiIndex** with two levels: the function on top (`sum`, `count`, `max`), the
+  value column `kg` below. A column list of several functions always adds the function as a level.
+- `stats["count"]` picks one function and returns a table with the column `kg`; `stats[("sum", "kg")]`
+  picks one column as a Series.
+- Without `columns="grade"` the harvest without a grade is not dropped: the five sums add up to 146.6
+  kg, the whole harvest, and `count` counts 15 harvests.
+
+<TryThis>
+
+- Use a dict to give every column its own function:
+  `values=["kg", "plants"], aggfunc={"kg": "sum", "plants": "max"}` has the columns `kg` and `plants`
+  and no extra level.
+- Name the totals row and column with `margins=True, margins_name="total"` instead of `All`.
+- Use two row keys, `index=["module_id", "planting_id"]`, together with `columns="grade"` and
+  `fill_value=0`: 8 rows, one per planting, with the module as the outer row level.
+- Show shares instead of counts: `pd.crosstab(merged["module_id"], merged["grade"], normalize="index")`
+  makes every row add up to 1. Tycho has 1.0 under `B`.
+
+</TryThis>
+
 <SqlCompare pair={sql.kg}>
 
 SQL has no pivot keyword that all databases share. The portable form is **conditional

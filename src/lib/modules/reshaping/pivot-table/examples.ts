@@ -15,5 +15,17 @@ filled = harvests.pivot_table(
 )
 print(filled)
 print()
-print(pd.crosstab(harvests["planting_id"], harvests["grade"]))`
+print(pd.crosstab(harvests["planting_id"], harvests["grade"]))`,
+	stats: String.raw`import pandas as pd
+
+harvests = pd.read_csv("harvests.csv")
+plantings = pd.read_csv("plantings.csv")
+
+merged = harvests.merge(plantings, on="planting_id")
+stats = merged.pivot_table(index="module_id", values="kg", aggfunc=["sum", "count", "max"])
+print(stats)
+print(list(stats.columns))
+print(stats["count"])
+print(stats[("sum", "kg")].sum().round(1))
+print(stats[("count", "kg")].sum())`
 };

@@ -51,6 +51,21 @@ Jetzt stimmen die Zeilen in jeder Spalte überein, und die zweite fliegt raus. I
 
 </TryThis>
 
+## Die größte behalten
+
+`keep="first"` behält die erste Zeile in der aktuellen Reihenfolge der Tabelle, nicht die beste. Sagen wir,
+du willst von jeder Pflanzung nur die größte Ernte. Bevor du etwas löschst, sieh dir an, was wegfiele:
+Mit `duplicated("planting_id", keep=False)` teilen 13 der 15 Ernten ihre Pflanzung mit einer anderen.
+Sortiere dann so, dass die gewünschte Zeile in jeder Gruppe **zuletzt** kommt, und behalte die letzte. Der
+zweite Sortierschlüssel `harvest_id` sorgt dafür, dass die Reihenfolge auf jedem Rechner gleich ist, wenn
+zwei Ernten gleich schwer sind.
+
+<PythonPanel code={examples.biggest} />
+
+Das Ergebnis hat eine Zeile pro Pflanzung, insgesamt 8. Pflanzung 7 zeigt den Unterschied: Ihre größte
+Ernte ist 9 (1.4 kg), während `drop_duplicates(subset="planting_id")` von oben Ernte 2 (1.2 kg)
+behalten hat, die erste in der Tabelle.
+
 <SqlCompare pair={sql.planting}>
 
 `drop_duplicates` auf den gewählten Spalten ist `SELECT DISTINCT`: Die 15 Ernten stammen aus 8

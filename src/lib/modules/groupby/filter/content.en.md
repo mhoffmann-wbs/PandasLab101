@@ -57,6 +57,11 @@ step; the mask is handy when you also want the total as a column.
   has exactly 10.4 kg, so it is in at 10 and out at 15.
 - Write the transform mask from above and compare the result with `big`: `.equals(big)` is `True`.
 - Return a number instead of a bool, `lambda g: len(g)`, and read the `TypeError`.
+- Find the plantings that still have an ungraded harvest: `lambda g: g["grade"].isna().any()`. You
+  get harvests 8 and 14, both of planting 8: the filter returns all of a planting's rows, graded or
+  not.
+- Filter on the group mean instead of the sum: `lambda g: g["kg"].mean() > 12`. Only plantings 1, 5
+  and 6 pass (4 rows). Planting 3 has 26.4 kg in total, but its mean is only 8.8.
 
 </TryThis>
 

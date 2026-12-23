@@ -63,4 +63,44 @@ describe.skipIf(!hasVenvPython())('sorting/sort-index', () => {
 			run('print(harvests.sort_values("kg").head(3).reset_index(drop=True).index.tolist())')
 		).toBe('[0, 1, 2]');
 	});
+
+	describe('sort_index(axis=1)', () => {
+		const cout = runSnippet(examples.columns);
+		const [lists, head] = cout.split('\n\n');
+		const crun = (extra: string) =>
+			runSnippet(`${examples.columns}\nprint("---")\n${extra}`).split('---\n')[1].trim();
+
+		it('columns come out alphabetical, descending reversed, file order unchanged', () => {
+			expect(lists.trim().split('\n')).toEqual([
+				"['harvest_id', 'planting_id', 'harvested', 'kg', 'grade']",
+				"['grade', 'harvest_id', 'harvested', 'kg', 'planting_id']",
+				"['planting_id', 'kg', 'harvested', 'harvest_id', 'grade']"
+			]);
+		});
+
+		it('values do not move: row 0 still has harvest 1, planting 3, 9.6 kg', () => {
+			expect(head.trim().split('\n')[1].trim().split(/\s+/)).toEqual([
+				'0',
+				'A',
+				'1',
+				'2041-02-24',
+				'9.6',
+				'3'
+			]);
+		});
+
+		it('without axis=1 the rows are sorted, not the columns', () => {
+			expect(
+				crun('print(harvests.sort_index().columns.tolist() == harvests.columns.tolist())')
+			).toBe('True');
+		});
+
+		it('TryThis: groupby sum then reset_index gives 2 columns, grade and kg', () => {
+			expect(
+				crun(
+					'r = harvests.groupby("grade")["kg"].sum().reset_index()\nprint(r.shape[1], r.columns.tolist())'
+				)
+			).toBe("2 ['grade', 'kg']");
+		});
+	});
 });

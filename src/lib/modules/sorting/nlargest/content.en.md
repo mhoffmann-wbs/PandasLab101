@@ -46,6 +46,9 @@ The ranking column must be numeric (or a date). A text column raises a `TypeErro
 
 - Run `harvests.nlargest(6, "kg")`, then add `keep="last"` and `keep="all"`. Which harvest is the
   sixth in each case, and how many rows do you get?
+- Give a list of columns: `harvests.nlargest(6, ["kg", "harvest_id"])`. The second column breaks the
+  tie, in the same direction as the first, so the larger `harvest_id` wins. Which harvest is the
+  sixth now? With `keep="all"` you get 6 rows: no tie is left to keep.
 - Try `harvests.nlargest(3, "grade")`. What does pandas say?
 - Load the sensor readings with `readings = pd.read_csv("readings.csv")` and run
   `readings.nsmallest(3, "temp_c")`. Row 26 has no temperature: does it

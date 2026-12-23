@@ -60,4 +60,21 @@ describe.skipIf(!hasVenvPython())('reshaping/melt', () => {
 			'[3]'
 		);
 	});
+
+	it('order section: text sorts mon, sat, thu, tue, wed; the ordered categorical follows the week', () => {
+		const o = runSnippet(examples.order);
+		expect(o).toBe(
+			"['mon', 'sat', 'thu', 'tue', 'wed']\ncategory\n['mon', 'tue', 'wed', 'thu', 'sat']\n9\ncrew_id\n2    5\n3    5\n4    5\n5    5\n6    5\ndtype: int64\n"
+		);
+	});
+
+	it("TryThis: ignore_index=False repeats the labels 0..4 seven times; loc[0] is the first crew row's week", () => {
+		expect(
+			run(
+				'w = rota.melt(id_vars=["crew_id", "shift"], var_name="day", value_name="module_id", ignore_index=False)\n' +
+					'print(len(w), w.index.nunique(), w.index.tolist()[:6])\n' +
+					'print(len(w.loc[0]), w.loc[0, "crew_id"].unique().tolist(), w.loc[0, "day"].tolist())'
+			)
+		).toBe("35 5 [0, 1, 2, 3, 4, 0]\n7 [2] ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']");
+	});
 });

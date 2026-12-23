@@ -14,7 +14,8 @@ export default {
 		{ api: 'read_csv' },
 		{ api: 'Series.sum' },
 		{ api: 'Series.str.strip' },
-		{ api: 'Series.str.lower' }
+		{ api: 'Series.str.lower' },
+		{ api: 'DataFrame.sort_values' }
 	],
 	related: ['cleaning/coerce', 'cleaning/rename-drop']
 } satisfies ModuleMetaInput;

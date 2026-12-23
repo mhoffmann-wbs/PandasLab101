@@ -135,4 +135,76 @@ const harvestLedger: Mission = {
 	}
 };
 
-export default [heaterWatch, harvestLedger];
+const auditSetup = `import pandas as pd
+
+readings = pd.read_csv("readings.csv")
+warm = readings[readings["temp_c"] > 22]`;
+
+const warmAudit: Mission = {
+	id: 'selecting-warm-audit',
+	chapter: 'selecting',
+	title: { en: 'Warm audit', de: 'Wärme-Prüfung' },
+	story: {
+		en: `Kenji has filtered this morning's warm readings into \`warm\` (above 22 °C) and now checks them against the full sensor log. He looks rows up by their row label, so every extract must **keep the labels** the rows have in \`readings\`.
+
+First the Aristarchus rows, which carry the labels 18 to 23. Then the first three warm readings, whatever their labels are. Last, only the temperatures of the last three warm readings.`,
+		de: `Kenji hat die warmen Messungen von heute Morgen in \`warm\` gefiltert (über 22 °C) und gleicht sie jetzt mit dem ganzen Sensorprotokoll ab. Er sucht Zeilen über ihr Zeilenlabel, also muss jeder Auszug **die Labels behalten**, die die Zeilen in \`readings\` haben.
+
+Zuerst die Zeilen von Aristarchus, die die Labels 18 bis 23 tragen. Dann die ersten drei warmen Messungen, egal welche Labels sie haben. Zuletzt nur die Temperaturen der letzten drei warmen Messungen.`
+	},
+	setup: auditSetup,
+	start: `${auditSetup}\n\nwarm\n`,
+	goals: [
+		{
+			id: 'labels',
+			label: {
+				en: 'The rows of `warm` with the row labels 18 to 23, both included (6 rows, all columns, labels kept)',
+				de: 'Die Zeilen von `warm` mit den Zeilenlabels 18 bis 23, beide eingeschlossen (6 Zeilen, alle Spalten, Labels behalten)'
+			},
+			solution: `warm.loc[18:23]`,
+			index: true
+		},
+		{
+			id: 'first',
+			label: {
+				en: 'The first three rows of `warm` (all columns, labels kept)',
+				de: 'Die ersten drei Zeilen von `warm` (alle Spalten, Labels behalten)'
+			},
+			solution: `warm.iloc[:3]`,
+			index: true
+		},
+		{
+			id: 'last_temps',
+			label: {
+				en: 'The `temp_c` values of the last three rows of `warm`, as a Series with their labels',
+				de: 'Die `temp_c`-Werte der letzten drei Zeilen von `warm`, als Series mit ihren Labels'
+			},
+			solution: `warm["temp_c"].iloc[-3:]`,
+			index: true
+		}
+	],
+	hints: [
+		{
+			en: '`warm` has 15 rows, but its labels run from 3 to 23 with a gap. `.loc` asks for labels, `.iloc` for positions.',
+			de: '`warm` hat 15 Zeilen, aber seine Labels laufen von 3 bis 23, mit einer Lücke. `.loc` fragt nach Labels, `.iloc` nach Positionen.'
+		},
+		{
+			en: '`warm.iloc[18:23]` is empty: there is no position 18 in 15 rows. A label slice with `.loc` includes its end.',
+			de: '`warm.iloc[18:23]` ist leer: In 15 Zeilen gibt es keine Position 18. Ein Label-Slice mit `.loc` schließt sein Ende ein.'
+		},
+		{
+			en: 'Positions count from the end with negative numbers, like in a Python list: `.iloc[-3:]` is the last three. Neither `.loc` nor `.iloc` changes the labels; `reset_index()` would.',
+			de: 'Positionen zählen mit negativen Zahlen vom Ende, wie in einer Python-Liste: `.iloc[-3:]` sind die letzten drei. Weder `.loc` noch `.iloc` ändert die Labels; `reset_index()` würde das tun.'
+		},
+		{
+			en: '`warm.loc[18:23]`, `warm.iloc[:3]` and `warm["temp_c"].iloc[-3:]`',
+			de: '`warm.loc[18:23]`, `warm.iloc[:3]` und `warm["temp_c"].iloc[-3:]`'
+		}
+	],
+	success: {
+		en: 'The labels 18 to 23 are all Aristarchus, ending with the heater spike of 31.8 °C at 06:50, and the first three warm rows carry the labels 3, 4 and 5. Because the extracts kept their labels, Kenji finds each row in `readings` under the same number.',
+		de: 'Die Labels 18 bis 23 gehören alle zu Aristarchus und enden mit dem Heizungsausschlag von 31,8 °C um 06:50, und die ersten drei warmen Zeilen tragen die Labels 3, 4 und 5. Weil die Auszüge ihre Labels behalten haben, findet Kenji jede Zeile in `readings` unter derselben Nummer.'
+	}
+};
+
+export default [heaterWatch, harvestLedger, warmAudit];

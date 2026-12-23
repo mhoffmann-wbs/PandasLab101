@@ -112,4 +112,38 @@ describe.skipIf(!hasVenvPython())('reshaping/stack-unstack', () => {
 			)
 		).toBe('MultiIndex 2 (8, 3)');
 	});
+
+	it('flat section: reset_index keeps the name grade on the columns, rename_axis(columns=None) removes it; same either order', () => {
+		const o = runSnippet(examples.flat);
+		expect(o).toContain("['planting_id', 'A', 'B', 'C'] grade\n");
+		expect(o).toContain("['planting_id', 'A', 'B', 'C'] None\n");
+		expect(o).toMatch(/^grade\s+planting_id\s+A\s+B\s+C$/m);
+		expect(o).toMatch(/^0\s+1\s+12\.6\s+14\.8\s+0\.0$/m);
+		expect(o).toMatch(/^7\s+8\s+2\.4\s+0\.0\s+0\.0$/m);
+		expect(o).toMatch(/^\s+planting_id\s+A\s+B\s+C$/m);
+		expect(
+			runSnippet(
+				`${examples.flat}\nprint("---")\nprint(report.index.tolist(), flat.index.tolist(), report.equals(flat), table.rename_axis(columns=None).reset_index().equals(flat))`
+			).split('---\n')[1]
+		).toBe('[0, 1, 2, 3, 4, 5, 6, 7] [0, 1, 2, 3, 4, 5, 6, 7] True True\n');
+	});
+
+	it('TryThis: duplicate pairs raise ValueError in unstack; a third level unstacks only the last', () => {
+		const code = `import pandas as pd
+harvests = pd.read_csv("harvests.csv")
+plantings = pd.read_csv("plantings.csv")
+try:
+    harvests.set_index(["planting_id", "grade"])["kg"].unstack()
+except ValueError as e:
+    print("ValueError", e)
+s = harvests.merge(plantings, on="planting_id").groupby(["module_id", "planting_id", "grade"])["kg"].sum()
+print(len(s), s.index.nlevels)
+u = s.unstack()
+print(u.shape, u.index.names, list(u.columns))
+v = s.unstack("planting_id")
+print(v.shape, v.index.names, list(v.columns))`;
+		expect(runSnippet(code)).toBe(
+			"ValueError Index contains duplicate entries, cannot reshape\n13 3\n(8, 3) ['module_id', 'planting_id'] ['A', 'B', 'C']\n(10, 8) ['module_id', 'grade'] [1, 2, 3, 4, 5, 6, 7, 8]\n"
+		);
+	});
 });

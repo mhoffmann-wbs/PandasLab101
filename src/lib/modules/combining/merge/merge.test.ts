@@ -56,4 +56,20 @@ describe.skipIf(!hasVenvPython())('combining/merge', () => {
 		);
 		expect(run(`${m}print(m.groupby("species")["kg"].sum().idxmax())`).trim()).toBe('potato');
 	});
+
+	it('keys with different names: left_on/right_on keeps both key columns, 6 rows in log order', () => {
+		const n = runSnippet(examples.names);
+		expect(n).toContain(
+			"['logged_at', 'author', 'entry', 'crew_id', 'name', 'role', 'home_country', 'arrived']"
+		);
+		expect(n).toContain('(6, 8)');
+		const run = (extra: string) =>
+			runSnippet(`${examples.names}\nprint("---")\n${extra}`).split('---\n')[1];
+		expect(run('print(merged["author"].equals(merged["name"]))').trim()).toBe('True');
+		expect(run('print(set(log["author"]) <= set(crew["name"]))').trim()).toBe('True');
+		expect(run('print(merged["logged_at"].tolist() == log["logged_at"].tolist())').trim()).toBe(
+			'True'
+		);
+		expect(run('print((merged["name"] == "Priya Nair").sum())').trim()).toBe('2');
+	});
 });

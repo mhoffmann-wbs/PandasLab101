@@ -56,8 +56,26 @@ mean, <DocLink api="api.typing.SeriesGroupBy.mean" />, turns it into numbers. Ar
 - Try `by_module.mean()` without picking a column. pandas raises a `TypeError`: the mean would run
   on every column, and `taken_at` is text. <DocLink api="api.typing.DataFrameGroupBy.mean" /> with
   `numeric_only=True` skips the text columns.
+- A preview of chapter 7: harvests belong to plantings, and plantings to modules. Load both tables
+  and join them with <DocLink api="DataFrame.merge" />, then group by module:
+  `harvests.merge(plantings, on="planting_id").groupby("module_id")["kg"].sum()`. Which module
+  harvested the most, and how many kg?
 
 </TryThis>
+
+## A quick overview per group
+
+`mean` gives one number. When you want to see a group's whole shape, ask for <DocLink api="Series.describe" />
+on the grouped column. It runs eight statistics for every group at once and returns one row per
+group:
+
+<PythonPanel code={examples.describe} />
+
+The columns are `count`, `mean`, `std`, `min`, the quartiles `25%`, `50%` and `75%`, and `max`.
+Everything the module above computed one call at a time is in this table. Two things to read from
+it: `count` is 5 for Plato, because the missing value is skipped again, and Aristarchus stands out.
+Its maximum of 31.8 is far above the third quartile of 26.78, and its mean, 27.27, is pulled up
+over its median of 26.55. That is the heater glitch again, visible without looking at a single row.
 
 <SqlCompare pair={sql.mean}>
 
@@ -70,4 +88,4 @@ result.
 
 **Takeaway:** `df.groupby("key")["col"].mean()` splits the rows by `key`, computes the mean of
 `col` in each group and combines the results into a Series indexed by the sorted keys. Missing
-values are skipped, and rows with a missing key belong to no group.
+values are skipped, and rows with a missing key belong to no group. `describe()` per group is the quick overview of every group at once.

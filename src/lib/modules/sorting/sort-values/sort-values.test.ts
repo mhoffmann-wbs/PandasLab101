@@ -74,4 +74,59 @@ describe.skipIf(!hasVenvPython())('sorting/sort-values', () => {
 	it('the two 8.4 kg harvests are 4 and 11', () => {
 		expect(run('print(harvests[harvests["kg"] == 8.4]["harvest_id"].tolist())')).toBe('[4, 11]');
 	});
+
+	describe('key= (sort by a computed key)', () => {
+		const surname = runSnippet(examples.bySurname);
+		const crewRun = (extra: string) =>
+			runSnippet(`${examples.bySurname}\nprint("---")\n${extra}`).split('---\n')[1].trim();
+
+		it('ids 5, 1, 3, 4, 6, 2; the name column keeps the full names', () => {
+			const rows = surname
+				.trim()
+				.split('\n')
+				.slice(1)
+				.map((r) => r.trim().split(/\s{2,}/));
+			expect(rows.map((r) => r[1])).toEqual(['5', '1', '3', '4', '6', '2']);
+			expect(rows.map((r) => r[2])).toEqual([
+				'Jonas Becker',
+				'Ayla Demir',
+				'Lucía Ferreira',
+				'Wanjiru Kamau',
+				'Priya Nair',
+				'Kenji Watanabe'
+			]);
+		});
+
+		it('a key that changes the length raises ValueError', () => {
+			expect(
+				crewRun(
+					'try:\n    crew.sort_values("name", key=lambda s: s.iloc[:3])\nexcept Exception as e:\n    print(type(e).__name__)'
+				)
+			).toBe('ValueError');
+		});
+
+		it('with a list of keys the function is called once per key column', () => {
+			expect(
+				crewRun(
+					'seen = []\ndef k(s):\n    seen.append(s.name)\n    return s\ncrew.sort_values(["role", "name"], key=k)\nprint(sorted(seen))'
+				)
+			).toBe("['name', 'role']");
+		});
+
+		it('TryThis: descending starts with Kenji Watanabe', () => {
+			expect(
+				crewRun(
+					'print(crew.sort_values("name", key=lambda s: s.str.split().str[-1], ascending=False)["name"].iloc[0])'
+				)
+			).toBe('Kenji Watanabe');
+		});
+
+		it('TryThis: stable sort by country-name length: Japan, Kenya, India first', () => {
+			expect(
+				crewRun(
+					'print(crew.sort_values("home_country", key=lambda s: s.str.len(), kind="stable")["home_country"].tolist()[:3])'
+				)
+			).toBe("['Japan', 'Kenya', 'India']");
+		});
+	});
 });

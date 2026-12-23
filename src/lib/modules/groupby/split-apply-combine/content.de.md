@@ -61,8 +61,27 @@ durchschnittlich 27.27 °C am wärmsten, Kepler mit 19.85 °C am kühlsten.
   Mittelwert liefe über jede Spalte, und `taken_at` ist Text.
   <DocLink api="api.typing.DataFrameGroupBy.mean" /> mit `numeric_only=True` überspringt die
   Textspalten.
+- Eine Vorschau auf Kapitel 7: Ernten gehören zu Pflanzungen und Pflanzungen zu Modulen. Lade
+  beide Tabellen, verbinde sie mit <DocLink api="DataFrame.merge" /> und gruppiere dann nach Modul:
+  `harvests.merge(plantings, on="planting_id").groupby("module_id")["kg"].sum()`. Welches Modul hat
+  am meisten geerntet, und wie viele kg?
 
 </TryThis>
+
+## Ein schneller Überblick pro Gruppe
+
+`mean` liefert eine Zahl. Willst du die ganze Form einer Gruppe sehen, rufst
+du <DocLink api="Series.describe" /> auf der gruppierten Spalte auf. Es berechnet acht Kennzahlen für
+jede Gruppe auf einmal und liefert eine Zeile pro Gruppe:
+
+<PythonPanel code={examples.describe} />
+
+Die Spalten sind `count`, `mean`, `std`, `min`, die Quartile `25%`, `50%` und `75%` sowie `max`.
+Alles, was das Modul oben Aufruf für Aufruf berechnet hat, steht in dieser Tabelle. Zwei Dinge fallen
+auf: `count` ist bei Plato 5, weil der fehlende Wert wieder übersprungen wird, und Aristarchus sticht
+heraus. Sein Maximum von 31.8 liegt weit über dem dritten Quartil von 26.78, und sein Mittelwert, 27.27,
+liegt über dem Median von 26.55. Das ist wieder der Heizungs-Glitch, sichtbar, ohne eine einzige Zeile
+anzusehen.
 
 <SqlCompare pair={sql.mean}>
 
@@ -76,4 +95,5 @@ SQL ist er eine normale Spalte des Ergebnisses.
 **Fazit:** `df.groupby("key")["col"].mean()` teilt die Zeilen nach `key`, berechnet den Mittelwert
 von `col` in jeder Gruppe und führt die Ergebnisse zu einer Series zusammen, deren Index die
 sortierten Schlüssel sind. Fehlende Werte werden übersprungen, und Zeilen mit fehlendem Schlüssel
-gehören zu keiner Gruppe.
+gehören zu keiner Gruppe. `describe()` pro Gruppe ist der schnelle Überblick über alle
+Gruppen auf einmal.

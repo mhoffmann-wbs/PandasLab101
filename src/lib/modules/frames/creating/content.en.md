@@ -38,6 +38,22 @@ length`.
 
 </TryThis>
 
-**Takeaway:** `pd.Series(list, index=…, name=…)` and `pd.DataFrame({"col": list, …})` build the two
+## From a list of rows, and choosing the dtype
+
+Often the data arrives row by row, one dict per tray, as a log or an API would deliver it. Pass that
+list of dicts to <DocLink api="DataFrame" /> and the keys become the columns:
+
+<PythonPanel code={examples.rows} />
+
+The first tray has no `germ_rate` key. pandas doesn't mind: the column exists because other rows
+have it, and the gap is `NaN`, so the column is `float64` again. The columns appear in the order in
+which their keys show up first.
+
+Inference is only a guess. `tray_id` came out as `int64`, but a tray number is a label, not
+something to add up. <DocLink api="DataFrame.astype" /> takes a dict of column name to dtype and
+returns a new table; after it `tray_id` is `str` and the other columns are unchanged. A column with
+gaps is picky about the target: `trays["germ_rate"].astype("int64")` raises
+`IntCastingNaNError`, because `NaN` has no integer form.
+`pd.Series(list, index=…, name=…)` and `pd.DataFrame({"col": list, …})` build the two
 structures. pandas infers one dtype per column: integers stay `int64`, a float or a `None` among
 integers makes `float64`, text is `str`.

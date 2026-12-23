@@ -52,7 +52,27 @@ Selecting a column first gives the Series flavour: <DocLink api="api.typing.Seri
   `harvests.groupby("grade", dropna=False).size()` (load the table with
   `pd.read_csv("harvests.csv")`). The ungraded harvest 14 forms its own `NaN` group with 1 row.
 
+- Compare `harvests["grade"].value_counts()` with `harvests.groupby("grade").size()`. Both give 7, 5
+  and 2. `value_counts` sorts by count, largest first, and names the result `count`; `size()` sorts
+  by key and has no name. (The two orders happen to agree on this column.)
+- Count the different values per group: `harvests.groupby("planting_id")["grade"].nunique()`
+  (<DocLink api="api.typing.SeriesGroupBy.nunique" />). Planting 8 gets 1: its ungraded harvest
+  isn't counted. Add `dropna=False` to `nunique` and it becomes 2.
+
 </TryThis>
+
+## How much is missing?
+
+Where `count()` is lower than `size()`, values are missing, and the gap is a ratio you can compute.
+`1 - count() / size()` is the **share of missing values** in each group and column. `count()` is a
+table and `size()` a Series, so the division has to line up the rows: <DocLink api="DataFrame.div" />
+with `axis=0` divides every column by the Series, matching it on the module index.
+
+<PythonPanel code={examples.missing} />
+
+Almost everything is 0.0. Plato lacks a sixth of its `temp_c` and `humidity_pct` (0.167), and Kepler
+a sixth of its `co2_ppm`. Per group this tells you more than the share for the whole table: the
+dropout hides in two modules, not spread evenly over all five.
 
 <SqlCompare pair={sql.size}>
 
@@ -63,4 +83,4 @@ count column is called `size`.
 </SqlCompare>
 
 **Takeaway:** `size()` counts the rows per group, `count()` counts the non-missing values per
-column. When the two differ, a value is missing: compare them to see which sensor didn't deliver.
+column. When the two differ, a value is missing: compare them to see which sensor didn't deliver. `1 - count() / size()` turns that gap into a share.

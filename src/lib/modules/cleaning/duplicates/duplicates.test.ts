@@ -51,4 +51,32 @@ describe.skipIf(!hasVenvPython())('cleaning/duplicates', () => {
 		expect(run('print(clean.duplicated(subset="Shipment No").sum())').trim()).toBe('1');
 		expect(run('print(clean[clean.duplicated(keep=False)].index.tolist())').trim()).toBe('[2, 3]');
 	});
+
+	it('biggest: 13 of 15 harvests share a planting; one biggest per planting, planting 7 keeps harvest 9', () => {
+		const [head, table] = runSnippet(examples.biggest).split('\n\n');
+		expect(head.trim()).toBe('13 of 15 harvests share a planting');
+		const rows = table
+			.trim()
+			.split('\n')
+			.slice(1)
+			.map((r) => r.trim().split(/\s+/).slice(1));
+		expect(rows).toEqual([
+			['1', '3', '14.8'],
+			['2', '5', '5.5'],
+			['3', '1', '9.6'],
+			['4', '7', '6.2'],
+			['5', '6', '41.0'],
+			['6', '12', '22.5'],
+			['7', '9', '1.4'],
+			['8', '8', '2.4']
+		]);
+	});
+
+	it('the first harvest of planting 7 is 2 (1.2 kg)', () => {
+		expect(
+			run(
+				'f = harvests.drop_duplicates(subset="planting_id")\nprint(f.loc[f["planting_id"] == 7, ["harvest_id", "kg"]].values.tolist())'
+			).trim()
+		).toBe('[[2.0, 1.2]]');
+	});
 });

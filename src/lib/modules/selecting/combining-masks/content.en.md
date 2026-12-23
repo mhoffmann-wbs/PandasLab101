@@ -58,6 +58,34 @@ goes for `not`. Use `&`, `|`, `~` whenever a Series is involved.
 
 </TryThis>
 
+## One module, one glitch
+
+Masks of different columns often answer a question about one module: the heater of Aristarchus
+(`ARI`) is suspected of a glitch. Aristarchus runs at about 26 °C, so a reading above 30 °C is not
+normal. "Module ARI **and** above 30 °C" is one mask for the module, one for the value, joined
+with `&`.
+
+A fourth operator is `^`, **exclusive or**: `True` where exactly one of the two masks is `True`.
+Warm xor dry leaves the rows that are warm but humid, or cool but dry.
+
+<PythonPanel code={examples.glitch} />
+
+The first table is a single row: Aristarchus at 06:50 with 31.8 °C, label 23, after five readings
+between 25.6 and 26.8 °C. The second line shows three counts: 21 rows for `^`, 8 for `&`, and 29 for
+`|`. The numbers add up, because `|` is "exactly one" plus "both": 21 + 8 = 29.
+
+The last line is the trap from above, with the masks in variables. `warm & readings["humidity_pct"] < 70`
+is read as `(warm & readings["humidity_pct"]) < 70`. pandas doesn't raise an error here: it turns the
+humidity into `True` and `False`, and a comparison of that mask with 70 is `True` everywhere. The
+filter keeps all 30 rows. When a filter returns more than you expect, check the brackets first.
+
+<TryThis>
+
+- Which readings does `readings[ari | spike]` return? Compare the count with the `&` version.
+- Replace `^` by `!=` between the two masks: `warm != dry`. Is it the same mask?
+
+</TryThis>
+
 Listing many values with `|` gets long. The next module has a shorter way for the "one of these
 values" case.
 

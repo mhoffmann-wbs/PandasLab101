@@ -43,14 +43,41 @@ like `module_id`, are left out.
   values: 29, the same number `info()` shows.
 - Print `readings["temp_c"].describe()`. <DocLink api="Series.describe" /> gives the same summary
   for one column, as a Series.
+- Read `crew.csv` and print `crew.describe(include="all")`. Now the text columns appear too, with
+  `unique` (distinct values: 4 roles for 6 people), `top` and `freq`. The numbers don't apply to text,
+  so those cells are `NaN`, and so are the text statistics of the numeric `crew_id`.
 
 </TryThis>
+
+## A skewed column
+
+The same two calls on the `harvests` table, with one gap and one extreme:
+
+<PythonPanel code={examples.skew} />
+
+`info()` says `grade` has 14 non-null values out of 15: one harvest is not graded yet. The text
+column `grade` is left out of `describe`, which only shows `harvest_id`, `planting_id` and `kg`.
+Look at `kg`. The median (`50%`) is 6.2 kg and the mean is 9.77. When the mean sits far above the
+median, a few large values pull it up: the maximum is 41.0 kg, while three quarters of the harvests
+are 11.1 kg or less. One huge harvest, such as potatoes from Tycho, is enough. So the median says more about a
+typical harvest than the mean does.
 
 <SqlCompare pair={sql.first}>
 
 `head(3)` becomes `LIMIT 3`. One difference matters: a table in a database has no fixed
 order, so "the first three rows" only means something with `ORDER BY`. pandas keeps the rows in the
 order of the file and the index counts them; SQL needs a column to sort by, here `reading_id`.
+
+</SqlCompare>
+
+<SqlCompare pair={sql.stats}>
+
+Part of `describe` is plain aggregation: `count`, `mean`, `min` and `max` are `COUNT`, `AVG`, `MIN`
+and `MAX`. For the harvests that is 15 values, a mean of 9.77 kg, 1.2 kg and 41.0 kg. Like
+`describe`, `COUNT(kg)` counts only the values that are there. The rest has no common spelling:
+the standard deviation is `STDDEV_SAMP` in PostgreSQL and missing in SQLite, and the quartiles
+need `percentile_cont` in PostgreSQL. `describe` gives you all eight numbers for every numeric
+column in one call.
 
 </SqlCompare>
 

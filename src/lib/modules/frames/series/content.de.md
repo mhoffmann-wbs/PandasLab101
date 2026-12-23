@@ -48,8 +48,24 @@ Beispiel die Series nach ihren Teilen:
   nicht fehlen: 30 Zeilen, 29 Werte.
 - Gib `type(temp)` und dann `type(readings)` aus. Das eine ist eine Series, das andere ein DataFrame,
   das Thema des nächsten Moduls.
+- Gib `readings["co2_ppm"].dtype` aus. Es ist `float64`, obwohl jeder CO₂-Wert in der Datei eine
+  ganze Zahl ist. Der eine Ausfall bei Label 16 (`readings["co2_ppm"].loc[16]` ist `nan`) macht die
+  ganze Spalte zu Floats.
 
 </TryThis>
+
+## Eine Series aus einem Dict
+
+Für eine Series brauchst du keine Tabelle. Ein Dict ist schon fast eine: Die Schlüssel werden zum
+Index, die Werte zu den Werten. Hier sind drei Module mit ihrer Fläche in m², die Modul-ID dient als
+Label:
+
+<PythonPanel code={examples.areas} />
+
+Die Labels sind jetzt Text, nicht mehr 0, 1, 2. Der Index ist ein gewöhnlicher <DocLink api="Index" />
+aus `str`, kein `RangeIndex`, und die Reihenfolge des Dicts bleibt erhalten. Ein Nachschlagen über das
+Label, `areas.loc["KEP"]`, liefert Keplers 25.0. In der Ausgabe fehlt die Zeile `name`, weil niemand
+einen Namen gesetzt hat.
 
 **Fazit:** Eine Series besteht aus Werten plus Index, Name und einem dtype. Eine Spalte aus einer
 Tabelle ist eine Series, die den Index der Tabelle behält, und fehlende Werte bleiben als `NaN`

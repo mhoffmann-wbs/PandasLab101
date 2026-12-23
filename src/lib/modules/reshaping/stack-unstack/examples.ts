@@ -14,5 +14,18 @@ print()
 
 back = table.stack()
 print(len(back))
-print(back.dropna())`
+print(back.dropna())`,
+	flat: String.raw`import pandas as pd
+
+harvests = pd.read_csv("harvests.csv")
+
+table = harvests.groupby(["planting_id", "grade"])["kg"].sum().unstack(fill_value=0)
+report = table.reset_index()
+print(report)
+print(list(report.columns), report.columns.name)
+print()
+
+flat = report.rename_axis(columns=None)
+print(flat)
+print(list(flat.columns), flat.columns.name)`
 };

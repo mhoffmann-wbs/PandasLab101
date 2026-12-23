@@ -166,13 +166,14 @@ button {
 	outline-offset: 2px;
 }
 
-:lang(de) {
-	/* German compounds are long; English reads better without automatic hyphenation. */
+html:lang(de) {
+	/* German compounds are long; English reads better without automatic hyphenation. Set on the root
+	   only, so it is inherited: a plain :lang(de) would also match the highlight spans inside code. */
 	hyphens: auto;
 }
 
 :lang(de) :is(code, pre, kbd) {
-	/* Identifiers such as ordered_on must not be split. */
+	/* Identifiers such as ordered_on must not be split (the spans inside inherit this). */
 	hyphens: manual;
 }
 

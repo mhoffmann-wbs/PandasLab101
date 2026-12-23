@@ -13,7 +13,14 @@ export default {
 		{ api: 'Series.equals' },
 		{ api: 'Series.value_counts' },
 		{ api: 'read_csv' },
-		{ api: 'Series.tail' }
+		{ api: 'Series.tail' },
+		{ api: 'DataFrame.apply' },
+		{ api: 'DataFrame.set_index' },
+		{ api: 'DataFrame.assign' },
+		{ api: 'DataFrame.drop_duplicates' },
+		{ api: 'Series.isna' },
+		{ api: 'Series.sum' },
+		{ api: 'Series.to_dict' }
 	],
 	related: ['columns/where', 'columns/arithmetic']
 } satisfies ModuleMetaInput;

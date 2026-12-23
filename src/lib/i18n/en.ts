@@ -23,7 +23,6 @@ export default {
 	'sqlView.heading': 'The same in SQL',
 	'sqlView.show': 'Compare with SQL',
 	'sqlView.hide': 'Hide SQL',
-	'sqlView.pandasCode': 'pandas code',
 	'dialect.label': 'SQL dialect',
 	'sql.editorLabel': 'SQL editor',
 	'sql.run': 'Run',

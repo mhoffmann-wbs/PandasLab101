@@ -46,4 +46,30 @@ describe.skipIf(!hasVenvPython())('cleaning/dropna-fillna', () => {
 		).trim();
 		expect(m).toBe('0 23.03 22.27');
 	});
+
+	it('interpolate: PLA row 289 is 21.1 with ffill, 21.25 with interpolate; 2 gaps become 0', () => {
+		const o = runSnippet(examples.interpolate).trim().split('\n');
+		expect(o[1]).toMatch(/^284\s+2041-03-10 08:00:00\s+21\.1\s+21\.1\s+21\.10$/);
+		expect(o[2]).toMatch(/^289\s+2041-03-10 09:00:00\s+NaN\s+21\.1\s+21\.25$/);
+		expect(o[3]).toMatch(/^294\s+2041-03-10 10:00:00\s+21\.4\s+21\.4\s+21\.40$/);
+		expect(o[4]).toBe('2 0');
+	});
+
+	it('interpolate: the second PLA gap is 2041-03-13 17:00 (row 686); hourly rows alternate modules', () => {
+		const o = runSnippet(
+			`${examples.interpolate}\nprint(temp.index[temp.isna()].tolist(), pla.loc[686, "taken_at"], readings_week.loc[289:294, "module_id"].tolist())`
+		)
+			.trim()
+			.split('\n')
+			.at(-1);
+		expect(o).toBe("[289, 686] 2041-03-13 17:00:00 ['PLA', 'TYC', 'COP', 'KEP', 'ARI', 'PLA']");
+	});
+
+	it('TryThis: limit=2 stops the fill after two rows', () => {
+		expect(
+			run(
+				's = pd.Series([1.0, None, None, None, 5.0])\nprint(s.ffill(limit=2).tolist(), s.interpolate().tolist(), s.interpolate(limit=2).tolist())'
+			).trim()
+		).toBe('[1.0, 1.0, 1.0, nan, 5.0] [1.0, 2.0, 3.0, 4.0, 5.0] [1.0, 2.0, 3.0, nan, 5.0]');
+	});
 });

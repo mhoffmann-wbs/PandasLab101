@@ -44,6 +44,13 @@ don't change. Run it in pandas:
 - Drop two columns at once by listing both: `manifest.drop(columns=["notes", "shipped"])`.
 - With the cleaned names you can write `manifest.item` instead of `manifest["item"]`. Why could
   you never do that with the original `Shipment No`?
+- Pass a function instead of a dict: `pd.read_csv("earth_manifest.csv").rename(columns=str.lower)`
+  lowercases every name, but `Shipment No` becomes `shipment no`: the space stays.
+- With <DocLink api="DataFrame.add_prefix" /> you put text in front of every name: `manifest.add_prefix("m_").columns`
+  starts with `m_shipment_no`. `add_suffix` adds it at the end.
+- With <DocLink api="DataFrame.set_axis" /> you replace all names by position:
+  `manifest.set_axis(["no", "item", "qty", "date", "note"], axis=1)`. A list of the wrong length raises a
+  `ValueError`, unlike a typo in `rename`.
 
 </TryThis>
 

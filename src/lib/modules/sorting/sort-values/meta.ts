@@ -10,6 +10,11 @@ export default {
 		en: 'sort_values orders the rows by a list of keys; the next key breaks the ties of the one before.',
 		de: 'sort_values ordnet die Zeilen nach einer Liste von Schlüsseln; der nächste entscheidet bei Gleichstand.'
 	},
-	docs: [{ api: 'read_csv' }, { api: 'DataFrame.sort_values' }],
+	docs: [
+		{ api: 'read_csv' },
+		{ api: 'DataFrame.sort_values' },
+		{ api: 'Series.str' },
+		{ api: 'Series.str.split' }
+	],
 	related: ['sorting/nlargest', 'sorting/sort-index']
 } satisfies ModuleMetaInput;

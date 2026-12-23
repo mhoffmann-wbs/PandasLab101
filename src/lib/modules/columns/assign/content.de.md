@@ -46,6 +46,10 @@ Spalten, und nur Bloomsdale und Tycho Early, beide mit einer Spanne von 8.0, sin
 - Weise einen einzelnen Wert zu: `crops["unit"] = "C"` füllt jede Zeile damit.
 - Gib `crops.columns.tolist()` vor und nach der einfachen Zuweisung aus und sieh, wo die neue Spalte
   landet: immer am Ende.
+- Filtere zuerst und füge dann die Spalte hinzu: `crops.query("temp_min_c >= 18").assign(span_c=lambda d: d["temp_max_c"] - d["temp_min_c"])`.
+  Die Lambda-Funktion bekommt die 5 Kulturen, die die Abfrage passiert haben, mit ihren ursprünglichen
+  Labels 0, 4, 5, 6 und 7. `query` hat schon eine neue Tabelle geliefert, `assign` fügt die Spalte also
+  dieser Kopie hinzu, und das ursprüngliche `crops` bleibt unberührt.
 
 </TryThis>
 

@@ -38,6 +38,8 @@ Das Attribut <DocLink api="DataFrame.shape" label="shape" /> sagt, wie groß die
 - Gib `readings["co2_ppm"]` allein aus. In welcher Zeile ist die Lücke (sie zeigt `NaN`)?
 - Lies die Datei mit `pd.read_csv("readings.csv", parse_dates=["taken_at"])`. Welchen dtype bekommt
   `taken_at` jetzt?
+- Lies die Datei mit `dtype={"co2_ppm": "Int64"}`. Die Spalte behält ganze Zahlen, die Lücke wird als
+  `<NA>` ausgegeben und aus `832.0` wird `832`. Das nächste Modul erklärt die Optionen von `read_csv`.
 
 </TryThis>
 

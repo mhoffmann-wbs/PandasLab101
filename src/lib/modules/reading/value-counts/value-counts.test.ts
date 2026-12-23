@@ -42,6 +42,32 @@ describe.skipIf(!hasVenvPython())('reading/value-counts', () => {
 		expect(out2).toContain("['ARI', 'KEP', 'PLA', 'TYC', 'COP']");
 	});
 
+	it('TryThis: crew roles: botanist 2, engineer 2, commander 1, nutritionist 1', () => {
+		const o = run(
+			'crew = pd.read_csv("crew.csv")\nprint(sorted(crew["role"].value_counts().to_dict().items()))\nprint(len(crew), crew["role"].nunique())'
+		).split('\n');
+		expect(o[0]).toBe("[('botanist', 2), ('commander', 1), ('engineer', 2), ('nutritionist', 1)]");
+		expect(o[1]).toBe('6 4');
+	});
+
+	it('shipments: 8 rows, 5 counted by default; dropna=False puts NaN 3 on top; normalize 0.375', () => {
+		const parts = runSnippet(examples.arrived).split('\n\n');
+		expect(parts[0].trim().split('\n')).toEqual(['8', '5']);
+		const lines = parts[1].trim().split('\n');
+		expect(lines[0]).toBe('arrived');
+		expect(lines[1].trim().split(/\s+/)).toEqual(['NaN', '3']);
+		expect(
+			lines
+				.slice(2, -1)
+				.map((l) => Number(l.trim().split(/\s+/)[1]))
+				.sort()
+		).toEqual([1, 2, 2]);
+		expect(lines.at(-1)).toBe('Name: count, dtype: int64');
+		const norm = parts[2].trim().split('\n');
+		expect(norm[1].trim().split(/\s+/)).toEqual(['NaN', '0.375']);
+		expect(norm.at(-1)).toBe('Name: proportion, dtype: float64');
+	});
+
 	it('TryThis: nunique is 3, unique lists A, B, C, nan', () => {
 		expect(run('print(harvests["grade"].nunique())').trim()).toBe('3');
 		expect(run('print(list(harvests["grade"].unique()))').trim()).toBe("['A', 'B', 'C', nan]");

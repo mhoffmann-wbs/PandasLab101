@@ -58,6 +58,31 @@ zusammen mit den anderen Varianten:
 
 </TryThis>
 
+## Zwischen zwei Messungen
+
+`ffill` kopiert den letzten Wert, das heißt: Seit der vorigen Messung hat sich nichts geändert. Wenn
+sich der Wert gleichmäßig verändert, liegt eine bessere Schätzung zwischen den Nachbarn.
+Die Methode <DocLink api="Series.interpolate" /> zieht eine gerade Linie vom Wert vor der Lücke zum Wert danach. Die
+Standardmethode behandelt die Zeilen als gleich weit auseinander, und das stimmt in der Stundenwoche.
+Die Tabelle enthält für jede Stunde alle Module, wähle also zuerst ein Modul aus: Sonst wären die
+Nachbarn einer Zeile Messungen anderer Module.
+
+<PythonPanel code={examples.interpolate} />
+
+Platos Temperatur ist zweimal ausgefallen, am 10. März um 09:00 und am 13. März um 17:00. Die erste
+Tabelle zeigt die erste Lücke in den Zeilen 284, 289 und 294: `ffill` wiederholt 21.1 von 08:00,
+`interpolate` ergibt 21.25, die Mitte von 21.1 um 08:00 und 21.4 um 10:00. Die letzte Zeile nennt 2
+Lücken davor und 0 danach.
+
+<TryThis>
+
+- Begrenze, wie weit eine Füllung reicht: `pd.Series([1.0, None, None, None, 5.0]).ffill(limit=2)`
+  ergibt 1, 1, 1, `NaN`, 5. Der dritte fehlende Wert bleibt fehlend.
+- Führe `pd.Series([1.0, None, None, None, 5.0]).interpolate()` aus. Es zieht die ganze Linie: 1, 2, 3,
+  4, 5. Mit `limit=2` bekommst du 1, 2, 3, `NaN`, 5.
+
+</TryThis>
+
 <SqlCompare pair={sql.fill}>
 
 `fillna` ist `COALESCE`: Es liefert das erste Argument, das nicht `NULL` ist. In SQL kannst du

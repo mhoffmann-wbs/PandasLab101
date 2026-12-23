@@ -76,10 +76,34 @@ Now in real pandas:
   Planting 3 has 2 A harvests.
 - `unstack` also works on a DataFrame with a MultiIndex, see <DocLink api="DataFrame.unstack" />:
   it adds the level as a new inner level of the column labels, so the columns become a MultiIndex.
+- Unstack needs unique labels: `harvests.set_index(["planting_id", "grade"])["kg"].unstack()` raises
+  `ValueError: Index contains duplicate entries, cannot reshape`, because planting 3 has two A harvests. After
+  `groupby(...).sum()` each pair occurs once.
+- Add the module as a third level (load `plantings` too): `harvests.merge(plantings, on="planting_id").groupby(["module_id", "planting_id", "grade"])["kg"].sum()`
+  has 13 values. `unstack()` still moves only the last level (`grade`) and gives 8 rows with a two-level
+  row index; `unstack("planting_id")` moves the middle one instead.
 
 </TryThis>
+
+## A flat table for the report
+
+The unstacked table still has `planting_id` as its index and the name `grade` on the column index. To
+hand it to someone as a plain table, with `planting_id` as a column,
+call <DocLink api="DataFrame.reset_index" />. The name `grade` is left behind on the columns and prints in the header
+line. Remove it with <DocLink api="DataFrame.rename_axis" /> and `columns=None`:
+
+<PythonPanel code={examples.flat} />
+
+Things to notice:
+
+- After `reset_index()` the columns are `planting_id`, `A`, `B`, `C`, and the index is a plain 0 to 7. The
+  name `grade` is still attached to the column index, and it prints at the start of the header line.
+- `rename_axis(columns=None)` only removes that name. The values do not change, and nor does the
+  order of the columns.
+- The order of the two calls does not matter: `rename_axis(columns=None).reset_index()` gives the same table.
 
 **Takeaway:** `unstack()` moves the last index level into the columns (sorted, named after the
 level), `stack()` moves the columns back into an inner index level. A combination that never occurred
 becomes `NaN` when unstacking; `fill_value` fills it. `stack()` keeps `NaN` cells, so use
-`.dropna()` to get back only the combinations that occurred.
+`.dropna()` to get back only the combinations that occurred. For a flat report, add `reset_index()` and
+`rename_axis(columns=None)`.

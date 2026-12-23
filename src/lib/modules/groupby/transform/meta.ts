@@ -19,7 +19,11 @@ export default {
 		{ api: 'api.typing.SeriesGroupBy.mean' },
 		{ api: 'DataFrame.sort_values' },
 		{ api: 'Series.head' },
-		{ api: 'DataFrame.head' }
+		{ api: 'DataFrame.head' },
+		{ api: 'Series.sum' },
+		{ api: 'Series.fillna' },
+		{ api: 'DataFrame.round' },
+		{ api: 'Series.tolist' }
 	],
 	related: ['groupby/split-apply-combine', 'columns/assign', 'groupby/filter']
 } satisfies ModuleMetaInput;

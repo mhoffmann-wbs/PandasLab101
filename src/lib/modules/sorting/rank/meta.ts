@@ -14,6 +14,7 @@ export default {
 		{ api: 'read_csv' },
 		{ api: 'Series.rank' },
 		{ api: 'DataFrame.assign' },
+		{ api: 'DataFrame.groupby' },
 		{ api: 'DataFrame.sort_values' },
 		{ api: 'Series.head' }
 	],

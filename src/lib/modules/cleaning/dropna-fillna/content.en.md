@@ -54,6 +54,29 @@ the other options:
 
 </TryThis>
 
+## Between two readings
+
+`ffill` copies the last value, which says that nothing changed since the previous reading. If the
+value moves steadily, a better guess lies between its neighbours. <DocLink api="Series.interpolate" />
+draws a straight line from the value before the gap to the value after it. Its default method treats
+the rows as equally spaced, which holds for the hourly week. That table lists every module for each
+hour, so select one module first: otherwise the neighbours of a row are other modules' readings.
+
+<PythonPanel code={examples.interpolate} />
+
+Plato's temperature dropped out twice, at 09:00 on 10 March and at 17:00 on 13 March. The first table
+shows the first gap in rows 284, 289 and 294: `ffill` repeats 21.1 from 08:00, `interpolate` gives
+21.25, the middle of 21.1 at 08:00 and 21.4 at 10:00. The last line says 2 gaps before and 0 after.
+
+<TryThis>
+
+- Limit how far a fill reaches: `pd.Series([1.0, None, None, None, 5.0]).ffill(limit=2)` gives 1, 1, 1,
+  `NaN`, 5. The third missing value stays missing.
+- Run `pd.Series([1.0, None, None, None, 5.0]).interpolate()`. It draws the whole line: 1, 2, 3, 4, 5.
+  With `limit=2` you get 1, 2, 3, `NaN`, 5.
+
+</TryThis>
+
 <SqlCompare pair={sql.fill}>
 
 `fillna` is `COALESCE`: it returns the first argument that isn't `NULL`. SQL has no way to
@@ -64,4 +87,4 @@ say "all columns, but this one filled", so you list every column and wrap the on
 
 **Takeaway:** `dropna` removes rows with gaps (`subset` and `how` decide which), `fillna` puts a value
 in (a dict fills per column), and `ffill`/`bfill` carry a neighbour over, which only suits ordered
-data. Pick the fill so it doesn't invent something the data never said.
+data. `interpolate` draws a line between the neighbours instead. Pick the fill so it doesn't invent something the data never said.

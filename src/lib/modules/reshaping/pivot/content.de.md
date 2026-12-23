@@ -88,6 +88,32 @@ der gewünschten Reihenfolge aus: `wide[["mon", "tue", "wed", "thu", "fri", "sat
 
 </TryThis>
 
+## Eine Woche als Raster
+
+`pivot` formt eine Tabelle auch zu einem Kalender. `readings_week` hat eine Zeile pro Modul und Stunde.
+Nimm die Zeilen von Kepler, schneide Datum und Stunde mit <DocLink api="Series.str" /> aus dem Text
+`taken_at` und pivotiere den Tag in die Zeilen und die Stunde in die Spalten:
+
+<PythonPanel code={examples.grid} />
+
+Das fällt auf:
+
+- 7 Tage mal 24 Stunden, 168 Zellen für Keplers 165 Messwerte: Die Tabelle ist ein **Raster**, das du mit
+  dem Auge absuchen oder an eine Heatmap übergeben kannst.
+- Die 3 leeren Zellen sind die Logger-Lücke. Kepler war am 11. März von 13:00 bis 15:00 offline: Für diese
+  Stunden gibt es keine Zeilen, und `pivot` macht aus jedem fehlenden Paar `NaN`. In der langen Tabelle ist die
+  Lücke unsichtbar, im Raster fällt sie auf.
+- Die Stunden sind Text (`"00"` bis `"23"`), sie sortieren also richtig und `"12":"16"` schneidet einen
+  Spaltenbereich heraus.
+
+<TryThis>
+
+- Baue dasselbe Raster für `"ARI"`. Welcher Tag hat ein Maximum von 33.1? `grid.max(axis=1)` zeigt es: der 12. März, der Heizungs-Ausreißer, in der Spalte `"03"`.
+- Übergib eine Liste, `values=["temp_c", "humidity_pct"]`, und die Spalten bekommen zwei Ebenen: oben den
+  Wertnamen, darunter die Stunde.
+
+</TryThis>
+
 <SqlCompare pair={sql.wide}>
 
 PostgreSQL und SQLite haben kein `PIVOT`. Der übliche Weg ist die **bedingte Aggregation**: ein

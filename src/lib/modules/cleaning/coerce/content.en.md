@@ -56,6 +56,21 @@ The result has dtype `datetime64[us]`, a real date type you can sort, subtract a
 
 </TryThis>
 
+## Units inside the text
+
+The first `str.extract` task read `80g` as 80, which is wrong: the unit decides what the number means.
+Extract the number and the unit **separately** with two groups, then convert by the unit. The pattern
+`r"([\d.]+)\s*([a-zA-Z]+)"` takes digits and dots, optional spaces, then letters. With two groups,
+the method <DocLink api="Series.str.extract" /> returns a table with two columns. Divide the number by 1 for `kg`
+and by 1000 for `g`, with <DocLink api="Series.map" /> looking the divisor up from the unit.
+
+<PythonPanel code={examples.units} />
+
+`80g` becomes 0.08 kg, `25 kg` stays 25.0. `200 pcs` has a number, but its unit is not in the dict, so
+`map` gives `NaN` and so does the division: pieces are not kilograms, and `NaN` is the right answer.
+`unknown` has no digits at all, so both groups are `NaN`. Only 2 of 7 rows are left without a weight,
+not 3, and the weights add up to 32.08 kg (`sum` skips `NaN`).
+
 **Takeaway:** `to_numeric` and `to_datetime` raise on the first bad value. `errors="coerce"` turns bad
 values into `NaN` / `NaT` instead, so count the new gaps to see what you lost. For dates in more
 than one format, use `format="mixed"` and watch out for ambiguous ones like `03/02/2041`.

@@ -46,8 +46,29 @@ the `Shipped` value `n/a` in the same file became `NaN` without any help.
 - Read `earth_manifest.csv` with `na_values=["unknown"]`. Which row now has `NaN` in `Qty`? Print
   the column's dtype: it is still `str`, as the other values contain units like `25 kg`.
 
+- Read `earth_manifest.csv` with `skipinitialspace=True` and print the `Item` column. The blank
+  _after the comma_ in `, Potassium nitrate ` is gone, but the blank before the next comma stays:
+  the option strips leading spaces only. Cleaning the rest is a job for chapter 4.
+
 </TryThis>
+
+## Peek at a big file
+
+A log can have millions of lines, and you only want to see what is in it. Two more parameters
+limit what <DocLink api="read_csv" /> reads: `nrows` stops after that many data rows, and `skiprows`
+leaves lines out. The sensor log is small, but the calls work the same way:
+
+<PythonPanel code={examples.peek} />
+
+- `nrows=10` gives 10 rows and the header, `(10, 6)`. A side effect: pandas guesses the dtypes from
+  what it reads, so `co2_ppm` is `int64` here. The gap is in row 16 (reading 17) and `nrows` never gets that far.
+  The whole file gives `float64`. A peek tells you the columns, not the final dtypes.
+- `skiprows=range(1, 11)` skips the lines 1 to 10 of the file and keeps line 0, the header, so
+  the columns keep their names. With `nrows=3` you get readings 11 to 13.
+- `skiprows=10` is the trap: it skips the **first** ten lines, header included. The next line,
+  a data row, becomes the header, and the column names are now `'10'`, `'COP'`, `'2041-03-14 06:30:00'`, …
 
 **Takeaway:** state your expectations in `read_csv`: `usecols` for the columns, `parse_dates` for
 timestamps, `dtype` for ids and for whole numbers with gaps (`"Int64"`), and `na_values` for
-homemade "missing" words. Check `dtypes` afterwards, as always.
+homemade "missing" words. `nrows` and `skiprows` let you peek into a file before you read all of it, but
+`skiprows=10` skips the header too. Check `dtypes` afterwards, as always.

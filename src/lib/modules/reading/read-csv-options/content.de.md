@@ -47,8 +47,31 @@ als fehlend. Deshalb wurde der Wert `n/a` in `Shipped` in derselben Datei ohne H
   den Dtype der Spalte aus: Er ist weiterhin `str`, weil die anderen Werte Einheiten wie `25 kg`
   enthalten.
 
+- Lies `earth_manifest.csv` mit `skipinitialspace=True` und gib die Spalte `Item` aus. Das Leerzeichen
+  _nach dem Komma_ in `, Potassium nitrate ` ist weg, das Leerzeichen vor dem nächsten Komma bleibt:
+  Die Option entfernt nur führende Leerzeichen. Den Rest aufzuräumen ist Aufgabe von Kapitel 4.
+
 </TryThis>
+
+## Einen Blick in eine große Datei werfen
+
+Ein Log kann Millionen Zeilen haben, und du willst nur sehen, was darin steht. Zwei weitere Parameter
+begrenzen, was <DocLink api="read_csv" /> liest: `nrows` hört nach so vielen Datenzeilen auf, und
+`skiprows` lässt Zeilen aus. Das Sensorprotokoll ist klein, die Aufrufe funktionieren aber genauso:
+
+<PythonPanel code={examples.peek} />
+
+- `nrows=10` liefert 10 Zeilen plus Kopfzeile, `(10, 6)`. Ein Nebeneffekt: pandas leitet die dtypes
+  aus dem ab, was es liest, also ist `co2_ppm` hier `int64`. Die Lücke steht in Zeile 16 (Messung 17), und `nrows`
+  kommt nie so weit. Die ganze Datei ergibt `float64`. Ein Blick verrät dir die Spalten, nicht die
+  endgültigen dtypes.
+- `skiprows=range(1, 11)` überspringt die Dateizeilen 1 bis 10 und behält Zeile 0, die Kopfzeile, die
+  Spalten behalten also ihre Namen. Mit `nrows=3` bekommst du die Messungen 11 bis 13.
+- `skiprows=10` ist die Falle: Es überspringt die **ersten** zehn Zeilen, die Kopfzeile eingeschlossen.
+  Die nächste Zeile, eine Datenzeile, wird zur Kopfzeile, und die Spaltennamen sind jetzt `'10'`,
+  `'COP'`, `'2041-03-14 06:30:00'`, …
 
 **Fazit:** Sag `read_csv`, was du erwartest: `usecols` für die Spalten, `parse_dates` für
 Zeitstempel, `dtype` für Kennungen und für ganze Zahlen mit Lücken (`"Int64"`) und `na_values` für
-selbstgemachte "fehlt"-Wörter. Prüfe danach wie immer die `dtypes`.
+selbstgemachte "fehlt"-Wörter. Mit `nrows` und `skiprows` wirfst du einen Blick in eine Datei, bevor du sie ganz liest,
+aber `skiprows=10` überspringt auch die Kopfzeile. Prüfe danach wie immer die `dtypes`.

@@ -15,6 +15,7 @@ export default {
 		{ api: 'read_csv' },
 		{ api: 'DataFrame.merge' },
 		{ api: 'DataFrame.dtypes' },
+		{ api: 'DataFrame.fillna' },
 		{ api: 'DataFrame.shape' }
 	],
 	related: ['combining/merge', 'combining/merge-validate', 'cleaning/missing']

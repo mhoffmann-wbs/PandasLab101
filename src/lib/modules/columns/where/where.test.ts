@@ -55,4 +55,20 @@ describe.skipIf(!hasVenvPython())('columns/where', () => {
 			).trim()
 		).toBe("{'ok': 22, 'warm': 7, 'glitch': 1}");
 	});
+
+	it('cap: mask(temp > 30, 30) writes 30.0 at row 23; maxima 30.0 / 26.8; means 23.03 / 22.97 / 22.72; where(temp <= 30, 30) also fills the NaN', () => {
+		const cap = runSnippet(examples.cap).trim().split('\n');
+		expect(cap).toEqual(['30.0 nan', '30.0 26.8', '23.03 22.97 22.72', '30.0']);
+	});
+});
+
+describe.skipIf(!hasVenvPython())('columns/where: SQL comparison (np.where ↔ CASE)', () => {
+	it('8 readings are warm; Plato at label 26 (NaN) becomes ok', () => {
+		const out = runSnippet(String.raw`import numpy as np
+import pandas as pd
+readings = pd.read_csv("readings.csv")
+status = np.where(readings["temp_c"] > 25, "warm", "ok")
+print((status == "warm").sum(), status[26], readings.loc[26, "module_id"], readings["temp_c"].isna()[26])`);
+		expect(out.trim()).toBe('8 ok PLA True');
+	});
 });

@@ -62,6 +62,28 @@ as_index=False)["kg"].sum()`. Is it equal to `per_grade.reset_index()`?
 
 </TryThis>
 
+## Spread one key across the columns
+
+A table with a row for every combination is long. For a report you often want it wide: one row per
+planting and one column per grade. That is a different topic, reshaping, covered in chapter 8; here
+is a preview with <DocLink api="Series.unstack" />. It takes the innermost index level and turns its
+values into columns:
+
+<PythonPanel code={examples.wide} />
+
+The outer level, `planting_id`, stays the index; the inner level, `grade`, becomes the columns `A`,
+`B` and `C`. The table has 8 rows and 3 columns, which makes 24 cells for 13 groups. The 11
+combinations that never occurred are `NaN`: planting 5, for example, delivered only a B.
+
+<TryThis>
+
+- Add `fill_value=0` to `unstack()`. Where did the `NaN` cells go?
+- Name several results for two keys at once:
+  `harvests.groupby(["planting_id", "grade"]).agg(total=("kg", "sum"), n=("kg", "size"))`. For
+  planting 3 and grade A, what are the total and the count?
+
+</TryThis>
+
 <SqlCompare pair={sql.grades}>
 
 `GROUP BY planting_id, grade` is the list of keys, and `SUM(kg)` the aggregation. SQL has no index,
@@ -73,4 +95,4 @@ row for planting 8 with grade `NULL`. pandas drops missing keys by default (`dro
 
 **Takeaway:** `groupby(["a", "b"])` makes one group per combination of keys that occurs and
 returns a result with a MultiIndex, sorted by `a`, then `b`. `reset_index()` or `as_index=False`
-turns the keys back into columns. Rows with a missing key belong to no group.
+turns the keys back into columns, and `unstack()` spreads the last key across the columns. Rows with a missing key belong to no group.

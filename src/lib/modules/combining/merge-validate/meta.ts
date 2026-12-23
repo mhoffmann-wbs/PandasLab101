@@ -17,7 +17,9 @@ export default {
 		{ api: 'errors.MergeError' },
 		{ api: 'DataFrame.groupby' },
 		{ api: 'api.typing.SeriesGroupBy.mean' },
-		{ api: 'Series.reset_index' }
+		{ api: 'Series.reset_index' },
+		{ api: 'Series.duplicated' },
+		{ api: 'Series.sum' }
 	],
 	related: ['combining/merge', 'combining/merge-how', 'cleaning/duplicates']
 } satisfies ModuleMetaInput;

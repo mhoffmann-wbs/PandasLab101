@@ -266,74 +266,37 @@ index_col=…)`; comparisons with a date string; `.dt` (`year` … `minute`, `da
 - [x] GitHub repo + Pages: https://github.com/mhoffmann-wbs/PandasLab101, live at
       https://mhoffmann-wbs.github.io/PandasLab101/ (deployed by `.github/workflows/deploy.yml` on every push to `main`)
 
+### Phase 10 – Second examples from the backlog ✅ (2026-12-23)
+
+Rule used: per module the strongest idea became a `## …` section with its own Python panel (after the main
+`<TryThis>`, before the SQL box), small ideas became pinned TryThis bullets, and ideas the module already showed,
+that would spoil a later chapter, or that the data can't show honestly were dropped. Every new claim is pinned in
+the module test against real pandas.
+
+- [x] Sections in 34 modules of chapters 0–8 (e.g. `frames/series` a Series from a dict, `reading/inspect` a
+      skewed column, `columns/where` capping and the `where(temp <= 30, 30)` NaN trap, `cleaning/dropna-fillna`
+      `interpolate`, `groupby/describe`, `combining/merge-validate` the six-times sum, `reshaping/pivot` the
+      Kepler week as a grid). TryThis bullets only: `cleaning/missing`, `cleaning/rename-drop`,
+      `columns/arithmetic`, `columns/assign`, `groupby/filter`, `reading/read-csv`, `sorting/nlargest`;
+      `selecting/columns` unchanged (it already showed `rota.shift` vs `rota["shift"]`)
+- [x] Dropped on purpose: `na_values` for `-999` (no Selene file has a sentinel), kg per plant before chapter 7,
+      the lowercase sort key (all names are capitalised; a surname key instead), `readings` by module and time
+      (already in that order), `diff(axis=1)` across modules (alphabetical neighbours mean nothing),
+      `pd.Grouper` before chapter 9, `unstack(fill_value=0).astype(int)` (cuts kg decimals), suffixes `_x`/`_y`
+      (no natural clash in the data)
+- [x] Missions `selecting-warm-audit` (labels count, `index: true`) and `columns-morning-log` (`crew_log` with
+      `.str.contains`, the `" C"` trap that also matches `CO2`); claims pinned in `missions.test.ts`
+- [x] Second SQL pairs: `str.contains(case=False)` ↔ `ILIKE`/`LIKE` (new dialect note `like`), `np.where` ↔
+      `CASE … ELSE` (NaN lands in the else branch on both sides), `rank(method="dense")` ↔ `DENSE_RANK()`,
+      `describe`'s count/mean/min/max ↔ aggregates
+- [x] `registry.test.ts` lists every missing docs link at once instead of stopping at the first
+- [x] a11y: the full audit (174 pages, light/dark/SQL) had been passing only because a sibling session drove the
+      same Chrome; `a11y-audit.mjs` now takes `CDP_PORT`. Real findings fixed: the static code `<pre>` of
+      `PythonPanel` and `SqlCompare` no longer carry `role="region"` with one shared label (landmark-unique on
+      every page with two panels), and German hyphenation no longer splits highlighted code (`hyphens: auto`
+      on the root only). Known: two run outputs on one page share the label "Output" (only after Run)
+
 ## Additional examples (backlog)
 
-- `selecting/boolean-masks`: a mask on text (`module_id == "KEP"`) and the KEP CO₂ gap with `notna()`; a mask
-  from another table's values (`isin`, later chapter)
-- `reading/read-csv`: `na_values` for a sensor that writes `-999` instead of leaving the field empty; `dtype={"co2_ppm": "Int64"}` keeps whole numbers with a gap
-- `frames/series`: a Series from a dict (keys become the index, e.g. module id → area); `co2_ppm` and how one
-  dropout makes a whole-number column `float64`
-- `frames/dataframe`: `crops.dtypes` with the strawberry NaN in `days_to_harvest`
-- `frames/creating`: a DataFrame from a list of row dicts; overriding the inferred dtype (`dtype=`, `astype`)
-- `reading/inspect`: `harvests.info()` / `describe()` (grade 14 non-null, `kg` skewed by the 41.0 outlier);
-  `describe(include="all")` on `crew`
-- `reading/value-counts`: `crew["role"]` (two ties); `shipments["arrived"].value_counts(dropna=False)` with NaN
-  on top, plus `normalize`
-- `reading/read-csv-options`: `nrows` / `skiprows` to peek at a big file; `earth_manifest.csv` with
-  `skipinitialspace` and `na_values` as a bridge to the cleaning chapter
-- `selecting/columns`: `rota.shift` (a method) vs `rota["shift"]` (the column) as the main example
-- `selecting/combining-masks`: the ARI heater glitch `(module_id == "ARI") & (temp_c > 30)`; `^`; the trap
-  `warm & readings["humidity_pct"] < 70`
-- `selecting/isin-between`: `isin([float("nan")])` matches the NaN row (unlike a comparison); `between` on
-  `harvests["kg"]`
-- `selecting/loc-iloc`: a list of labels `.loc[[5, 2, 9]]`; a column slice `.loc[:, "taken_at":"humidity_pct"]`;
-  `set_index("module_id").loc["KEP"]` (a text index)
-- `selecting/query`: `crops.query("temp_min_c <= 20 and temp_max_c >= 25")`; `@variable` as the main example
-- `columns/arithmetic`: `co2_ppm / 10_000` as percent; kg per plant once `harvests` is merged with `plantings`
-- `columns/assign`: a second column built from the first in one chained `assign`; `assign` after `query`
-- `columns/where`: capping with `temp.where(temp <= 30, 30)`; nested `np.where` for three labels as the main example
-- `columns/str-methods`: `.str.extract(r"(\d+\.\d) C")` pulls temperatures out of `crew_log`
-- `columns/map-apply`: `map` with a Series as lookup table (indexed by `module_id`); `apply(axis=1)` and why it is slow
-- `cleaning/missing`: `readings.isna().mean()` as a share per column; `na_values` for a sensor's `-999`
-- `cleaning/dropna-fillna`: `interpolate()` / `ffill(limit=2)` on `readings_week`; per-module fill with
-  `groupby(...).transform("mean")` (after chapter 6)
-- `cleaning/coerce`: `Qty` normalised to kg via `str.extract` into number and unit (`80g` → 0.08)
-- `cleaning/duplicates`: `sort_values("kg").drop_duplicates("planting_id", keep="last")` keeps each planting's
-  biggest harvest; a `duplicated(keep=False)` audit before deleting
-- `cleaning/rename-drop`: `rename(columns=str.lower)` (a function); `add_prefix` / `set_axis`
-- `sorting/sort-values`: `key=lambda s: s.str.lower()` on `crew["name"]`; `readings` by `module_id` and `taken_at`
-- `sorting/nlargest`: `nlargest(2, ["kg", "harvest_id"])` breaks the tie with a second column; top harvest per
-  planting with groupby (chapter 6)
-- `sorting/rank`: rank within groups with `groupby(...)["kg"].rank()`; `rank(method="first") == 1`
-- `sorting/sort-index`: `reset_index()` after a groupby aggregate; `sort_index(axis=1)`
-- Missions: one per chapter 6–11 as those chapters land; a mission on `loc` with `index: true` (row labels
-  matter); a `crew_log` mission with `.str.contains`
-- SQL comparisons: `str-methods` with `LIKE` / `ILIKE` for `str.contains`; `where` with `np.where` ↔ `CASE … ELSE`;
-  `rank` with `DENSE_RANK()`;
-  `inspect` with `describe()` ↔ `COUNT`/`AVG`/`MIN`/`MAX`
-- `groupby/split-apply-combine`: `harvests.merge(plantings).groupby("module_id")["kg"].sum()` (after chapter 7);
-  `groupby(...).describe()` for a quick overview per group
-- `groupby/agg`: a custom function in named aggregation (`("temp_c", lambda s: s.max() - s.min())`); `agg` on
-  `harvests` by grade; `agg(["mean", "std"])` on several columns (column MultiIndex) and flattening it
-- `groupby/size-count`: `1 - count() / size()` as the share of missing values per column; `value_counts()` vs
-  `groupby().size()` (same counts, other order and type); `nunique()` per group
-- `groupby/transform`: a z-score per module (`transform("std")`); share of the group total (`kg / transform("sum")`);
-  `fillna(g.transform("mean"))` repairs Plato's dropout with its module mean
-- `groupby/filter`: `g["grade"].isna().any()` (plantings with an ungraded harvest); a filter on the group mean
-- `groupby/multiple-keys`: `unstack()` to a planting × grade table (chapter 8); named aggregation on two keys
-- `combining/merge`: chain with `crops` for kg per species; `left_on`/`right_on`; suffixes `_x`/`_y`
-- `combining/merge-how`: crew/rota left join with `fillna("off")`; right vs left with the tables swapped; an anti-join
-  via `_merge`
-- `combining/merge-validate`: `validate` together with `indicator`; finding duplicate keys with
-  `duplicated(keep=False)`/`value_counts`; a sum six times too high after the explosion
-- `combining/concat`: `keys=` for a MultiIndex of sources; `axis=1`; `join="inner"`; a list comprehension over many
-  files
-- `combining/join`: a list of lookup tables; `how="inner"`/`"outer"`; `validate="m:1"`
-- `reshaping/melt`: `ignore_index=False` (the crew row repeats); the day as an ordered `Categorical` (mon…sun) so
-  sorting follows the week; melt then `groupby` (shifts per crew member)
-- `reshaping/pivot`: `reindex`/column list to restore mon…sun; a list for `values=`; `pivot` then `diff(axis=1)` to
-  compare modules; `readings_week` as a daily heatmap
-- `reshaping/pivot-table`: `aggfunc` as a list or dict (column MultiIndex); `margins=True` with `margins_name`;
-  several `index` keys; `crosstab(normalize="index")`; `pd.Grouper` for months
-- `reshaping/stack-unstack`: `unstack(0)`; a three-level MultiIndex; `reset_index()` + `rename_axis(columns=None)`
-  for a flat report; `unstack(fill_value=0).astype(int)`; a duplicate index pair raises ValueError
+_(Ideas for further examples inside existing modules go here. Empty: everything from the first backlog is done or
+dropped above.)_

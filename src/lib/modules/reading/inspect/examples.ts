@@ -9,5 +9,11 @@ print(readings.tail(3))
 print()
 readings.info()
 print()
-print(readings.describe())`
+print(readings.describe())`,
+	skew: String.raw`import pandas as pd
+
+harvests = pd.read_csv("harvests.csv")
+harvests.info()
+print()
+print(harvests.describe())`
 };

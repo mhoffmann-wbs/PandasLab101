@@ -13,7 +13,10 @@ export default {
 		{ api: 'DataFrame.dtypes' },
 		{ api: 'Series.isna' },
 		{ guide: 'io' },
-		{ guide: 'missing_data' }
+		{ guide: 'missing_data' },
+		{ api: 'DataFrame.columns' },
+		{ api: 'DataFrame.shape' },
+		{ api: 'Index.tolist' }
 	],
 	related: ['reading/read-csv', 'reading/inspect']
 } satisfies ModuleMetaInput;

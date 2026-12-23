@@ -45,6 +45,24 @@ The fix for the temperature story: reduce `readings` to one row per module first
 result back into a table with <DocLink api="Series.reset_index" />, and then merge many-to-one.
 The result has 10 rows again, one per planting.
 
+## Notice it by the numbers
+
+The harvest total is the number to guard. Merge the 15 harvests with their plantings (many-to-one) and
+`kg` still adds up to 146.6. Now merge on `module_id` with `readings`, which has six rows per module,
+and every harvest is repeated six times:
+
+<PythonPanel code={examples.total} />
+
+Things to notice:
+
+- The merge runs without an error: 15 rows become 90, and the sum is 879.6 kg, six times too high.
+  No `NaN`, no warning. Only a total that doesn't match the source table gives it away.
+- Look at the keys before you merge. <DocLink api="Series.duplicated" /> with `keep=False` marks every
+  row whose key occurs more than once, not only the later ones. In `readings`, all 30 rows are marked
+  and `is_unique` is `False`: not a key you can look up in.
+- `validate` and `indicator=True` work together. `validate` stops a wrong relationship, and `_merge`
+  then confirms that every row found its partner.
+
 <TryThis>
 
 - Change the first merge to `validate="many_to_one"`. Which error do you get, and which side has

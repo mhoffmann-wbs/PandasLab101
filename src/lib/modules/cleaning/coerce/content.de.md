@@ -63,6 +63,22 @@ subtrahieren und gruppieren kannst.
 
 </TryThis>
 
+## Einheiten im Text
+
+Die erste `str.extract`-Aufgabe hat `80g` als 80 gelesen, und das ist falsch: Die Einheit entscheidet,
+was die Zahl bedeutet. Hol Zahl und Einheit **getrennt** mit zwei Gruppen heraus und rechne dann nach der
+Einheit um. Das Muster `r"([\d.]+)\s*([a-zA-Z]+)"` nimmt Ziffern und Punkte, optionale Leerzeichen und
+dann Buchstaben. Bei zwei Gruppen liefert <DocLink api="Series.str.extract" /> eine Tabelle mit zwei
+Spalten. Teile die Zahl durch 1 bei `kg` und durch 1000 bei `g`, wobei <DocLink api="Series.map" /> den
+Teiler aus der Einheit nachschlägt.
+
+<PythonPanel code={examples.units} />
+
+`80g` wird zu 0.08 kg, `25 kg` bleibt 25.0. `200 pcs` hat eine Zahl, aber seine Einheit steht nicht im
+Dict, also liefert `map` `NaN` und die Division ebenfalls: Stück sind keine Kilogramm, und `NaN` ist die
+richtige Antwort. `unknown` hat gar keine Ziffern, beide Gruppen sind `NaN`. Nur bei 2 von 7 Zeilen
+fehlt das Gewicht, nicht bei 3, und die Gewichte ergeben zusammen 32.08 kg (`sum` überspringt `NaN`).
+
 **Fazit:** `to_numeric` und `to_datetime` brechen beim ersten schlechten Wert ab. `errors="coerce"`
 macht schlechte Werte stattdessen zu `NaN` / `NaT`, zähle also die neuen Lücken, um zu sehen, was du
 verloren hast. Bei Datumswerten in mehreren Formaten nimm `format="mixed"` und achte auf

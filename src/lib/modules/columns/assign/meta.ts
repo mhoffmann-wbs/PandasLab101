@@ -11,7 +11,8 @@ export default {
 		{ api: 'DataFrame.assign' },
 		{ api: 'read_csv' },
 		{ api: 'DataFrame.head' },
-		{ api: 'DataFrame.columns' }
+		{ api: 'DataFrame.columns' },
+		{ api: 'DataFrame.query' }
 	],
 	related: ['columns/arithmetic', 'columns/where']
 } satisfies ModuleMetaInput;

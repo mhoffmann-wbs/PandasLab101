@@ -78,6 +78,30 @@ describe.skipIf(!hasVenvPython())('selecting/isin-between', () => {
 		).toBe('[14, 16, 24, 25, 27, 28, 29]');
 	});
 
+	it('NaN: == finds 0, isin([nan]) finds 1 (label 26, PLA 06:20); mixed list finds 20.8 too', () => {
+		const n = runSnippet(examples.nan).split('\n');
+		expect(n[0]).toBe('0');
+		expect(n[1]).toBe('1');
+		expect(n.slice(2).join('\n')).toMatch(
+			/\n?26\s+27\s+PLA\s+2041-03-14 06:20:00\s+NaN\s+NaN\s+823\.0/
+		);
+		expect(
+			runSnippet(
+				`${examples.nan}\nprint("---")\nprint(readings[temp.isin([20.8, float("nan")])].index.tolist())`
+			)
+				.split('---\n')[1]
+				.trim()
+		).toBe('[25, 26, 27]');
+	});
+
+	it('TryThis: harvests outside 1 to 15 kg are 41.0 and 22.5', () => {
+		expect(
+			runSnippet(
+				'import pandas as pd\nharvests = pd.read_csv("harvests.csv")\nx = harvests[~harvests["kg"].between(1, 15)]\nprint(x.index.tolist(), x["kg"].tolist())'
+			).trim()
+		).toBe('[5, 11] [41.0, 22.5]');
+	});
+
 	it('TryThis: a plain string raises TypeError', () => {
 		expect(err('readings["module_id"].isin("KEP")')).toMatch(
 			/^TypeError only list-like objects are allowed/

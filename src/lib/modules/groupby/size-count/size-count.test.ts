@@ -97,4 +97,41 @@ describe('groupby/size-count: SQL', () => {
 			]);
 		}
 	);
+
+	describe('share missing', () => {
+		const mout = runSnippet(examples.missing);
+		const mrun = (extra: string) =>
+			runSnippet(`import pandas as pd\nharvests = pd.read_csv("harvests.csv")\n${extra}`).trim();
+
+		it('PLA lacks 0.167 of temp_c and humidity_pct, KEP 0.167 of co2_ppm, all else 0.0', () => {
+			const rows = mout
+				.trim()
+				.split('\n')
+				.slice(2)
+				.map((r) => r.trim().split(/\s+/));
+			expect(rows).toEqual([
+				['ARI', '0.000', '0.000', '0.000'],
+				['COP', '0.000', '0.000', '0.000'],
+				['KEP', '0.000', '0.000', '0.167'],
+				['PLA', '0.167', '0.167', '0.000'],
+				['TYC', '0.000', '0.000', '0.000']
+			]);
+		});
+
+		it('TryThis: value_counts and size give 7, 5, 2; names count / none; orders agree here', () => {
+			expect(
+				mrun(
+					'v = harvests["grade"].value_counts()\ns = harvests.groupby("grade").size()\nprint(v.tolist(), s.tolist(), v.index.tolist() == s.index.tolist(), v.name, s.name)'
+				)
+			).toBe('[7, 5, 2] [7, 5, 2] True count None');
+		});
+
+		it('TryThis: nunique per planting: planting 8 is 1, with dropna=False 2', () => {
+			expect(
+				mrun(
+					'g = harvests.groupby("planting_id")["grade"]\nprint(g.nunique()[8], g.nunique(dropna=False)[8])'
+				)
+			).toBe('1 2');
+		});
+	});
 });

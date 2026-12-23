@@ -68,10 +68,29 @@ reading the tables with <DocLink api="read_csv" />, this is the pattern for find
 - Keep everyone: `crew.merge(rota, on="crew_id", how="outer", indicator=True)` (load `crew` and
   `rota` with `pd.read_csv`). The commander, crew_id 1, has no row in the rota, so that row is
   `left_only`.
+- Swap the tables: `rota.merge(crew, on="crew_id", how="right")` has the same rows as
+  `crew.merge(rota, on="crew_id", how="left")`; only the column order differs (the rota's columns come first).
 - Which crop was never planted? `crops.merge(plantings, on="crop_id", how="left")` has 11 rows;
   the spinach row (crop 4) has `NaN` in `planting_id`, and that column is now `float64`.
 
 </TryThis>
+
+## A rota without gaps
+
+Who works where this week? `crew` lists everyone, `rota` only the people with shifts. A left merge
+keeps the whole crew. The commander has no rota row, so all of her rota columns are `NaN`, exactly like the
+days off, which are empty in `rota`. <DocLink api="DataFrame.fillna" /> turns both into the same word:
+
+<PythonPanel code={examples.rota} />
+
+Things to notice:
+
+- The result has 6 rows, one per crew member. The left table decides who is there; `rota` has only 5 rows.
+- Before `fillna`, `NaN` meant two things: "no rota row at all" (the commander) and "day off" (a gap in a
+  row that exists). After it, both read `off`. If you need to tell them apart, do it before filling, for
+  example with `indicator=True`.
+- `fillna("off")` filled every column, `shift` too. To fill only the weekdays, pass a dict
+  with the columns you want: `fillna({"mon": "off", ...})`.
 
 <SqlCompare pair={sql.left}>
 

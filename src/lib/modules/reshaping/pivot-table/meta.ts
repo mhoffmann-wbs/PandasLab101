@@ -16,7 +16,11 @@ export default {
 		{ api: 'DataFrame.pivot_table' },
 		{ api: 'pivot_table' },
 		{ api: 'crosstab' },
-		{ api: 'DataFrame.dtypes' }
+		{ api: 'DataFrame.dtypes' },
+		{ api: 'DataFrame.merge' },
+		{ api: 'DataFrame.columns' },
+		{ api: 'Series.round' },
+		{ api: 'Series.sum' }
 	],
 	related: ['reshaping/pivot', 'groupby/multiple-keys', 'cleaning/missing']
 } satisfies ModuleMetaInput;

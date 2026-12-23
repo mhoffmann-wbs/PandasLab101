@@ -60,6 +60,28 @@ describe.skipIf(!hasVenvPython())('selecting/boolean-masks', () => {
 		).toBe('14 False');
 	});
 
+	it('text and gaps: Kepler has 6 readings, one NaN CO2 (label 16), float64; 29 have CO2', () => {
+		const t = runSnippet(examples.text).split('\n\n');
+		expect(t[0]).toMatch(
+			/12\s+745\.0\n13\s+743\.0\n14\s+739\.0\n15\s+790\.0\n16\s+NaN\n17\s+780\.0/
+		);
+		expect(t[0]).toContain('Name: co2_ppm, dtype: float64');
+		const rows = t[1].trim().split('\n').slice(1, -1);
+		expect(rows).toHaveLength(1);
+		expect(rows[0]).toContain('KEP  2041-03-14 06:40:00');
+		expect(t[1].trim().split('\n').at(-1)).toBe('29');
+	});
+
+	it('TryThis: == NaN matches no row', () => {
+		expect(
+			runSnippet(
+				`${examples.text}\nprint("---")\nprint(len(readings[readings["co2_ppm"] == float("nan")]))`
+			)
+				.split('---\n')[1]
+				.trim()
+		).toBe('0');
+	});
+
 	it('TryThis: Plato has six readings', () => {
 		expect(run('print(len(readings[readings["module_id"] == "PLA"]))').trim()).toBe('6');
 	});

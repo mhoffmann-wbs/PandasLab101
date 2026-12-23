@@ -55,6 +55,23 @@ Plato nur 16.3 kg.
 
 </TryThis>
 
+## Schlüssel mit unterschiedlichen Namen
+
+Oft heißt die Schlüsselspalte auf beiden Seiten anders. Das Crew-Log speichert den Autor als Text
+(`author`), `crew` nennt denselben Text `name`. Sag es <DocLink api="DataFrame.merge" /> mit `left_on` und
+`right_on`:
+
+<PythonPanel code={examples.names} />
+
+Das fällt auf:
+
+- Das Log hat 6 Einträge und jeder Autor steht in `crew`, das Ergebnis hat also 6 Zeilen, in der
+  Reihenfolge des Logs.
+- Beide Schlüsselspalten bleiben: `author` und `name` enthalten denselben Text. Nur mit `on=` fasst pandas
+  sie zu einer Spalte zusammen. Wirf eine davon weg, wenn du nicht beide brauchst.
+- Priya Nair hat zwei Einträge geschrieben, und beide bekommen ihre Zeile aus `crew`: der Many-to-one-Fall
+  von oben.
+
 <SqlCompare pair={sql.harvests}>
 
 `merge` ist `JOIN`, und `on=` ist die `ON`-Bedingung. Beide sind standardmäßig inner: Nur Zeilen mit
@@ -66,4 +83,5 @@ die Ernte-Spalten und die übrigen Pflanzungs-Spalten (den Schlüssel nur einmal
 
 **Fazit:** `left.merge(right, on="key")` hängt an jede Zeile von `left` die passende Zeile von `right`.
 Das Ergebnis hat die linken Spalten, dann die übrigen rechten, den Schlüssel einmal und einen neuen
-Index. Zeilen ohne Partner auf der anderen Seite fallen standardmäßig weg.
+Index. Zeilen ohne Partner auf der anderen Seite fallen standardmäßig weg. Heißen die Schlüsselspalten verschieden, nimm
+`left_on=` und `right_on=`.

@@ -85,6 +85,32 @@ is lost, because `pivot` sorts the labels. Select the columns in the order you w
 
 </TryThis>
 
+## A week as a grid
+
+`pivot` also shapes a table into a calendar. `readings_week` has one row per module and hour. Take Kepler's rows,
+cut the date and the hour out of the `taken_at` text with <DocLink api="Series.str" />, and pivot
+the day to the rows and the hour to the columns:
+
+<PythonPanel code={examples.grid} />
+
+Things to notice:
+
+- 7 days by 24 hours, 168 cells for Kepler's 165 readings: the table is a **grid** you can scan by
+  eye or hand to a heatmap.
+- The 3 empty cells are the logger gap. Kepler was offline on 11 March from 13:00 to 15:00: there are no
+  rows for these hours, and `pivot` turns every missing pair into `NaN`. In the long table the gap is
+  invisible; in the grid it stands out.
+- The hours are text (`"00"` to `"23"`), so they sort right and `"12":"16"` slices a range of columns.
+
+<TryThis>
+
+- Build the same grid for `"ARI"`. Which day has a maximum of 33.1? `grid.max(axis=1)` shows it: 12 March, the
+  heater spike, in the column `"03"`.
+- Pass a list, `values=["temp_c", "humidity_pct"]`, and the columns get two levels: the value name on top,
+  the hour below.
+
+</TryThis>
+
 <SqlCompare pair={sql.wide}>
 
 SQL has no `PIVOT` in PostgreSQL or SQLite. The standard way is **conditional aggregation**: one

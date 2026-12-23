@@ -60,6 +60,35 @@ braucht.
 
 </TryThis>
 
+## Deine eigene Funktion
+
+Die Funktion im Tupel muss kein Name aus pandas sein. Jede Funktion, die eine Series nimmt und eine
+Zahl zurückgibt, geht, du kannst die Kennzahl also selbst schreiben. Das Klimateam will die
+**Spannweite** jedes Moduls, höchste minus niedrigste Temperatur, um Sensoren zu finden, die
+ausschlagen:
+
+<PythonPanel code={examples.spread} />
+
+pandas ruft die Funktion einmal pro Gruppe auf und übergibt ihr `temp_c` dieser Gruppe als Series;
+`s.max() - s.min()` ist also die Spannweite eines Moduls. Aristarchus sticht mit 6.2 °C heraus, wegen
+des Heizungs-Glitchs; jedes andere Modul bleibt bei höchstens 1.1 °C. Für einen Einzeiler nimmst du
+ein `lambda`, für einen Namen oder mehr Zeilen eine `def`-Funktion.
+
+<TryThis>
+
+- Gruppiere die Ernten nach Klasse:
+  `harvests.groupby("grade").agg(total=("kg", "sum"), n=("kg", "size"), biggest=("kg", "max"))`
+  (lade sie mit `pd.read_csv("harvests.csv")`). Klasse A hat 7 Ernten und 45.5 kg insgesamt, B hat
+  5 und 85.9, C hat 2 und 13.3.
+- Aggregiere zwei Spalten mit zwei Funktionen: `by_module[["temp_c", "humidity_pct"]].agg(["mean", "std"])`.
+  Die Spalten sind jetzt ein zweistufiger Index, `("temp_c", "mean")` und so weiter: 4 Spalten.
+  Mit `report.columns = ["_".join(c) for c in report.columns]` machst du ihn flach und bekommst
+  `temp_c_mean`, `temp_c_std`, `humidity_pct_mean` und `humidity_pct_std`.
+- Steck ein Lambda in eine Liste, `by_module["temp_c"].agg(["mean", lambda s: s.max() - s.min()])`:
+  Die Spalte heißt dann `<lambda_0>`. Bei der benannten Aggregation wählst du den Namen selbst.
+
+</TryThis>
+
 <SqlCompare pair={sql.report}>
 
 In SQL ist jede Aggregation ein weiterer Ausdruck in der `SELECT`-Liste, und der Alias nach `AS`
@@ -72,4 +101,5 @@ Reihenfolge, die pandas von sich aus liefert.
 **Fazit:** `df.groupby("key").agg(name=("col", "func"), ...)` berechnet mehrere Aggregationen auf
 einmal und liefert einen DataFrame, dessen Index die Gruppenschlüssel sind, mit einer Spalte pro
 Schlüsselwort. Listen und Dicts von Funktionen gehen auch, aber die benannte Aggregation benennt die
-Ergebnisse so, wie du sie willst.
+Ergebnisse so, wie du sie willst. Die Funktion darf auch deine eigene sein: Sie bekommt die Spalte jeder
+Gruppe als Series und gibt eine Zahl zurück.

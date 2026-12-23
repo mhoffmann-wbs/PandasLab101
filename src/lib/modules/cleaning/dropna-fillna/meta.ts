@@ -19,7 +19,8 @@ export default {
 		{ api: 'DataFrame.loc' },
 		{ api: 'Series.isna' },
 		{ api: 'Series.sum' },
-		{ guide: 'missing_data' }
+		{ guide: 'missing_data' },
+		{ api: 'Series.interpolate' }
 	],
 	related: ['cleaning/missing', 'cleaning/coerce']
 } satisfies ModuleMetaInput;

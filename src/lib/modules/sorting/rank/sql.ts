@@ -6,5 +6,9 @@ export default {
 	place: {
 		pandas: String.raw`harvests.assign(place=harvests["kg"].rank(method="min", ascending=False))[["harvest_id", "kg", "place"]]`,
 		sql: 'SELECT harvest_id, kg, RANK() OVER (ORDER BY kg DESC) AS place\nFROM harvests;'
+	},
+	dense: {
+		pandas: String.raw`harvests.assign(place=harvests["kg"].rank(method="dense", ascending=False))[["harvest_id", "kg", "place"]]`,
+		sql: 'SELECT harvest_id, kg, DENSE_RANK() OVER (ORDER BY kg DESC) AS place\nFROM harvests;'
 	}
 } satisfies Record<string, SqlPair>;

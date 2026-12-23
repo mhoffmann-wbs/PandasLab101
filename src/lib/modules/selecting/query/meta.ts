@@ -11,7 +11,8 @@ export default {
 		{ guide: 'indexing' },
 		{ api: 'read_csv' },
 		{ api: 'DataFrame.query' },
-		{ api: 'Series.isin' }
+		{ api: 'Series.isin' },
+		{ api: 'DataFrame.equals' }
 	],
 	related: ['selecting/boolean-masks', 'selecting/combining-masks', 'selecting/isin-between']
 } satisfies ModuleMetaInput;

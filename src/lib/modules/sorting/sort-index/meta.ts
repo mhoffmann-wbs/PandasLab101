@@ -16,7 +16,11 @@ export default {
 		{ api: 'Series.sort_index' },
 		{ api: 'DataFrame.reset_index' },
 		{ api: 'DataFrame.nlargest' },
-		{ api: 'Series.value_counts' }
+		{ api: 'Series.value_counts' },
+		{ api: 'DataFrame.groupby' },
+		{ api: 'DataFrame.columns' },
+		{ api: 'DataFrame.head' },
+		{ api: 'Index.tolist' }
 	],
 	related: ['sorting/sort-values', 'reading/value-counts']
 } satisfies ModuleMetaInput;

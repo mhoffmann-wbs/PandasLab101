@@ -14,5 +14,13 @@ print(clean.drop_duplicates())
 print()
 first = harvests.drop_duplicates(subset="planting_id")
 print(len(harvests), "->", len(first))
-print(first["harvest_id"])`
+print(first["harvest_id"])`,
+	biggest: String.raw`import pandas as pd
+
+harvests = pd.read_csv("harvests.csv")
+twins = harvests[harvests.duplicated("planting_id", keep=False)]
+print(len(twins), "of", len(harvests), "harvests share a planting")
+print()
+biggest = harvests.sort_values(["kg", "harvest_id"]).drop_duplicates("planting_id", keep="last")
+print(biggest.sort_values("planting_id")[["planting_id", "harvest_id", "kg"]])`
 };

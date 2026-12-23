@@ -57,15 +57,48 @@ rows (0 to 1, the percentile) instead of a count.
 
 </TryThis>
 
+## Places within a group
+
+A place across the whole table is not always what you want. Which is the biggest harvest of each
+planting? That needs a place that starts again at 1 for every planting. The grouping itself
+(<DocLink api="DataFrame.groupby" />) is the topic of the next chapter; here it is a preview. The
+only new thing is that `rank` runs inside each group:
+
+<PythonPanel code={examples.inPlanting} />
+
+The first table is planting 3 with its three harvests: 9.6 kg is place 1, and the two 8.4 kg
+harvests, 4 and 11, get 2 and 3. They tie, and `method="first"` gives each a place of its own. The
+second table keeps the rows with place 1: one harvest per planting, eight rows in all. With
+`method="min"` a tie for first place would put two rows into this table; `"first"` always leaves
+exactly one.
+
+<TryThis>
+
+- Change `method="first"` to `method="min"` and compare the places of planting 3. What do harvests
+  4 and 11 get now?
+- Use `ascending=True` and filter for place 1: you get the smallest harvest per planting. How many
+  of the eight are harvest 14?
+
+</TryThis>
+
 <SqlCompare pair={sql.place}>
 
 Ranking is a window function in SQL: `RANK() OVER (ORDER BY kg DESC)`. `RANK()` is
 `method="min"`: harvests 4 and 11 both weigh 8.4 kg and share place 6, and the next one is 8.
-`DENSE_RANK()` is `method="dense"`, `ROW_NUMBER()` is close to `method="first"`. pandas' default,
-`method="average"`, has no window function.
+`ROW_NUMBER()` is close to `method="first"`. pandas' default, `method="average"`, has no window
+function.
+
+</SqlCompare>
+
+<SqlCompare pair={sql.dense}>
+
+`DENSE_RANK()` is `method="dense"`: the two 8.4 kg harvests still share place 6, but the next
+harvest gets 7, not 8. No place is skipped, so the places count the distinct weights. One difference
+in type: SQL returns whole numbers, pandas returns `6.0`, `7.0`, … as floats, as every `rank` does.
 
 </SqlCompare>
 
 **Takeaway:** `rank` turns values into places, as floats and in the original row order. `method`
 decides what tied values get, `ascending=False` makes the largest value first, and `NaN` stays `NaN`
-unless you set `na_option`.
+unless you set `na_option`. Inside a `groupby`, the places start again
+for every group.

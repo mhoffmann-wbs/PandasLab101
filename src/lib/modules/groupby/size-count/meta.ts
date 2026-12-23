@@ -16,7 +16,10 @@ export default {
 		{ api: 'DataFrame.groupby' },
 		{ api: 'api.typing.DataFrameGroupBy.size' },
 		{ api: 'api.typing.DataFrameGroupBy.count' },
-		{ api: 'api.typing.SeriesGroupBy.count' }
+		{ api: 'api.typing.SeriesGroupBy.count' },
+		{ api: 'DataFrame.div' },
+		{ api: 'api.typing.SeriesGroupBy.nunique' },
+		{ api: 'DataFrame.round' }
 	],
 	related: ['groupby/split-apply-combine', 'reading/value-counts', 'cleaning/missing']
 } satisfies ModuleMetaInput;

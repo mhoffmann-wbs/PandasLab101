@@ -18,5 +18,18 @@ trays = pd.DataFrame({
 })
 print(trays)
 print(trays.dtypes)
-print(trays.shape)`
+print(trays.shape)`,
+	rows: String.raw`import pandas as pd
+
+rows = [
+    {"tray_id": 101, "crop": "spinach", "seeds": 40},
+    {"tray_id": 102, "crop": "lettuce", "seeds": 25, "germ_rate": 0.85},
+    {"tray_id": 103, "crop": "basil", "seeds": 60, "germ_rate": 0.9},
+]
+trays = pd.DataFrame(rows)
+print(trays)
+print(trays.dtypes)
+
+trays = trays.astype({"tray_id": "str"})
+print(trays.dtypes)`
 };

@@ -52,6 +52,8 @@ Ausrichtung steht im Guide <DocLink guide="basics" />.
 - Führe `pd.Series([0.5, 1.5, 2.5, 3.5]).round()` aus. Du bekommst 0, 2, 2, 4 und nicht 1, 2, 3, 4:
   NumPy rundet einen Gleichstand zur nächsten geraden Zahl.
 - Probiere `plantings["plants"] // 2`. Welchen dtype bekommst du?
+- Rechne CO2 von ppm in Prozent um mit `readings["co2_ppm"] / 10_000`. Der erste Wert ist 0.0832, und
+  Zeile 16, Keplers fehlendes CO2, bleibt `NaN`.
 
 </TryThis>
 

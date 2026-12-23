@@ -54,8 +54,23 @@ reading of 21.9 °C.
   needs no extra brackets, because each side is a method call. Which labels
   remain?
 - Pass a plain string, `readings["module_id"].isin("KEP")`, and read the `TypeError`: `isin` wants a list.
+- Load `harvests = pd.read_csv("harvests.csv")` and try `harvests[~harvests["kg"].between(1, 15)]`.
+  Which two harvests fall outside the range?
 
 </TryThis>
+
+## Looking for NaN
+
+Earlier you saw that a range check on `NaN` gives `False`, and a comparison with `==` never finds a `NaN`.
+`isin` is the exception. If `NaN` is **in the list**, it matches the missing values:
+`readings["temp_c"].isin([float("nan")])`. Where `==` says "unknown is never equal", `isin` asks
+"is this value in my list", and `NaN` counts as a value you can list.
+
+<PythonPanel code={examples.nan} />
+
+The comparison with `==` finds 0 rows. The `isin` mask finds 1: Plato's reading at 06:20, label 26.
+For a plain "is it missing?" <DocLink api="Series.isna" /> is the clearer choice, but `isin` is
+handy when the list mixes real values and `NaN`, for example `isin([20.8, float("nan")])`.
 
 <SqlCompare pair={sql.mild}>
 

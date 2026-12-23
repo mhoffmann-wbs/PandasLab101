@@ -24,4 +24,11 @@ describe.skipIf(!hasVenvPython())('reading/read-csv', () => {
 		);
 		expect(dt.trim()).toMatch(/^datetime64\[(s|us|ns)\]$/);
 	});
+
+	it('TryThis: dtype Int64 keeps whole numbers; the gap is <NA>', () => {
+		const o = runSnippet(
+			'import pandas as pd\nr = pd.read_csv("readings.csv", dtype={"co2_ppm": "Int64"})\nprint(r["co2_ppm"].dtype)\nprint(r["co2_ppm"].head(1).tolist())\nprint(r["co2_ppm"].loc[16])'
+		).split('\n');
+		expect(o.slice(0, 3)).toEqual(['Int64', '[832]', '<NA>']);
+	});
 });

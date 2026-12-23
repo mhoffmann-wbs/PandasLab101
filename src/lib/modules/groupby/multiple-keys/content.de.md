@@ -68,6 +68,28 @@ as_index=False)["kg"].sum()`. Ist das Ergebnis gleich `per_grade.reset_index()`?
 
 </TryThis>
 
+## Einen Schlüssel auf die Spalten verteilen
+
+Eine Tabelle mit einer Zeile für jede Kombination ist lang. Für einen Bericht willst du sie oft
+breit: eine Zeile pro Pflanzung und eine Spalte pro Klasse. Das ist ein anderes Thema, Umformen,
+und kommt in Kapitel 8; hier eine Vorschau mit <DocLink api="Series.unstack" />. Es nimmt die
+innerste Indexebene und macht ihre Werte zu Spalten:
+
+<PythonPanel code={examples.wide} />
+
+Die äußere Ebene, `planting_id`, bleibt der Index; die innere, `grade`, wird zu den Spalten `A`, `B`
+und `C`. Die Tabelle hat 8 Zeilen und 3 Spalten, das sind 24 Zellen für 13 Gruppen. Die 11
+Kombinationen, die nie vorkamen, sind `NaN`: Pflanzung 5 hat zum Beispiel nur ein B geliefert.
+
+<TryThis>
+
+- Ergänze `fill_value=0` bei `unstack()`. Wohin sind die `NaN`-Zellen verschwunden?
+- Benenne mehrere Ergebnisse für zwei Schlüssel auf einmal:
+  `harvests.groupby(["planting_id", "grade"]).agg(total=("kg", "sum"), n=("kg", "size"))`. Wie
+  groß sind Summe und Anzahl für Pflanzung 3 und Klasse A?
+
+</TryThis>
+
 <SqlCompare pair={sql.grades}>
 
 `GROUP BY planting_id, grade` ist die Liste der Schlüssel, `SUM(kg)` die Aggregation. SQL kennt
@@ -80,5 +102,6 @@ verwirft fehlende Schlüssel standardmäßig (`dropna=True`).
 
 **Fazit:** `groupby(["a", "b"])` bildet eine Gruppe pro vorkommender Kombination der Schlüssel und
 liefert ein Ergebnis mit MultiIndex, sortiert nach `a`, dann nach `b`. `reset_index()` oder
-`as_index=False` macht die Schlüssel wieder zu Spalten. Zeilen mit fehlendem Schlüssel gehören zu
+`as_index=False` macht die Schlüssel wieder zu Spalten, und `unstack()` verteilt den letzten Schlüssel auf die
+Spalten. Zeilen mit fehlendem Schlüssel gehören zu
 keiner Gruppe.

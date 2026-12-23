@@ -16,7 +16,8 @@ export default {
 		{ api: 'read_csv' },
 		{ api: 'DataFrame.loc' },
 		{ api: 'Series.sum' },
-		{ guide: 'missing_data' }
+		{ guide: 'missing_data' },
+		{ api: 'DataFrame.mean' }
 	],
 	related: ['cleaning/dropna-fillna', 'reading/read-csv-options']
 } satisfies ModuleMetaInput;

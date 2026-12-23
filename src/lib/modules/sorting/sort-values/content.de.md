@@ -56,6 +56,28 @@ ursprüngliche Reihenfolge behalten, gib `kind="stable"` an.
 
 </TryThis>
 
+## Nach etwas Berechnetem sortieren
+
+Die Crew-Liste soll nach Nachnamen laufen. In `name` steht aber „Vorname Nachname“, ein einfaches
+Sortieren geht also nach dem Vornamen. Das Argument `key` von `sort_values` nimmt eine Funktion: Sie
+bekommt die Sortierspalte als Series und gibt die Werte zurück, nach denen pandas stattdessen
+sortieren soll. Hier das letzte Wort jedes Namens, mit <DocLink api="Series.str.split" />:
+
+<PythonPanel code={examples.bySurname} />
+
+Die ids kommen in der Reihenfolge 5, 1, 3, 4, 6, 2: Becker, Demir, Ferreira, Kamau, Nair, Watanabe.
+Die Spalte `name` enthält weiter die vollen Namen; der Schlüssel bestimmt nur die Reihenfolge und wird
+danach verworfen. Die Funktion muss eine Series zurückgeben, die so lang ist wie die Spalte, die sie
+bekommen hat. Bei einer Liste von Schlüsseln wird sie für jede Schlüsselspalte einzeln aufgerufen.
+
+<TryThis>
+
+- Ergänze `ascending=False` bei der Sortierung nach Nachnamen. Wer steht vorn?
+- Sortiere `crew["home_country"]` nach Länge: `key=lambda s: s.str.len()`, mit `kind="stable"`. Japan,
+  Kenya und India haben alle fünf Buchstaben: in welcher Reihenfolge kommen sie?
+
+</TryThis>
+
 <SqlCompare pair={sql.byGrade}>
 
 Mehrere Schlüssel mit eigener Richtung sind `ORDER BY grade, kg DESC`. Der Haken ist die Ernte
@@ -68,4 +90,5 @@ nicht, dort sortiert zuerst `grade IS NULL` (falsch vor wahr).
 **Fazit:** `sort_values` nimmt eine Liste von Schlüsseln; der erste entscheidet, die folgenden lösen
 Gleichstände auf. Gib jedem Schlüssel sein eigenes `ascending`. `NaN` kommt ans Ende (oder mit
 `na_position` an den Anfang), der Index wandert mit den Zeilen, und `kind="stable"` lässt gleiche
-Zeilen in ihrer ursprünglichen Reihenfolge.
+Zeilen in ihrer ursprünglichen Reihenfolge. Mit `key=` sortierst du nach etwas, das aus der Spalte
+berechnet wird, etwa dem Nachnamen, während die Werte unverändert bleiben.

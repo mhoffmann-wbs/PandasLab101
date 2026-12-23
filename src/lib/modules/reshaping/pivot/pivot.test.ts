@@ -98,4 +98,26 @@ describe.skipIf(!hasVenvPython())('reshaping/pivot', () => {
 			)
 		).toBe('True 1 nan');
 	});
+
+	it('grid section: Kepler 165 rows -> 7x24 grid, 3 NaN at 11 March 13-15 h', () => {
+		const o = runSnippet(examples.grid);
+		expect(o).toContain('165 (7, 24) 3\n');
+		expect(o).toMatch(/12\s+20\.0\n13\s+NaN\n14\s+NaN\n15\s+NaN\n16\s+19\.6/);
+	});
+
+	it('TryThis: ARI grid peaks at 33.1 on 12 March in hour 03; a values list gives two column levels', () => {
+		const g =
+			'import pandas as pd\nweek = pd.read_csv("readings_week.csv")\n' +
+			'ari = week[week["module_id"] == "ARI"].copy()\n' +
+			'ari["day"] = ari["taken_at"].str[:10]\nari["hour"] = ari["taken_at"].str[11:13]\n';
+		expect(
+			runSnippet(
+				g +
+					'grid = ari.pivot(index="day", columns="hour", values="temp_c")\n' +
+					'print(grid.max(axis=1).idxmax(), grid.max(axis=1).max(), grid.loc["2041-03-12"].idxmax())\n' +
+					'w = ari.pivot(index="day", columns="hour", values=["temp_c", "humidity_pct"])\n' +
+					'print(w.shape, w.columns.nlevels, w.columns[0], w.columns.names)'
+			).trim()
+		).toBe("2041-03-12 33.1 03\n(7, 48) 2 ('temp_c', '00') [None, 'hour']");
+	});
 });

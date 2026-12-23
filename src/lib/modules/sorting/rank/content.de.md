@@ -58,15 +58,49 @@ Platz als Anteil der Zeilen (0 bis 1, das Perzentil) statt als Zahl.
 
 </TryThis>
 
+## Plätze innerhalb einer Gruppe
+
+Ein Platz über die ganze Tabelle ist nicht immer, was du willst. Welche Ernte ist die größte jeder
+Pflanzung? Dafür brauchst du einen Platz, der für jede Pflanzung wieder bei 1 beginnt. Das
+Gruppieren selbst (<DocLink api="DataFrame.groupby" />) ist das Thema des nächsten Kapitels; hier ist
+es eine Vorschau. Neu ist nur, dass `rank` innerhalb jeder Gruppe läuft:
+
+<PythonPanel code={examples.inPlanting} />
+
+Die erste Tabelle ist Pflanzung 3 mit ihren drei Ernten: 9.6 kg ist Platz 1, und die beiden Ernten
+mit 8.4 kg, 4 und 11, bekommen 2 und 3. Sie liegen gleichauf, und `method="first"` gibt jeder einen
+eigenen Platz. Die zweite Tabelle behält die Zeilen mit Platz 1: eine Ernte pro Pflanzung, acht
+Zeilen insgesamt. Mit `method="min"` würde ein Gleichstand um Platz 1 zwei Zeilen in diese Tabelle
+bringen; `"first"` lässt immer genau eine übrig.
+
+<TryThis>
+
+- Ändere `method="first"` in `method="min"` und vergleiche die Plätze von Pflanzung 3. Was bekommen
+  die Ernten 4 und 11 jetzt?
+- Nimm `ascending=True` und filtere auf Platz 1: Du bekommst die kleinste Ernte pro Pflanzung. Wie
+  viele der acht sind Ernte 14?
+
+</TryThis>
+
 <SqlCompare pair={sql.place}>
 
 Ränge sind in SQL eine Fensterfunktion: `RANK() OVER (ORDER BY kg DESC)`. `RANK()` ist
 `method="min"`: Die Ernten 4 und 11 wiegen beide 8,4 kg und teilen sich Platz 6, die nächste ist 8.
-`DENSE_RANK()` ist `method="dense"`, `ROW_NUMBER()` kommt `method="first"` nahe. pandas' Standard,
-`method="average"`, hat keine Fensterfunktion.
+`ROW_NUMBER()` kommt `method="first"` nahe. pandas' Standard, `method="average"`, hat keine
+Fensterfunktion.
+
+</SqlCompare>
+
+<SqlCompare pair={sql.dense}>
+
+`DENSE_RANK()` ist `method="dense"`: Die beiden 8,4-kg-Ernten teilen sich weiter Platz 6, aber die
+nächste Ernte bekommt 7, nicht 8. Kein Platz wird übersprungen, die Plätze zählen also die
+verschiedenen Gewichte. Ein Unterschied im Typ: SQL liefert ganze Zahlen, pandas `6.0`, `7.0`, … als
+Floats, wie jedes `rank`.
 
 </SqlCompare>
 
 **Fazit:** `rank` macht aus Werten Plätze, als Floats und in der ursprünglichen Zeilenreihenfolge.
 `method` entscheidet, was gleiche Werte bekommen, `ascending=False` macht den größten Wert zum
-Ersten, und `NaN` bleibt `NaN`, solange du `na_option` nicht setzt.
+Ersten, und `NaN` bleibt `NaN`, solange du `na_option` nicht setzt. In einem `groupby` beginnen die
+Plätze für jede Gruppe neu.

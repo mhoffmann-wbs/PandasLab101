@@ -12,5 +12,13 @@ print()
 
 readings["dev"] = readings["temp_c"] - module_mean
 top = readings.sort_values("dev", ascending=False)
-print(top[["module_id", "taken_at", "temp_c", "dev"]].head(3))`
+print(top[["module_id", "taken_at", "temp_c", "dev"]].head(3))`,
+	share: String.raw`import pandas as pd
+
+harvests = pd.read_csv("harvests.csv")
+total = harvests.groupby("planting_id")["kg"].transform("sum")
+harvests["share"] = harvests["kg"] / total
+print(harvests.sort_values(["planting_id", "harvest_id"])[["harvest_id", "planting_id", "kg", "share"]].round(3))
+print()
+print(harvests.groupby("planting_id")["share"].sum().round(6).tolist())`
 };

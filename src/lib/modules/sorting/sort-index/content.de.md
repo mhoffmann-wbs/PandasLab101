@@ -50,9 +50,25 @@ Ausgabe listet die Rollen alphabetisch: botanist 2, commander 1, engineer 2, nut
   zurück? Vergleiche mit `harvests`.
 - Ergänze `ascending=False` bei `sort_index()` auf den Rollen-Zählungen. Welche Rolle steht vorn?
 - Gib `harvests.sort_values("kg").head(3).reset_index(drop=True).index.tolist()` aus.
+- Eine Vorschau aufs nächste Kapitel: `harvests.groupby("grade")["kg"].sum()` hat die Klassen als
+  Index. Hänge `.reset_index()` an: Wie viele Spalten hat das Ergebnis, und wie heißen sie?
 
 </TryThis>
 
+## Auch die Spalten haben einen Index
+
+Ein DataFrame hat zwei Achsen, und die Spalten sind Labels wie die Zeilen. `sort_index(axis=1)`
+ordnet die Spalten nach ihren Namen. Das hilft bei einer Tabelle mit vielen Spalten: Du findest einen
+Namen nach dem Alphabet statt dort, wo die Datei ihn zufällig hingelegt hat.
+
+<PythonPanel code={examples.columns} />
+
+Die Ernte-Spalten stehen als `grade`, `harvest_id`, `harvested`, `kg`, `planting_id` da:
+alphabetisch, wo die Datei `harvest_id`, `planting_id`, `harvested`, `kg`, `grade` hat. Die Werte
+wandern nicht; jede Spalte behält ihre eigenen Zeilen. Mit `ascending=False` dreht sich die
+Reihenfolge um. Ohne `axis=1` sortiert `sort_index` immer die Zeilen.
+
 **Fazit:** `sort_index` ordnet nach den Labels (und stellt nach einem `sort_values` die ursprüngliche
 Reihenfolge wieder her), `reset_index(drop=True)` ersetzt sie durch ein frisches `0, 1, 2, …`. Ohne
-`drop=True` wird der alte Index zur Spalte `index`.
+`drop=True` wird der alte Index zur Spalte `index`. Mit `axis=1` sortiert dieselbe Methode die
+Spalten nach ihrem Namen.

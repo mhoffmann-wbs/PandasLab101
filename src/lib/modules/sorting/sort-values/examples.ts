@@ -6,5 +6,10 @@ export default {
 
 harvests = pd.read_csv("harvests.csv")
 ranked = harvests.sort_values(["grade", "kg"], ascending=[True, False])
-print(ranked[["harvest_id", "grade", "kg"]])`
+print(ranked[["harvest_id", "grade", "kg"]])`,
+	bySurname: String.raw`import pandas as pd
+
+crew = pd.read_csv("crew.csv")
+by_surname = crew.sort_values("name", key=lambda s: s.str.split().str[-1])
+print(by_surname[["crew_id", "name"]])`
 };

@@ -50,6 +50,8 @@ guide <DocLink guide="basics" />.
 - Run `pd.Series([0.5, 1.5, 2.5, 3.5]).round()`. You get 0, 2, 2, 4, not 1, 2, 3, 4: NumPy rounds a
   tie to the nearest even number.
 - Try `plantings["plants"] // 2`. Which dtype do you get?
+- Convert CO2 from ppm to percent with `readings["co2_ppm"] / 10_000`. The first value is 0.0832, and
+  row 16, Kepler's missing CO2, stays `NaN`.
 
 </TryThis>
 

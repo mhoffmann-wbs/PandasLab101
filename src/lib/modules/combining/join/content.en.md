@@ -50,8 +50,36 @@ column. The second is the joined plantings. Plato's planting 4 and 8 both got `P
 - Join the crew onto the lookup: `crew.join(modules.set_index("module_id"))`. pandas raises a
   `ValueError`: columns overlap but no suffix specified. Both tables have a `name` column. Add
   `lsuffix="_crew"` and the crew's one becomes `name_crew`; `rsuffix` renames the right one.
+- Say what you expect: `plantings.join(modules.set_index("module_id"), on="module_id", validate="m:1")`
+  passes, as `merge` would. Turn it around with `modules.set_index("module_id").join(plantings.set_index("module_id"), validate="1:1")`
+  and you get a `MergeError`, because a module has several plantings.
 - Keep only some plantings, for example `plantings[plantings["plants"] > 40]`, and join again. The
   result keeps those rows' original index labels. Do the same with `merge` and the index starts at 0.
+
+</TryThis>
+
+## Several lookups at once
+
+`join` also takes a **list** of tables, and attaches all of them to the left one. They are matched on the
+index, so give every piece the same index first. Here `modules` gets two summaries per module: the
+harvested kilograms and the number of plantings, both built with <DocLink api="api.typing.DataFrameGroupBy.agg" /> and
+named aggregation:
+
+<PythonPanel code={examples.many} />
+
+Things to notice:
+
+- One call, three tables: the result has 5 rows (one per module) and the columns `name`, `zone`, `kg`,
+  `plantings`. The left index, `module_id`, stays.
+- A list is only possible index on index. For a lookup on a column, as in the first example, use `on=`
+  with one table at a time.
+- The list uses the same `how=` for every join. With the default `"left"`, all modules stay.
+
+<TryThis>
+
+- Keep only the modules with more than 20 kg in the `kg` table (`kg[kg["kg"] > 20]`) and pass
+  `how="inner"` to `join`: Plato is gone, 4 rows are left. With `how="outer"` all 5 stay, Plato with `NaN`
+  in `kg`, and the index comes out sorted.
 
 </TryThis>
 

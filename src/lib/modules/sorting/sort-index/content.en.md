@@ -50,9 +50,25 @@ print lists the roles alphabetically: botanist 2, commander 1, engineer 2, nutri
   `harvests`.
 - Add `ascending=False` to `sort_index()` on the role counts. Which role is first?
 - Print `harvests.sort_values("kg").head(3).reset_index(drop=True).index.tolist()`.
+- A preview of the next chapter: `harvests.groupby("grade")["kg"].sum()` has the grades as its index.
+  Add `.reset_index()`: how many columns does the result have, and what are they called?
 
 </TryThis>
 
+## The columns have an index too
+
+A DataFrame has two axes, and the columns are labels just like the rows. `sort_index(axis=1)` orders
+the columns by their names, which is handy for a table with many columns: you find a name by its
+alphabet instead of by where the file happened to put it.
+
+<PythonPanel code={examples.columns} />
+
+The harvest columns are listed as `grade`, `harvest_id`, `harvested`, `kg`, `planting_id`:
+alphabetical, where the file has `harvest_id`, `planting_id`, `harvested`, `kg`, `grade`. The values
+do not move; every column keeps its own rows. With `ascending=False` the order is reversed.
+Without `axis=1`, `sort_index` always sorts the rows.
+
 **Takeaway:** `sort_index` orders by the labels (and restores the original order after a
 `sort_values`), `reset_index(drop=True)` replaces them with a fresh `0, 1, 2, …`. Without
-`drop=True` the old index becomes a column called `index`.
+`drop=True` the old index becomes a column called `index`. With `axis=1` the same method
+sorts the columns by name.

@@ -14,7 +14,9 @@ export default {
 		{ api: 'read_csv' },
 		{ api: 'Series.str.lower' },
 		{ api: 'Series.str.replace' },
-		{ api: 'DataFrame.head' }
+		{ api: 'DataFrame.head' },
+		{ api: 'DataFrame.add_prefix' },
+		{ api: 'DataFrame.set_axis' }
 	],
 	related: ['cleaning/duplicates', 'selecting/columns']
 } satisfies ModuleMetaInput;

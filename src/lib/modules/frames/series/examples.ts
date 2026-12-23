@@ -11,5 +11,11 @@ print(temp.index)
 print(temp.dtype)
 print(temp.name)
 print(temp.values[:3])
-print(temp.loc[3])`
+print(temp.loc[3])`,
+	areas: String.raw`import pandas as pd
+
+areas = pd.Series({"TYC": 42.5, "COP": 38.0, "KEP": 25.0})
+print(areas)
+print(areas.index)
+print(areas.loc["KEP"])`
 };

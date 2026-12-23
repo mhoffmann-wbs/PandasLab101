@@ -11,5 +11,11 @@ print(modules.shape)
 print(modules.columns)
 print(modules.index)
 zone = modules["zone"]
-print(zone)`
+print(zone)`,
+	crops: String.raw`import pandas as pd
+
+crops = pd.read_csv("crops.csv")
+print(crops.dtypes)
+print(crops["days_to_harvest"].tolist())
+print(crops["days_to_harvest"].isna().sum())`
 };

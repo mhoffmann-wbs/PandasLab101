@@ -64,6 +64,27 @@ Python-Variable `limit`. Der Step-Player kann das nicht zeichnen, probier es im 
 
 </TryThis>
 
+## Schwellen in Variablen
+
+Eine zweite Tabelle zeigt, wofür `@` gut ist. Jede Kultur verträgt einen Temperaturbereich, in
+`crops`: `temp_min_c` und `temp_max_c`. Die Botanikerinnen und Botaniker planen einen Tag, der
+zwischen 20 und 25 °C schwankt. Eine Kultur passt, wenn ihr Minimum höchstens 20 und ihr Maximum
+mindestens 25 beträgt, die ganze Schwankung also innerhalb dessen liegt, was sie verträgt. Hältst
+du die beiden Zahlen in Variablen, bleibt der Query-String gleich, wenn sich der Plan ändert:
+
+<PythonPanel code={examples.crops} />
+
+Vier Kulturen passen: Sojabohne, Erdbeere, Basilikum und die Zwergtomate (Labels 4 bis 7). Die
+letzte Zeile ist `True`: Die Version mit `@low` und `@high` liefert dieselbe Tabelle wie die, bei
+der die Zahlen im String stehen. Der String ändert sich nicht, wenn du `low` und `high` änderst,
+nur die beiden Zahlen darüber.
+
+<TryThis>
+
+- Setze `low, high = 18, 22` und führe die Query erneut aus. Welche Kulturen bleiben übrig?
+
+</TryThis>
+
 <SqlCompare pair={sql.hotDry}>
 
 Der String, den du `query` gibst, liest sich fast wie eine `WHERE`-Klausel: Spaltennamen ohne

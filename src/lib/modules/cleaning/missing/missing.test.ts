@@ -49,6 +49,13 @@ describe.skipIf(!hasVenvPython())('cleaning/missing', () => {
 			run('print(readings[readings["humidity_pct"].isna()]["reading_id"].tolist())').trim()
 		).toBe('[27]');
 	});
+
+	it('TryThis: share of gaps is 0.033 in three columns, 0.0 elsewhere', () => {
+		const m = run('print(readings.isna().mean().round(3).to_dict())').trim();
+		expect(m).toBe(
+			"{'reading_id': 0.0, 'module_id': 0.0, 'taken_at': 0.0, 'temp_c': 0.033, 'humidity_pct': 0.033, 'co2_ppm': 0.033}"
+		);
+	});
 });
 
 describe('cleaning/missing: SQL', () => {

@@ -18,7 +18,10 @@ export default {
 		{ api: 'api.typing.SeriesGroupBy.max' },
 		{ api: 'api.typing.SeriesGroupBy.sum' },
 		{ api: 'api.typing.DataFrameGroupBy.mean' },
-		{ api: 'Series.sort_values' }
+		{ api: 'Series.sort_values' },
+		{ api: 'Series.describe' },
+		{ api: 'DataFrame.round' },
+		{ api: 'DataFrame.merge' }
 	],
 	related: ['groupby/agg', 'groupby/size-count', 'reading/value-counts']
 } satisfies ModuleMetaInput;

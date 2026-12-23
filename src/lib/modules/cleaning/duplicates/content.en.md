@@ -49,6 +49,20 @@ Now the rows match on every column, and the second one is dropped. In pandas:
 
 </TryThis>
 
+## Keep the biggest
+
+`keep="first"` keeps the first row in the table's current order, not the best one. Say you want only
+the biggest harvest of each planting. Before you delete anything, look at what would go: with
+`duplicated("planting_id", keep=False)`, 13 of the 15 harvests share their planting with another one.
+Then sort so that the row you want comes **last** in every group, and keep the last. The second sort
+key, `harvest_id`, makes the order the same on every machine when two harvests weigh the same.
+
+<PythonPanel code={examples.biggest} />
+
+The result has one row per planting, 8 in total. Planting 7 shows the difference: its biggest harvest
+is 9 (1.4 kg), while `drop_duplicates(subset="planting_id")` from above kept harvest 2 (1.2 kg), the
+first one in the table.
+
 <SqlCompare pair={sql.planting}>
 
 `drop_duplicates` on the selected columns is `SELECT DISTINCT`: the 15 harvests come from 8

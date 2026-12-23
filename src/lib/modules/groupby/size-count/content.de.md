@@ -55,7 +55,29 @@ zählt nur diese eine Spalte.
   `pd.read_csv("harvests.csv")`). Die unbewertete Ernte 14 bildet eine eigene `NaN`-Gruppe mit
   1 Zeile.
 
+- Vergleiche `harvests["grade"].value_counts()` mit `harvests.groupby("grade").size()`. Beide geben 7,
+  5 und 2. `value_counts` sortiert nach Anzahl, die größte zuerst, und nennt das Ergebnis `count`;
+  `size()` sortiert nach Schlüssel und hat keinen Namen. (Bei dieser Spalte stimmen die beiden
+  Reihenfolgen zufällig überein.)
+- Zähle die verschiedenen Werte pro Gruppe: `harvests.groupby("planting_id")["grade"].nunique()`
+  (<DocLink api="api.typing.SeriesGroupBy.nunique" />). Pflanzung 8 bekommt 1: Ihre Ernte ohne
+  Klasse zählt nicht mit. Mit `dropna=False` bei `nunique` wird daraus 2.
+
 </TryThis>
+
+## Wie viel fehlt?
+
+Wo `count()` kleiner ist als `size()`, fehlen Werte, und die Lücke lässt sich als Verhältnis
+ausrechnen. `1 - count() / size()` ist der **Anteil fehlender Werte** pro Gruppe und Spalte. `count()`
+ist eine Tabelle und `size()` eine Series, die Division muss die Zeilen also zuordnen:
+Die Methode <DocLink api="DataFrame.div" /> mit `axis=0` teilt jede Spalte durch die Series und ordnet sie über
+den Modul-Index zu.
+
+<PythonPanel code={examples.missing} />
+
+Fast alles ist 0.0. Bei Plato fehlt ein Sechstel von `temp_c` und `humidity_pct` (0.167), bei Kepler
+ein Sechstel von `co2_ppm`. Pro Gruppe sagt dir das mehr als der Anteil für die ganze Tabelle: Der
+Ausfall steckt in zwei Modulen und verteilt sich nicht gleichmäßig auf alle fünf.
 
 <SqlCompare pair={sql.size}>
 
@@ -67,4 +89,4 @@ wie in SQL, und die Zählspalte heißt `size`.
 
 **Fazit:** `size()` zählt die Zeilen pro Gruppe, `count()` die nicht fehlenden Werte pro Spalte.
 Unterscheiden sich beide, fehlt ein Wert: Vergleiche sie, um zu sehen, welcher Sensor nicht
-geliefert hat.
+geliefert hat. `1 - count() / size()` macht aus der Lücke einen Anteil.

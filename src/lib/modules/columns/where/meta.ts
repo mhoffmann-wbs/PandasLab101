@@ -17,7 +17,9 @@ export default {
 		{ api: 'DataFrame.loc' },
 		{ api: 'DataFrame.iloc' },
 		{ api: 'Series.isna' },
-		{ api: 'Series.sum' }
+		{ api: 'Series.sum' },
+		{ api: 'Series.max' },
+		{ api: 'Series.mean' }
 	],
 	related: ['selecting/boolean-masks', 'columns/assign']
 } satisfies ModuleMetaInput;

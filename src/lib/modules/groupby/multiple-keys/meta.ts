@@ -18,7 +18,9 @@ export default {
 		{ api: 'MultiIndex' },
 		{ api: 'Series.index' },
 		{ api: 'Series.reset_index' },
-		{ api: 'DataFrame.reset_index' }
+		{ api: 'DataFrame.reset_index' },
+		{ api: 'Series.unstack' },
+		{ api: 'DataFrame.shape' }
 	],
 	related: ['groupby/split-apply-combine', 'groupby/agg', 'sorting/sort-index']
 } satisfies ModuleMetaInput;

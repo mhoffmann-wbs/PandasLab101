@@ -14,7 +14,10 @@ export default {
 		{ api: 'DataFrame.info' },
 		{ api: 'DataFrame.describe' },
 		{ api: 'Series.count' },
-		{ api: 'Series.describe' }
+		{ api: 'Series.describe' },
+		{ api: 'Series.agg' },
+		{ api: 'Series.round' },
+		{ api: 'Series.to_frame' }
 	],
 	related: ['reading/read-csv']
 } satisfies ModuleMetaInput;

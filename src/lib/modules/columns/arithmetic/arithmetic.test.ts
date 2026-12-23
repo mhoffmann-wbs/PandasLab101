@@ -53,4 +53,12 @@ describe.skipIf(!hasVenvPython())('columns/arithmetic', () => {
 	it('TryThis: // on int64 stays int64', () => {
 		expect(run('print((plantings["plants"] // 2).dtype)').trim()).toBe('int64');
 	});
+
+	it('TryThis: CO2 in percent: first value 0.0832, row 16 stays nan', () => {
+		expect(
+			run(
+				'pct = readings["co2_ppm"] / 10_000\nprint(round(pct.iloc[0], 4), pct.loc[16], pct.dtype)'
+			).trim()
+		).toBe('0.0832 nan float64');
+	});
 });

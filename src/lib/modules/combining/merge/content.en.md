@@ -53,6 +53,21 @@ followed by <DocLink api="api.typing.SeriesGroupBy.sum" /> answer it: Tycho's po
 
 </TryThis>
 
+## Keys with different names
+
+Often the key column has a different name on each side. The crew log stores the author as text
+(`author`), while `crew` calls the same string `name`. Tell <DocLink api="DataFrame.merge" /> with
+`left_on` and `right_on`:
+
+<PythonPanel code={examples.names} />
+
+Things to notice:
+
+- The log has 6 entries and every author is in `crew`, so the result has 6 rows, in the order of the log.
+- Both key columns stay: `author` and `name` hold the same text. Only with `on=` does pandas merge the
+  two into one column. Drop one of them if you don't need both.
+- Priya Nair wrote two entries and both get her row from `crew`: the many-to-one case from above.
+
 <SqlCompare pair={sql.harvests}>
 
 `merge` is `JOIN`, and `on=` is the `ON` condition. Both are inner by default: only rows with a partner
@@ -64,4 +79,5 @@ row order; `merge` keeps the order of the left table.
 
 **Takeaway:** `left.merge(right, on="key")` attaches to every row of `left` the matching row of `right`.
 The result has the left columns, then the other right columns, the key once, and a new index. Rows
-without a partner on the other side are dropped by default.
+without a partner on the other side are dropped by default. If the key columns have different names, use
+`left_on=` and `right_on=`.

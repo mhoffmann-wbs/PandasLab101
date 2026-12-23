@@ -1,11 +1,13 @@
 // Accessibility audit with axe-core (WCAG 2 A/AA + best practices) in headless Chrome.
 // Usage: node scripts/a11y-audit.mjs <baseUrl> <light|dark> <paths...>  → JSON summary of violations
 // SQL=on audits with the pandas ↔ SQL toggle switched on (the SQL boxes open).
+// CDP_PORT picks the Chrome debugging port (default 9540), each port with its own profile, so audits
+// of several apps on this machine don't drive the same browser.
 import { spawn } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 const [base, theme, ...paths] = process.argv.slice(2);
 const axe = readFileSync(new URL('../node_modules/axe-core/axe.min.js', import.meta.url), 'utf8');
-const PORT = 9540;
+const PORT = process.env.CDP_PORT ?? '9540';
 const chrome = spawn(
 	'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
 	[
@@ -13,7 +15,7 @@ const chrome = spawn(
 		'--disable-gpu',
 		`--remote-debugging-port=${PORT}`,
 		'--window-size=1300,1000',
-		`--user-data-dir=${process.env.TMPDIR}/cdp-audit`,
+		`--user-data-dir=${process.env.TMPDIR}/cdp-audit-${PORT}`,
 		'about:blank'
 	],
 	{ stdio: 'ignore' }

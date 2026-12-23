@@ -10,5 +10,14 @@ print(hot.loc[5:11])
 print()
 print(hot.iloc[5:11])
 print()
-print(readings.loc[3:6, ["module_id", "temp_c"]])`
+print(readings.loc[3:6, ["module_id", "temp_c"]])`,
+	more: String.raw`import pandas as pd
+
+readings = pd.read_csv("readings.csv")
+print(readings.loc[[5, 2, 9]])
+print()
+print(readings.loc[:, "taken_at":"humidity_pct"].head(3))
+print()
+by_module = readings.set_index("module_id")
+print(by_module.loc["KEP"])`
 };

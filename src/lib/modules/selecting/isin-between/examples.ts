@@ -10,5 +10,12 @@ print(inner.sum())
 print(readings[inner].head(3))
 print()
 mild = readings["temp_c"].between(21.8, 22.2)
-print(readings[mild])`
+print(readings[mild])`,
+	nan: String.raw`import pandas as pd
+
+readings = pd.read_csv("readings.csv")
+temp = readings["temp_c"]
+print((temp == float("nan")).sum())
+print(temp.isin([float("nan")]).sum())
+print(readings[temp.isin([float("nan")])])`
 };

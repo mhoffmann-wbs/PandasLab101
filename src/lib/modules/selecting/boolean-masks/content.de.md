@@ -49,6 +49,27 @@ durchgekommen sind: Tycho ab 06:30, ganz Copernicus und ganz Aristarchus.
 
 </TryThis>
 
+## Text und Lücken
+
+Ein Vergleich mit `==` funktioniert bei Text genau wie `>` bei Zahlen: `readings["module_id"] == "KEP"`
+ist `True` für Keplers sechs Messungen. Kepler hat außerdem eine Lücke: Um 06:40 hat sein
+CO₂-Sensor nichts geschrieben. Mit `==` findest du eine Lücke nicht, denn `NaN` ist nichts gleich,
+nicht einmal sich selbst. Frag stattdessen mit <DocLink api="Series.isna" />, oder
+mit <DocLink api="Series.notna" /> für das Gegenteil. Beide liefern eine Maske.
+
+<PythonPanel code={examples.text} />
+
+Die erste Ausgabe ist Keplers CO₂-Spalte: fünf ganze Zahlen und ein `NaN`. Die Spalte ist
+`float64`, obwohl die Zahlen ganz sind, denn `NaN` ist ein Float und eine einzige Lücke macht die
+ganze Spalte zum Float. Die zweite Ausgabe filtert mit `isna()` und findet genau diese Messung,
+Label 16. Die letzte Zahl zählt die Messungen mit CO₂-Wert: 29 von 30.
+
+<TryThis>
+
+- Probiere `readings[readings["co2_ppm"] == float("nan")]`. Wie viele Zeilen kommen zurück? Warum?
+
+</TryThis>
+
 <SqlCompare pair={sql.hot}>
 
 Aus der Maske wird die `WHERE`-Klausel: Auch SQL stellt jeder Zeile die Frage und behält die

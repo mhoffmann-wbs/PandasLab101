@@ -79,6 +79,14 @@ describe.skipIf(!hasVenvPython())('columns/str-methods', () => {
 			).trim()
 		).toBe('1 [5]');
 	});
+
+	it('extract: 21.8, NaN, NaN, 31.8, 26.5, NaN as str; to_numeric float64; only entry 3 is above 30', () => {
+		const [found, rest] = runSnippet(examples.extract).split('\n\n');
+		expect(found).toMatch(
+			/^0\s+21\.8\n1\s+NaN\n2\s+NaN\n3\s+31\.8\n4\s+26\.5\n5\s+NaN\nName: entry, dtype: str$/
+		);
+		expect(rest).toMatch(/^float64\n3\s+Wanjiru Kamau\n/);
+	});
 });
 
 describe('columns/str-methods: SQL', () => {
@@ -86,5 +94,15 @@ describe('columns/str-methods: SQL', () => {
 		const sql = "SELECT COUNT(*) FROM crops WHERE variety LIKE '%lunar%'";
 		expect(await sqlRows('sqlite', sql)).toEqual([[1]]);
 		expect(await sqlRows('postgres', sql)).toEqual([[0]]);
+	});
+});
+
+describe.skipIf(!hasVenvPython())('columns/str-methods: SQL comparison (contains ↔ LIKE)', () => {
+	it('contains("tom") finds nothing; case=False finds Micro Tom (dwarf)', () => {
+		const out = runSnippet(String.raw`import pandas as pd
+crops = pd.read_csv("crops.csv")
+print(len(crops[crops["variety"].str.contains("tom")]))
+print(crops[crops["variety"].str.contains("tom", case=False)]["variety"].tolist())`);
+		expect(out.trim().split('\n')).toEqual(['0', "['Micro Tom (dwarf)']"]);
 	});
 });

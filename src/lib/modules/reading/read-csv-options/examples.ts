@@ -14,5 +14,16 @@ print(readings.head(3))
 print()
 print(readings.dtypes)
 print()
-print(readings[readings["co2_ppm"].isna()])`
+print(readings[readings["co2_ppm"].isna()])`,
+	peek: String.raw`import pandas as pd
+
+first = pd.read_csv("readings.csv", nrows=10)
+print(first.shape)
+print(first["co2_ppm"].dtype)
+print()
+later = pd.read_csv("readings.csv", skiprows=range(1, 11), nrows=3)
+print(later)
+print()
+trap = pd.read_csv("readings.csv", skiprows=10, nrows=3)
+print(trap.columns.tolist())`
 };

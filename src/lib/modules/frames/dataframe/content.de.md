@@ -53,6 +53,21 @@ Beispiel seine Teile aus:
 
 </TryThis>
 
-**Fazit:** Ein DataFrame besteht aus Spalten mit gemeinsamem Index, und jede Spalte hat ihren eigenen
+## Eine Lücke ändert den dtype einer Spalte
+
+Die Tabelle `crops` listet die Kulturen, die Selene anbaut, und wie viele Tage jede bis zur Ernte
+braucht. Die Zahlen sind ganz, nur eine Kultur hat keine: Erdbeeren sind remontierend, das Feld ist
+leer.
+
+<PythonPanel code={examples.crops} />
+
+`days_to_harvest` ist `float64`, nicht `int64`, und die anderen Zahlenspalten (`temp_min_c`,
+`temp_max_c`) sind ohnehin Floats. Die Liste zeigt den Grund: Die ganzen Zahlen erscheinen als `75.0`,
+`45.0`, … und die Erdbeere als `nan`. Eine Spalte hat einen dtype, und eine Spalte mit ganzen Zahlen
+kann kein `NaN` aufnehmen, also nimmt pandas den dtype, der es kann. <DocLink api="Series.isna" />
+markiert die fehlenden Werte, und `sum()` zählt sie: 1, die Erdbeere (Kultur 6). `crop_id` und die beiden
+Textspalten behalten ihre dtypes, nur die Spalte mit der Lücke ändert sich. Wer direkt nach `read_csv`
+die `dtypes` ansieht, bemerkt das.
+Ein DataFrame besteht aus Spalten mit gemeinsamem Index, und jede Spalte hat ihren eigenen
 dtype. `df.shape`, `df.columns`, `df.index` und `df.dtypes` beschreiben ihn, `df["col"]` liefert eine
 Series, die den Index behält, und `df[["a", "b"]]` einen kleineren DataFrame.

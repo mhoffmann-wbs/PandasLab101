@@ -27,5 +27,14 @@ except ValueError:
 print()
 print(pd.to_datetime(manifest["Shipped"], errors="coerce"))
 print()
-print(pd.to_datetime(manifest["Shipped"], format="mixed"))`
+print(pd.to_datetime(manifest["Shipped"], format="mixed"))`,
+	units: String.raw`import pandas as pd
+
+manifest = pd.read_csv("earth_manifest.csv")
+parts = manifest["Qty"].str.extract(r"([\d.]+)\s*([a-zA-Z]+)")
+parts.columns = ["number", "unit"]
+parts["number"] = pd.to_numeric(parts["number"])
+parts["kg"] = parts["number"] / parts["unit"].map({"kg": 1, "g": 1000})
+print(parts.assign(Qty=manifest["Qty"])[["Qty", "number", "unit", "kg"]])
+print(parts["kg"].isna().sum(), round(parts["kg"].sum(), 2))`
 };

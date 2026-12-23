@@ -61,6 +61,30 @@ Abweichung ist die Heizungsstörung von Aristarchus um 06:50: 31.8 °C bei einem
 
 </TryThis>
 
+## Der Anteil an der Gruppensumme
+
+`transform` ist nicht nur für Mittelwerte da. Mit `"sum"` legt es die Summe jeder Pflanzung neben
+jede ihrer Ernten, und die Division durch sie ergibt den **Anteil** dieser Ernte an ihrer
+Pflanzung:
+
+<PythonPanel code={examples.share} />
+
+Pflanzung 3 hat in drei Ernten 26.4 kg geliefert: 9.6 kg sind 0.364 davon, jede der beiden Ernten
+mit 8.4 kg 0.318. Die Anteile einer Pflanzung ergeben immer 1, das prüft die letzte Zeile: acht
+Pflanzungen, achtmal `1.0`. Die Pflanzungen 5 und 6 wurden nur einmal geerntet, ihre einzige
+Ernte hat also den Anteil 1.0. Das Ergebnis behält alle 15 Zeilen; `.sum()` pro Pflanzung hätte acht
+übrig gelassen.
+
+<TryThis>
+
+- Bilde einen z-Wert, die Abweichung in Einheiten der Streuung des eigenen Moduls:
+  `(readings["temp_c"] - module_mean) / readings.groupby("module_id")["temp_c"].transform("std")`.
+  Welche Messung hat den höchsten? Es ist wieder der ARI-Glitch, mit 2.01.
+- Repariere den Ausfall: `readings["temp_c"].fillna(module_mean)` füllt Platos fehlende Messung von
+  06:20 mit Platos Mittelwert, 21.14. Wie viele fehlende Werte bleiben übrig?
+
+</TryThis>
+
 <SqlCompare pair={sql.deviation}>
 
 `transform` ist eine Fensterfunktion: `AVG(temp_c) OVER (PARTITION BY module_id)` berechnet den
@@ -72,4 +96,5 @@ zusammenfassen, genau wie `.mean()`. `AVG` überspringt `NULL` wie `mean` `NaN`,
 
 **Fazit:** `groupby(...)[col].transform("mean")` berechnet einen Gruppenwert und liefert ihn für
 jede Zeile: gleiche Länge, gleicher Index, ursprüngliche Reihenfolge. Nimm es, wenn du jede Zeile
-mit ihrer eigenen Gruppe vergleichen willst, und `.mean()`, wenn du eine Zeile pro Gruppe willst.
+mit ihrer eigenen Gruppe vergleichen willst, und `.mean()`, wenn du eine Zeile pro Gruppe willst. Mit `"sum"` bekommst du genauso den Anteil
+einer Zeile an ihrer Gruppe.

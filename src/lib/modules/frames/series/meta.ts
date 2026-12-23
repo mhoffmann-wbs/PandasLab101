@@ -17,7 +17,8 @@ export default {
 		{ api: 'Series.name' },
 		{ api: 'Series.values' },
 		{ api: 'Series.loc' },
-		{ api: 'Series.count' }
+		{ api: 'Series.count' },
+		{ api: 'Index' }
 	],
 	related: ['frames/dataframe']
 } satisfies ModuleMetaInput;

@@ -39,6 +39,25 @@ The second block labels each reading with `np.where`. The type is `ndarray`. Row
 Row 26 is `ok` although its temperature is missing: `NaN > 25` is `False`, so it falls into the
 "otherwise" branch. When missing values matter, handle them before you label.
 
+## Cap instead of blank
+
+There is a second way to treat a value above 30: **cap** it. `where` and `mask` take a second
+argument, the value to write instead of `NaN`. `temp.mask(temp > 30, 30)` leaves every reading up to
+30 alone and writes 30 into every reading above it.
+
+<PythonPanel code={examples.cap} />
+
+The ARI glitch becomes `30.0` instead of `NaN`, so it still counts in every calculation. The
+maximum of the capped column is 30.0, the maximum of the blanked one 26.8. The means differ too (the
+mean skips `NaN`): 23.03 for the raw column, 22.97 for the capped one and 22.72 for the blanked one.
+
+Capping fits a sensor that really saturates at 30. For a heater glitch it invents a reading that never
+happened, and blanking is the more honest choice.
+
+The last line shows a trap. `temp.where(temp <= 30, 30)` looks like the same cap, but `NaN <= 30` is
+`False`, so Plato's dropout at row 26 gets a 30.0 as well and the gap is gone. With `mask`, `NaN > 30`
+is `False` and the gap stays. Whenever a condition meets `NaN`, ask which branch it lands in.
+
 <TryThis>
 
 - Change the replacement: `temp.mask(temp > 30, 25.0)` writes 25.0 instead of `NaN`.
@@ -51,11 +70,21 @@ Row 26 is `ok` although its temperature is missing: `NaN > 25` is `False`, so it
 
 `mask` is a `CASE` expression: when the condition holds, put `NULL` there, otherwise keep the
 value. The ARI glitch of 31.8 °C becomes `NULL`. Plato's dropout stays `NULL`, because `NULL > 30` is
-not true and the `ELSE` branch keeps it. `np.where` with two labels would be
-`CASE WHEN … THEN 'warm' ELSE 'ok' END`.
+not true and the `ELSE` branch keeps it.
+
+</SqlCompare>
+
+<SqlCompare pair={sql.label}>
+
+`np.where` with two labels is `CASE WHEN … THEN … ELSE … END`. 8 readings are above 25 °C and get
+`warm`. Look at Plato's dropout, label 26: both sides call it `ok`. In pandas, `NaN > 25` is
+`False`, so `np.where` takes the second value; in SQL, `NULL > 25` is not true, so `CASE` takes the
+`ELSE` branch. A missing reading quietly becomes `ok`. If that is wrong, give it its own branch first:
+`WHEN temp_c IS NULL THEN …`, or `np.select` with a `readings["temp_c"].isna()` condition in pandas.
 
 </SqlCompare>
 
 **Takeaway:** `mask(cond)` replaces the values where `cond` is `True`, `where(cond)` keeps them. Both
-return every row, with `NaN` as the default replacement. For a value in each case use `np.where`,
+return every row, with `NaN` as the default replacement; a second argument writes a value instead,
+which caps. For a value in each case use `np.where`,
 which returns an array.

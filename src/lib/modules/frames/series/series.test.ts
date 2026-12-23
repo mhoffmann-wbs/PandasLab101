@@ -43,6 +43,25 @@ describe.skipIf(!hasVenvPython())('frames/series', () => {
 		expect(run('print(len(temp), temp.count())').trim()).toBe('30 29');
 	});
 
+	it('TryThis: co2_ppm is float64 though all values are whole; label 16 is the gap', () => {
+		expect(run('print(readings["co2_ppm"].dtype)').trim()).toBe('float64');
+		expect(run('print((readings["co2_ppm"].dropna() % 1 == 0).all())').trim()).toBe('True');
+		expect(run('print(readings["co2_ppm"].loc[16])').trim()).toBe('nan');
+		expect(run('print(readings["co2_ppm"].isna().tolist().index(True))').trim()).toBe('16');
+	});
+
+	it('a Series from a dict: text labels in dict order, no name, lookup by label', () => {
+		const a = runSnippet(examples.areas).trim().split('\n');
+		expect(a.map((l) => l.trim().split(/\s+/))).toEqual([
+			['TYC', '42.5'],
+			['COP', '38.0'],
+			['KEP', '25.0'],
+			['dtype:', 'float64'],
+			["Index(['TYC',", "'COP',", "'KEP'],", "dtype='str')"],
+			['25.0']
+		]);
+	});
+
 	it('TryThis: the types are Series and DataFrame', () => {
 		expect(run('print(type(temp))\nprint(type(readings))').trim()).toBe(
 			"<class 'pandas.Series'>\n<class 'pandas.DataFrame'>"

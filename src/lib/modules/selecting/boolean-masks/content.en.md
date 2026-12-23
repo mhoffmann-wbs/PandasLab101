@@ -48,6 +48,27 @@ The first print shows the mask itself, the first 8 values via <DocLink api="Seri
 
 </TryThis>
 
+## Text and gaps
+
+A comparison with `==` works on text exactly like `>` on numbers: `readings["module_id"] == "KEP"` is
+`True` for Kepler's six readings. Kepler also has a gap: at 06:40 its CO₂ sensor wrote nothing.
+You can't find a gap with `==`, because `NaN` isn't equal to anything, not even to itself. Ask
+with <DocLink api="Series.isna" /> instead, or with <DocLink api="Series.notna" /> for the
+opposite. Both return a mask.
+
+<PythonPanel code={examples.text} />
+
+The first print is Kepler's CO₂ column: five whole numbers and one `NaN`. The column is
+`float64`, although the numbers are whole, because `NaN` is a float and one gap makes the whole
+column float. The second print filters with `isna()` and finds exactly that reading, label 16.
+The last number counts the readings that have a CO₂ value: 29 of 30.
+
+<TryThis>
+
+- Try `readings[readings["co2_ppm"] == float("nan")]`. How many rows come back? Why?
+
+</TryThis>
+
 <SqlCompare pair={sql.hot}>
 
 The mask becomes the `WHERE` clause: SQL also asks every row the question and keeps the rows that

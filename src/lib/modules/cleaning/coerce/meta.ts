@@ -18,7 +18,10 @@ export default {
 		{ api: 'Series.isna' },
 		{ api: 'DataFrame.loc' },
 		{ api: 'Series.sum' },
-		{ api: 'Series.str.extract' }
+		{ api: 'Series.str.extract' },
+		{ api: 'Series.map' },
+		{ api: 'DataFrame.assign' },
+		{ api: 'DataFrame.columns' }
 	],
 	related: ['cleaning/dropna-fillna', 'cleaning/duplicates']
 } satisfies ModuleMetaInput;

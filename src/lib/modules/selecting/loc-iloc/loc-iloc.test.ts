@@ -64,6 +64,36 @@ describe.skipIf(!hasVenvPython())('selecting/loc-iloc', () => {
 		).toBe('(8, 2)');
 	});
 
+	it('more: list in list order, column slice incl. end, text label gives 6 KEP rows', () => {
+		const m = runSnippet(examples.more).split('\n\n');
+		expect(labels(m[0])).toEqual(['5', '2', '9']);
+		expect(m[1].trim().split('\n')[0].trim().split(/\s+/)).toEqual([
+			'taken_at',
+			'temp_c',
+			'humidity_pct'
+		]);
+		const kep = m[2].trim().split('\n');
+		expect(kep[0].trim().split(/\s+/)).toEqual([
+			'reading_id',
+			'taken_at',
+			'temp_c',
+			'humidity_pct',
+			'co2_ppm'
+		]);
+		expect(kep.slice(2)).toHaveLength(6);
+		expect(kep.slice(2).every((r) => r.startsWith('KEP'))).toBe(true);
+	});
+
+	it('more: a missing label in a list is a KeyError; a unique index gives one row', () => {
+		const mr = (extra: string) =>
+			runSnippet(`${examples.more}\nprint("---")\n${extra}`).split('---\n')[1].trim();
+		expect(
+			mr('try:\n    readings.loc[[5, 2, 99]]\nexcept Exception as e:\n    print(type(e).__name__)')
+		).toBe('KeyError');
+		expect(mr('print(type(readings.set_index("reading_id").loc[5]).__name__)')).toBe('Series');
+		expect(mr('print(by_module.loc["KEP"].shape)')).toBe('(6, 5)');
+	});
+
 	it('on a fresh table labels and positions agree', () => {
 		expect(run('print(readings.loc[2:4].equals(readings.iloc[2:5]))').trim()).toBe('True');
 	});

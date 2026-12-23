@@ -45,8 +45,27 @@ erklärt.
   `harvests["grade"].nunique()` ist 3, die Zahl der verschiedenen Klassen (wieder ohne den
   fehlenden Wert). `harvests["grade"].unique()` listet sie in der Reihenfolge des Auftretens auf,
   inklusive `nan`.
+- Lies `crew.csv` ein und führe `crew["role"].value_counts()` aus. Vier Rollen für sechs Personen:
+  `botanist` und `engineer` haben je 2, `commander` und `nutritionist` je 1. Zwei Zählwerte gehören
+  also je zwei Werten, und pandas verspricht nicht, welcher von beiden bei einem Gleichstand zuerst
+  kommt, verlass dich also nicht auf diese Reihenfolge. Brauchst du eine feste, sortiere das Ergebnis
+  zusätzlich nach dem Index.
 
 </TryThis>
+
+## Wenn die Lücken die Antwort sind
+
+Manchmal willst du gerade die fehlenden Werte zählen. Die Tabelle `shipments` hat ein Datum
+`arrived`, und eine Lieferung ohne Datum ist noch unterwegs:
+
+<PythonPanel code={examples.arrived} />
+
+Die Tabelle hat 8 Lieferungen, aber das einfache `value_counts()` summiert sich nur auf 5. Die drei,
+die noch nicht angekommen sind, fehlen stillschweigend. Mit `dropna=False` erscheinen sie als eigene
+Zeile, `NaN` mit 3, und als größter Zählwert steht sie ganz oben: Mehr Lieferungen sind unterwegs, als an
+einem einzelnen Tag angekommen sind. Der dritte Aufruf fügt `normalize=True` hinzu. Die Anteile
+ergeben zusammen 1, und `NaN` ist 0.375: Drei von acht Lieferungen stehen noch aus. Ohne
+`dropna=False` wären die Anteile auf die 5 angekommenen bezogen und würden das verdecken.
 
 <SqlCompare pair={sql.grades}>
 

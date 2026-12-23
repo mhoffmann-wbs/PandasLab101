@@ -92,4 +92,37 @@ describe.skipIf(!hasVenvPython())('combining/merge-how', () => {
 			)
 		).toBe('11 [4]\nspinach\nfloat64');
 	});
+
+	it('rota section: left merge keeps all 6 crew; the commander is all NaN; fillna("off") fills days off and the missing row alike', () => {
+		const r = runSnippet(examples.rota);
+		expect(r).toMatch(/^\(6, 13\)$/m);
+		expect(r).toMatch(/0\s+Ayla Demir\s+NaN\s+NaN\s+NaN\s+NaN/);
+		expect(r).toMatch(/0\s+Ayla Demir\s+off\s+off\s+off\s+off\s+off\s+off\s+off\s+off/);
+		expect(r).toMatch(/3\s+Wanjiru Kamau\s+early\s+off\s+COP\s+COP\s+ARI\s+TYC\s+off\s+ARI/);
+		expect(run('print(len(rota))')).toBe('5');
+		expect(
+			run(
+				'w = crew.merge(rota, on="crew_id", how="left", indicator=True)\n' +
+					'print(w.loc[w["mon"].isna(), ["name", "_merge"]].values.tolist())'
+			)
+		).toBe("[['Ayla Demir', 'left_only'], ['Wanjiru Kamau', 'both']]");
+		expect(
+			run(
+				'w = crew.merge(rota, on="crew_id", how="left")\n' +
+					'f = w.fillna({"mon": "off"})\n' +
+					'print(f["mon"].tolist().count("off"), f["shift"].isna().sum())\n' +
+					'print(w.fillna("off")["shift"].tolist()[0])'
+			)
+		).toBe('2 1\noff');
+	});
+
+	it('TryThis: rota right-merge crew has the rows of the crew left-merge, other column order', () => {
+		expect(
+			run(
+				'l = crew.merge(rota, on="crew_id", how="left")\n' +
+					'r = rota.merge(crew, on="crew_id", how="right")\n' +
+					'print(r[l.columns].equals(l), list(r.columns)[:2], list(l.columns)[:2])'
+			)
+		).toBe("True ['crew_id', 'shift'] ['crew_id', 'name']");
+	});
 });

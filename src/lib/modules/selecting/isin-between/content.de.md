@@ -57,8 +57,24 @@ Bereich nur die eine Messung mit 21,9 °C.
   kommt ohne zusätzliche Klammern aus, weil jede Seite ein Methodenaufruf ist. Welche Labels bleiben?
 - Übergib einen einfachen String, `readings["module_id"].isin("KEP")`, und lies den `TypeError`:
   `isin` will eine Liste.
+- Lade `harvests = pd.read_csv("harvests.csv")` und probiere `harvests[~harvests["kg"].between(1, 15)]`.
+  Welche zwei Ernten liegen außerhalb des Bereichs?
 
 </TryThis>
+
+## Nach NaN suchen
+
+Oben hast du gesehen, dass eine Bereichsprüfung auf `NaN` `False` liefert und ein Vergleich mit `==` nie ein
+`NaN` findet. `isin` ist die Ausnahme. Steht `NaN` **in der Liste**, trifft es die fehlenden Werte:
+`readings["temp_c"].isin([float("nan")])`. Während `==` sagt „unbekannt ist nie gleich“, fragt
+`isin`: „Steht dieser Wert in meiner Liste?“, und `NaN` ist ein Wert, den du in die Liste schreiben
+kannst.
+
+<PythonPanel code={examples.nan} />
+
+Der Vergleich mit `==` findet 0 Zeilen. Die `isin`-Maske findet 1: Platos Messung um 06:20,
+Label 26. Für ein schlichtes „fehlt es?“ ist <DocLink api="Series.isna" /> die klarere Wahl, aber
+`isin` ist praktisch, wenn die Liste echte Werte und `NaN` mischt, etwa `isin([20.8, float("nan")])`.
 
 <SqlCompare pair={sql.mild}>
 

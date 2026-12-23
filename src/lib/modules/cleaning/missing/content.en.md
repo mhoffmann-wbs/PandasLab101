@@ -45,6 +45,8 @@ What the output shows:
 - Run `(readings["temp_c"] == np.nan).sum()` and compare it with `readings["temp_c"].isna().sum()`.
   One of them is wrong. Which?
 - Show only the rows that have a gap in `humidity_pct`.
+- See the share of missing values per column with `readings.isna().mean().round(3)`. The three
+  columns with a gap show 0.033 (1 of 30 readings), all others 0.0.
 
 </TryThis>
 

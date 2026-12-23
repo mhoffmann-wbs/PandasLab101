@@ -47,6 +47,13 @@ Zeilen ändern sich nicht. In pandas:
   `manifest.drop(columns=["notes", "shipped"])`.
 - Mit den bereinigten Namen kannst du `manifest.item` statt `manifest["item"]` schreiben. Warum
   ging das beim ursprünglichen `Shipment No` nie?
+- Gib eine Funktion statt eines Dicts an: `pd.read_csv("earth_manifest.csv").rename(columns=str.lower)`
+  macht jeden Namen klein, aber aus `Shipment No` wird `shipment no`: Das Leerzeichen bleibt.
+- Mit <DocLink api="DataFrame.add_prefix" /> setzt du Text vor jeden Namen: `manifest.add_prefix("m_").columns`
+  beginnt mit `m_shipment_no`. `add_suffix` hängt ihn hinten an.
+- Mit <DocLink api="DataFrame.set_axis" /> ersetzt du alle Namen nach Position:
+  `manifest.set_axis(["no", "item", "qty", "date", "note"], axis=1)`. Eine Liste der falschen Länge löst
+  einen `ValueError` aus, anders als ein Tippfehler bei `rename`.
 
 </TryThis>
 

@@ -61,6 +61,27 @@ Python variable `limit`. The step player can't draw that, so try it in the panel
 
 </TryThis>
 
+## Thresholds in variables
+
+A second table shows what `@` is for. Each crop has a temperature range it tolerates, in `crops`:
+`temp_min_c` and `temp_max_c`. The botanists plan a day that swings between 20 and 25 °C. A crop
+fits if its minimum is at most 20 and its maximum at least 25, so the whole swing lies inside what it
+tolerates. Keep the two numbers in variables and the query string stays the same when the plan
+changes:
+
+<PythonPanel code={examples.crops} />
+
+Four crops fit: soybean, strawberry, basil and the dwarf tomato (labels 4 to 7). The last line is
+`True`: the version with `@low` and `@high` returns the same table as the one with the numbers
+written into the string. The string doesn't change when you change `low` and `high`, only the two
+numbers above it do.
+
+<TryThis>
+
+- Set `low, high = 18, 22` and run the query again. Which crops are left?
+
+</TryThis>
+
 <SqlCompare pair={sql.hotDry}>
 
 The string you pass to `query` reads almost like a `WHERE` clause: column names without

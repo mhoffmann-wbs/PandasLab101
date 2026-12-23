@@ -47,6 +47,24 @@ Die Lösung für die Temperatur-Geschichte: Reduziere `readings` zuerst auf eine
 dem Ergebnis mit <DocLink api="Series.reset_index" /> wieder eine Tabelle und führe dann
 many-to-one zusammen. Das Ergebnis hat wieder 10 Zeilen, eine pro Pflanzung.
 
+## An den Zahlen erkennen
+
+Die Erntesumme ist die Zahl, die du bewachen solltest. Verbinde die 15 Ernten mit ihren Pflanzungen
+(many-to-one), dann ergibt `kg` weiter 146.6. Verbinde jetzt über `module_id` mit `readings`, das sechs
+Zeilen pro Modul hat, und jede Ernte steht sechsmal da:
+
+<PythonPanel code={examples.total} />
+
+Das fällt auf:
+
+- Der Merge läuft ohne Fehler: aus 15 Zeilen werden 90, und die Summe ist 879.6 kg, sechsmal zu hoch.
+  Kein `NaN`, keine Warnung. Nur eine Summe, die nicht zur Quelltabelle passt, verrät es.
+- Sieh dir die Schlüssel vor dem Merge an. <DocLink api="Series.duplicated" /> mit `keep=False` markiert
+  jede Zeile, deren Schlüssel mehrfach vorkommt, nicht nur die späteren. In `readings` sind alle 30 Zeilen
+  markiert und `is_unique` ist `False`: kein Schlüssel, in dem man nachschlagen kann.
+- `validate` und `indicator=True` passen zusammen. `validate` stoppt eine falsche Beziehung, und `_merge`
+  bestätigt danach, dass jede Zeile ihren Partner gefunden hat.
+
 <TryThis>
 
 - Ändere den ersten Merge auf `validate="many_to_one"`. Welchen Fehler bekommst du, und auf welcher

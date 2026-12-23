@@ -11,5 +11,13 @@ report = by_module.agg(
     max_temp=("temp_c", "max"),
     readings=("temp_c", "count"),
 )
-print(report)`
+print(report)`,
+	spread: String.raw`import pandas as pd
+
+readings = pd.read_csv("readings.csv")
+report = readings.groupby("module_id").agg(
+    mean_temp=("temp_c", "mean"),
+    spread=("temp_c", lambda s: s.max() - s.min()),
+)
+print(report.round(2))`
 };

@@ -140,4 +140,72 @@ const crewBadges: Mission = {
 	}
 };
 
-export default [earthReport, crewBadges];
+const logSetup = `import pandas as pd
+
+crew_log = pd.read_csv("crew_log.csv")`;
+
+const morningLog: Mission = {
+	id: 'columns-morning-log',
+	chapter: 'columns',
+	title: { en: 'Morning log', de: 'Morgenprotokoll' },
+	story: {
+		en: `The crew log of 14 March is free text. Jonas writes the morning summary for Earth and wants three things out of it.
+
+First the entries about a broken sensor: every entry that mentions a \`sensor\` or a \`probe\`. Then every entry that reports a temperature, written as a number followed by \` C\`, like \`21.8 C\`. Last, for the sign-off line, the first name of each entry's author.`,
+		de: `Das Crew-Log vom 14. März ist Freitext. Jonas schreibt die Morgenzusammenfassung für die Erde und will drei Dinge daraus.
+
+Zuerst die Einträge über einen kaputten Sensor: jeden Eintrag, der \`sensor\` oder \`probe\` erwähnt. Dann jeden Eintrag, der eine Temperatur meldet, geschrieben als Zahl gefolgt von \` C\`, etwa \`21.8 C\`. Zuletzt, für die Grußzeile, den Vornamen des Autors jedes Eintrags.`
+	},
+	setup: logSetup,
+	start: `${logSetup}\n\ncrew_log\n`,
+	goals: [
+		{
+			id: 'sensors',
+			label: {
+				en: 'The rows of `crew_log` whose `entry` contains `sensor` or `probe` (all columns)',
+				de: 'Die Zeilen von `crew_log`, deren `entry` `sensor` oder `probe` enthält (alle Spalten)'
+			},
+			solution: `crew_log[crew_log["entry"].str.contains("sensor|probe")]`
+		},
+		{
+			id: 'temps',
+			label: {
+				en: 'The rows of `crew_log` whose `entry` reports a temperature: a digit, a space and `C` (all columns)',
+				de: 'Die Zeilen von `crew_log`, deren `entry` eine Temperatur meldet: eine Ziffer, ein Leerzeichen und `C` (alle Spalten)'
+			},
+			solution: String.raw`crew_log[crew_log["entry"].str.contains(r"\d C")]`
+		},
+		{
+			id: 'first_names',
+			label: {
+				en: 'A Series with the first name of each `author` (one value per row of `crew_log`)',
+				de: 'Eine Series mit dem Vornamen jedes `author` (ein Wert pro Zeile von `crew_log`)'
+			},
+			solution: `crew_log["author"].str.split(" ").str[0]`
+		}
+	],
+	hints: [
+		{
+			en: '`str.contains` gives a mask, one True or False per entry. Put it inside `crew_log[...]` to keep the matching rows.',
+			de: '`str.contains` liefert eine Maske, ein True oder False pro Eintrag. Setz sie in `crew_log[...]` ein, um die passenden Zeilen zu behalten.'
+		},
+		{
+			en: 'The pattern is a regular expression by default: `|` means "or", so `"sensor|probe"` matches either word.',
+			de: 'Das Muster ist standardmäßig ein regulärer Ausdruck: `|` heißt „oder“, also passt `"sensor|probe"` auf beide Wörter.'
+		},
+		{
+			en: 'Searching for `" C"` also finds `KEP CO2`. In a regular expression, `\\d` stands for any digit, so `r"\\d C"` only matches a number followed by ` C`.',
+			de: 'Die Suche nach `" C"` findet auch `KEP CO2`. In einem regulären Ausdruck steht `\\d` für eine beliebige Ziffer, also passt `r"\\d C"` nur auf eine Zahl gefolgt von ` C`.'
+		},
+		{
+			en: '`crew_log["author"].str.split(" ").str[0]`: `split` gives a list per author, `.str[0]` its first item.',
+			de: '`crew_log["author"].str.split(" ").str[0]`: `split` liefert eine Liste pro Autor, `.str[0]` ihr erstes Element.'
+		}
+	],
+	success: {
+		en: 'Two entries are about sensors (Plato offline, the Kepler CO₂ probe), and three report a temperature: the Tycho check at 21.8 C and the Aristarchus spike to 31.8 C and back to 26.5 C. That is the story behind the gaps and the spike in `readings`.',
+		de: 'Zwei Einträge handeln von Sensoren (Plato offline, die CO₂-Sonde in Kepler), und drei melden eine Temperatur: die Prüfung in Tycho mit 21.8 C und der Ausschlag in Aristarchus auf 31.8 C und zurück auf 26.5 C. Das ist die Geschichte hinter den Lücken und dem Ausschlag in `readings`.'
+	}
+};
+
+export default [earthReport, crewBadges, morningLog];

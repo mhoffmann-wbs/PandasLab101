@@ -13,6 +13,7 @@ export default {
 		{ api: 'Series.isin' },
 		{ api: 'Series.between' },
 		{ api: 'Series.sum' },
+		{ api: 'Series.isna' },
 		{ api: 'DataFrame.head' }
 	],
 	related: ['selecting/combining-masks', 'selecting/query']

@@ -66,10 +66,28 @@ Tycho, Aristarchus and Plato 5 each, and Copernicus 4.
 - Remove `var_name` and `value_name` and look at the column names. They are `variable` and `value`.
 - Which day is busiest? `shifts.groupby("day").size()` gives 4 shifts on five days, 3 on Saturday
   and 2 on Sunday.
+- Keep the old labels: `rota.melt(..., ignore_index=False)` repeats the index 0 to 4 seven times, so
+  every crew row appears once per day under its own label. `long.loc[0]` then returns that person's whole week.
 - How many of the 25 shifts are `late`? Count them with `shifts["shift"].value_counts()`. Only
   crew member 3 works late, so the answer is 5.
 
 </TryThis>
+
+## Days in the order of the week
+
+The `day` column holds text, and text sorts alphabetically: `fri` comes first, `mon` third. For one
+crew member's week that is the wrong order. Give the column an
+**ordered** <DocLink api="Categorical" /> with the weekdays in calendar order, and sorting follows the week:
+
+<PythonPanel code={examples.order} />
+
+Things to notice:
+
+- Kenji (crew 2) works five days. Sorted as text they read `mon, sat, thu, tue, wed`; sorted as an
+  ordered categorical, `mon, tue, wed, thu, sat`.
+- The dtype of `day` is now `category`. The values look the same, but they know their order, so
+  comparisons such as `shifts["day"] >= "fri"` work: 9 of the 25 shifts fall on Friday or later.
+- `groupby("crew_id").size()` is one call on the long table: every crew member has exactly 5 shifts.
 
 <SqlCompare pair={sql.melt}>
 

@@ -145,9 +145,7 @@
 				<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 				<!-- The highlighted HTML comes from highlight.js over the module's own example. -->
 				<!-- eslint-disable svelte/no-at-html-tags -->
-				<pre tabindex="0" role="region" aria-label="Python code"><code class="hljs"
-						>{@html html}</code
-					></pre>
+				<pre tabindex="0"><code class="hljs">{@html html}</code></pre>
 				<!-- eslint-enable svelte/no-at-html-tags -->
 			{/if}
 			<div bind:this={host}></div>

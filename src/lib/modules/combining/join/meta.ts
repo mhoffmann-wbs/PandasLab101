@@ -15,7 +15,10 @@ export default {
 		{ api: 'read_csv' },
 		{ api: 'DataFrame.join' },
 		{ api: 'DataFrame.set_index' },
-		{ api: 'DataFrame.merge' }
+		{ api: 'DataFrame.merge' },
+		{ api: 'DataFrame.groupby' },
+		{ api: 'DataFrame.shape' },
+		{ api: 'api.typing.DataFrameGroupBy.agg' }
 	],
 	related: ['combining/merge', 'combining/merge-how', 'selecting/loc-iloc']
 } satisfies ModuleMetaInput;

@@ -5,7 +5,13 @@ import { langs } from '#lib/i18n/langs.ts';
 import { chapters } from '#lib/modules/chapters.ts';
 import { selene } from '#lib/data/index.ts';
 import { CAPTURE_LIMIT } from '#lib/python/capture.ts';
-import { hasVenvPython, runCells, type CellJob, type CellOutcome } from '#lib/python/testing.ts';
+import {
+	hasVenvPython,
+	runCells,
+	runSnippet,
+	type CellJob,
+	type CellOutcome
+} from '#lib/python/testing.ts';
 import { feedback, reachedGoals, referenceCode, type Expected } from './check.ts';
 import { missions } from './index.ts';
 
@@ -98,5 +104,47 @@ describe.skipIf(!hasVenvPython())('missions in .venv', () => {
 			const open = m.goals.filter((g) => !reached.includes(g.id));
 			expect(feedback(open, run, expected).kind).not.toBe('noResult');
 		}
+	});
+});
+
+describe.skipIf(!hasVenvPython())('mission claims', () => {
+	// What a mission's goals, hints and success text promise, checked on a wrong and a right attempt.
+	const play = (id: string, attempts: string[]) => {
+		const m = missions.find((x) => x.id === id)!;
+		const out = runCells([
+			...m.goals.map((g) => ({ code: referenceCode(m, g), scope: `ref:${g.id}`, fresh: true })),
+			...attempts.map((code) => ({ code: `${m.setup}\n${code}`, scope: 'try', fresh: true }))
+		]);
+		const runs = out.map((o) => {
+			if (!o.ok) throw new Error(o.error);
+			return o;
+		});
+		const expected: Expected = {};
+		m.goals.forEach((g, k) => (expected[g.id] = runs[k].value!));
+		return runs.slice(m.goals.length).map((o) => reachedGoals(m.goals, o, expected));
+	};
+
+	it('selecting-warm-audit: the labels count; reset_index or a position slice misses the goal', () => {
+		const [right, reset, iloc] = play('selecting-warm-audit', [
+			'warm.loc[18:23]',
+			'warm.loc[18:23].reset_index(drop=True)',
+			'warm.iloc[18:23]'
+		]);
+		expect(right).toEqual(['labels']);
+		expect(reset).toEqual([]);
+		expect(iloc).toEqual([]);
+	});
+
+	it('columns-morning-log: " C" also matches KEP CO2; r"\\d C" finds the three temperatures', () => {
+		const out = runSnippet(String.raw`import pandas as pd
+c = pd.read_csv("crew_log.csv")
+print(c.index[c["entry"].str.contains(" C")].tolist())
+print(c.index[c["entry"].str.contains(r"\d C")].tolist())
+print(c["author"].str.split(" ").str[0].tolist())`);
+		expect(out.trim().split('\n')).toEqual([
+			'[0, 2, 3, 4]',
+			'[0, 3, 4]',
+			"['Kenji', 'Priya', 'Jonas', 'Wanjiru', 'Ayla', 'Priya']"
+		]);
 	});
 });

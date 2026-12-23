@@ -12,5 +12,15 @@ readings = pd.read_csv("readings.csv")
 wide = readings.pivot(index="taken_at", columns="module_id", values="temp_c")
 print(wide)
 print(wide.columns.name)
-print(list(wide.reset_index().columns))`
+print(list(wide.reset_index().columns))`,
+	grid: String.raw`import pandas as pd
+
+week = pd.read_csv("readings_week.csv")
+kep = week[week["module_id"] == "KEP"].copy()
+kep["day"] = kep["taken_at"].str[:10]
+kep["hour"] = kep["taken_at"].str[11:13]
+
+grid = kep.pivot(index="day", columns="hour", values="temp_c")
+print(len(kep), grid.shape, grid.isna().sum().sum())
+print(grid.loc["2041-03-11", "11":"16"])`
 };

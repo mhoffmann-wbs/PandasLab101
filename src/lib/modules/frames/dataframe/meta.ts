@@ -18,7 +18,9 @@ export default {
 		{ api: 'DataFrame.shape' },
 		{ api: 'DataFrame.columns' },
 		{ api: 'DataFrame.index' },
-		{ api: 'Series.sum' }
+		{ api: 'Series.sum' },
+		{ api: 'Series.isna' },
+		{ api: 'Series.tolist' }
 	],
 	related: ['frames/series']
 } satisfies ModuleMetaInput;

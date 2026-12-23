@@ -80,10 +80,34 @@ Reihenfolge.
 - `unstack` funktioniert auch bei einem DataFrame mit MultiIndex, siehe
   <DocLink api="DataFrame.unstack" />: Es fügt die Ebene als neue innere Ebene der Spaltenbeschriftungen
   hinzu, die Spalten werden also zu einem MultiIndex.
+- Unstack braucht eindeutige Labels: `harvests.set_index(["planting_id", "grade"])["kg"].unstack()` löst
+  `ValueError: Index contains duplicate entries, cannot reshape` aus, weil Pflanzung 3 zwei A-Ernten hat. Nach
+  `groupby(...).sum()` kommt jedes Paar nur einmal vor.
+- Nimm das Modul als dritte Ebene dazu (lade auch `plantings`): `harvests.merge(plantings, on="planting_id").groupby(["module_id", "planting_id", "grade"])["kg"].sum()`
+  hat 13 Werte. `unstack()` verschiebt weiterhin nur die letzte Ebene (`grade`) und ergibt 8 Zeilen mit
+  zweistufigem Zeilenindex; `unstack("planting_id")` verschiebt stattdessen die mittlere.
 
 </TryThis>
+
+## Eine flache Tabelle für den Bericht
+
+Die entstapelte Tabelle hat `planting_id` noch als Index und den Namen `grade` am Spaltenindex. Um sie als
+einfache Tabelle weiterzugeben, mit `planting_id` als Spalte, rufst du <DocLink api="DataFrame.reset_index" />
+auf. Der Name `grade` bleibt an den Spalten hängen und steht in der Kopfzeile. Entferne ihn
+mit <DocLink api="DataFrame.rename_axis" /> und `columns=None`:
+
+<PythonPanel code={examples.flat} />
+
+Das fällt auf:
+
+- Nach `reset_index()` heißen die Spalten `planting_id`, `A`, `B`, `C`, und der Index ist ein einfaches 0 bis 7.
+  Der Name `grade` hängt noch am Spaltenindex und steht am Anfang der Kopfzeile.
+- `rename_axis(columns=None)` entfernt nur diesen Namen. Die Werte ändern sich nicht, die Reihenfolge der
+  Spalten auch nicht.
+- Die Reihenfolge der beiden Aufrufe ist egal: `rename_axis(columns=None).reset_index()` ergibt dieselbe Tabelle.
 
 **Fazit:** `unstack()` verschiebt die letzte Indexebene in die Spalten (sortiert, benannt nach der
 Ebene), `stack()` verschiebt die Spalten zurück in eine innere Indexebene. Eine Kombination, die nie
 vorkam, wird beim Auflösen zu `NaN`; `fill_value` füllt sie. `stack()` behält `NaN`-Zellen, mit
-`.dropna()` bekommst du nur die vorgekommenen Kombinationen zurück.
+`.dropna()` bekommst du nur die vorgekommenen Kombinationen zurück. Für einen flachen Bericht folgen
+`reset_index()` und `rename_axis(columns=None)`.

@@ -73,4 +73,34 @@ print(list(crew.join(modules.set_index("module_id"), lsuffix="_crew").columns))`
 			"ValueError columns overlap but no suffix specified: Index(['name'], dtype='str')\n['crew_id', 'name_crew', 'role', 'home_country', 'arrived', 'name', 'zone', 'light', 'area_m2', 'opened']"
 		);
 	});
+
+	it('several lookups: a list joins kg and plantings per module, 5 rows, left index kept', () => {
+		const o = runSnippet(examples.many);
+		expect(o).toContain('                  name   zone    kg  plantings');
+		expect(o).toContain('TYC              Tycho  north  41.0          1');
+		expect(o).toContain('PLA              Plato   core  16.3          2');
+		expect(o).toContain('(5, 4)');
+	});
+
+	it('TryThis: inner drops Plato (4 rows), outer keeps 5 with NaN and a sorted index', () => {
+		const m = (how: string) =>
+			runSnippet(
+				`${examples.many}\nprint("---")\nk = kg[kg["kg"] > 20]\nj = modules.set_index("module_id")[["name"]].join([k, count], how="${how}")\nprint(len(j), j.index.tolist(), j["kg"].isna().sum())`
+			).split('---\n')[1];
+		expect(m('inner')).toBe("4 ['TYC', 'COP', 'KEP', 'ARI'] 0\n");
+		expect(m('outer')).toBe("5 ['ARI', 'COP', 'KEP', 'PLA', 'TYC'] 1\n");
+	});
+
+	it('TryThis: validate="m:1" passes, 1:1 from the module side raises MergeError', () => {
+		const code = `${examples.lookup}
+print("---")
+print(len(plantings.join(by_id, on="module_id", validate="m:1")))
+try:
+    by_id.join(plantings.set_index("module_id"), validate="1:1")
+except pd.errors.MergeError as e:
+    print("MergeError", str(e).splitlines()[0])`;
+		expect(runSnippet(code).split('---\n')[1]).toBe(
+			'10\nMergeError Merge keys are not unique in right dataset; not a one-to-one merge\n'
+		);
+	});
 });

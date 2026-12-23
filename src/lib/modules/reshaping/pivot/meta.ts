@@ -18,7 +18,13 @@ export default {
 		{ api: 'DataFrame.pivot_table' },
 		{ api: 'DataFrame.reset_index' },
 		{ api: 'DataFrame.dropna' },
-		{ api: 'DataFrame.columns' }
+		{ api: 'DataFrame.columns' },
+		{ api: 'Series.str' },
+		{ api: 'DataFrame.copy' },
+		{ api: 'DataFrame.isna' },
+		{ api: 'DataFrame.shape' },
+		{ api: 'DataFrame.sum' },
+		{ api: 'DataFrame.loc' }
 	],
 	related: ['reshaping/melt', 'reshaping/pivot-table', 'combining/merge-how']
 } satisfies ModuleMetaInput;

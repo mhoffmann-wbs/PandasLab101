@@ -70,6 +70,29 @@ describe.skipIf(!hasVenvPython())('selecting/combining-masks', () => {
 		expect(run('print((warm & dry).sum())').trim()).toBe('8');
 	});
 
+	it('glitch: one ARI row (label 23, 31.8) after five readings of 25.6 to 26.8', () => {
+		const g = runSnippet(examples.glitch).split('\n\n');
+		const rows = g[0].trim().split('\n').slice(1);
+		expect(rows).toHaveLength(1);
+		expect(rows[0]).toMatch(/^23\s+24\s+ARI\s+2041-03-14 06:50:00\s+31\.8/);
+		const gl = (extra: string) =>
+			runSnippet(`${examples.glitch}\nprint("---")\n${extra}`).split('---\n')[1].trim();
+		expect(gl('print(readings[readings["module_id"] == "ARI"]["temp_c"].head(5).tolist())')).toBe(
+			'[25.6, 26.3, 26.7, 26.4, 26.8]'
+		);
+	});
+
+	it('glitch: ^ 21, & 8, | 29; the unbracketed trap keeps all 30 rows without an error', () => {
+		expect(runSnippet(examples.glitch).trim().split('\n').slice(-2)).toEqual(['21 8 29', '30']);
+	});
+
+	it('TryThis: ari | spike is 6 rows, & is 1; warm != dry is the same mask as warm ^ dry', () => {
+		const gl = (extra: string) =>
+			runSnippet(`${examples.glitch}\nprint("---")\n${extra}`).split('---\n')[1].trim();
+		expect(gl('print(len(readings[ari | spike]), len(readings[ari & spike]))')).toBe('6 1');
+		expect(gl('print((warm != dry).equals(warm ^ dry))')).toBe('True');
+	});
+
 	it('TryThis: COP or ARI is 12 rows', () => {
 		expect(
 			run(

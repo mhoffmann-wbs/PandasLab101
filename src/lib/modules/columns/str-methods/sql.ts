@@ -6,5 +6,13 @@ export default {
 	variety: {
 		pandas: String.raw`pd.DataFrame({"lower": crops["variety"].str.lower(), "chars": crops["variety"].str.len()})`,
 		sql: 'SELECT LOWER(variety) AS lower, LENGTH(variety) AS chars\nFROM crops;'
+	},
+	contains: {
+		pandas: String.raw`crops[crops["variety"].str.contains("tom", case=False)]`,
+		sql: {
+			sql: "SELECT *\nFROM crops\nWHERE variety LIKE '%tom%';",
+			postgres: "SELECT *\nFROM crops\nWHERE variety ILIKE '%tom%';",
+			features: ['like']
+		}
 	}
 } satisfies Record<string, SqlPair>;

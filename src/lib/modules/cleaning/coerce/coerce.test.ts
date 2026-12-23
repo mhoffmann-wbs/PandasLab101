@@ -69,4 +69,14 @@ describe.skipIf(!hasVenvPython())('cleaning/coerce', () => {
 			).trim()
 		).toBe('7 3');
 	});
+
+	it('units: 80g is 0.08 kg, pcs and unknown are NaN, 2 gaps, 32.08 kg in total', () => {
+		const u = runSnippet(examples.units).trim().split('\n');
+		const rows = u.slice(1, 8).map((l) => l.trim().split(/\s+/));
+		expect(u.at(-1)).toBe('2 32.08');
+		expect(rows[0]).toEqual(['0', '25', 'kg', '25.0', 'kg', '25.00']);
+		expect(u[2]).toMatch(/^1\s+80g\s+80\.0\s+g\s+0\.08$/);
+		expect(u[6]).toMatch(/^5\s+200 pcs\s+200\.0\s+pcs\s+NaN$/);
+		expect(u[7]).toMatch(/^6\s+unknown\s+NaN\s+NaN\s+NaN$/);
+	});
 });

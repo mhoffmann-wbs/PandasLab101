@@ -49,6 +49,21 @@ Missing values are not a problem: `.str` methods keep `NaN` where there is no te
 `contains` and `startswith` the result for a missing value is `False`, so the mask still filters.
 `len` of a missing value is `NaN`.
 
+## Numbers out of text
+
+The entries also carry numbers. <DocLink api="Series.str.extract" /> returns the part of each entry that a
+regular expression matches, and the part in parentheses (a **group**) is what you get back.
+`r"(\d+\.\d) C"` looks for digits, a dot, one digit, a space and a `C`, and returns the number without
+the unit. `expand=False` gives a Series instead of a one-column table.
+
+<PythonPanel code={examples.extract} />
+
+Entries 0, 3 and 4 hold a temperature: 21.8, 31.8 and 26.5. The other three have no match and give
+`NaN`. The harvest entry has a number too, 5.8, but it is followed by `kg`, not by `C`.
+
+The extracted values are still text (`str`). <DocLink api="to_numeric" /> turns them into `float64`, and
+only then can you compare them: `temp > 30` finds the ARI spike, logged by Wanjiru Kamau.
+
 <TryThis>
 
 - Search for `"ari"` in lower case. You get no match, because `contains` is case sensitive. Add
@@ -64,8 +79,17 @@ Missing values are not a problem: `.str` methods keep `NaN` where there is no te
 
 Many `.str` methods have a SQL function of the same idea: `str.lower()` is `LOWER()`,
 `str.len()` is `LENGTH()`, `str.replace()` is `REPLACE()`. Names and details differ between
-databases, though. For `str.contains` there is `LIKE '%ARI%'`, which ignores upper and lower case in
-SQLite but not in PostgreSQL.
+databases, though.
+
+</SqlCompare>
+
+<SqlCompare pair={sql.contains}>
+
+For `str.contains` SQL has `LIKE`, with `%` for "any text". Upper and lower case is where the
+dialects part ways. `str.contains("tom")` matches case exactly and finds nothing here;
+`case=False` finds the `Micro Tom (dwarf)`. In PostgreSQL, `LIKE` matches case exactly as well, and
+`ILIKE` ignores it. In SQLite and MySQL, plain `LIKE` already ignores case. `LIKE` has no regular
+expressions: `contains("ARI|KEP")` needs two `LIKE` conditions joined with `OR`.
 
 </SqlCompare>
 

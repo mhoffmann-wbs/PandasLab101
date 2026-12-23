@@ -52,6 +52,18 @@ prints its parts:
 
 </TryThis>
 
-**Takeaway:** a DataFrame is columns that share one index, and each column has its own dtype.
+## One gap changes a column's dtype
+
+The `crops` table lists the crops that Selene grows, and how many days each needs until harvest. The
+numbers are whole, but one crop has none: strawberries are everbearing, so the field is empty.
+
+<PythonPanel code={examples.crops} />
+
+`days_to_harvest` is `float64`, not `int64`, and the other numeric columns (`temp_min_c`,
+`temp_max_c`) are floats anyway. The list shows why: the whole numbers print as `75.0`, `45.0`, … and
+the strawberry is `nan`. A column has one dtype, and a whole number column can't hold a `NaN`, so pandas
+took the dtype that can. <DocLink api="Series.isna" /> marks the missing values and `sum()` counts them: 1, the strawberry (crop 6). `crop_id` and the two text columns keep their dtypes; only the column with the gap changed.
+Reading `dtypes` right after `read_csv` is how you spot this.
+a DataFrame is columns that share one index, and each column has its own dtype.
 `df.shape`, `df.columns`, `df.index` and `df.dtypes` describe it, `df["col"]` gives a Series that keeps
 the index, and `df[["a", "b"]]` gives a smaller DataFrame.

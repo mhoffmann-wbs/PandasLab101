@@ -16,7 +16,13 @@ export default {
 		{ api: 'DataFrame.melt' },
 		{ api: 'DataFrame.dropna' },
 		{ api: 'Series.value_counts' },
-		{ api: 'DataFrame.shape' }
+		{ api: 'DataFrame.shape' },
+		{ api: 'Categorical' },
+		{ api: 'Series.sum' },
+		{ api: 'DataFrame.assign' },
+		{ api: 'DataFrame.sort_values' },
+		{ api: 'DataFrame.groupby' },
+		{ api: 'api.typing.DataFrameGroupBy.size' }
 	],
 	related: ['combining/merge', 'groupby/size-count', 'cleaning/missing']
 } satisfies ModuleMetaInput;

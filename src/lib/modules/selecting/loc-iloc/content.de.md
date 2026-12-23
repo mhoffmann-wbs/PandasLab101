@@ -74,6 +74,27 @@ zusammen wählen: `readings.loc[readings["temp_c"] > 25, ["module_id", "temp_c"]
 
 </TryThis>
 
+## Listen, Spaltenbereiche und Text-Labels
+
+Ein Label muss keine Zahl sein, und du musst auch keinen Bereich angeben. `.loc` nimmt noch drei
+weitere Dinge:
+
+- **Eine Liste von Labels**: `readings.loc[[5, 2, 9]]` liefert genau diese Zeilen, **in der
+  Reihenfolge der Liste**. Ein Label, das es nicht gibt, lässt den ganzen Aufruf mit einem
+  `KeyError` scheitern.
+- **Einen Bereich von Spaltennamen**: `readings.loc[:, "taken_at":"humidity_pct"]`. Das erste `:`
+  steht für alle Zeilen, und der Spaltenbereich schließt sein Ende ein, wie der Zeilenbereich.
+- **Text-Labels**: Nach <DocLink api="DataFrame.set_index" /> mit `"module_id"` sind die Labels die
+  Modul-IDs, und `by_module.loc["KEP"]` liefert alle Zeilen mit diesem Label.
+
+<PythonPanel code={examples.more} />
+
+Die erste Tabelle hat die Zeilen 5, 2 und 9, in dieser Reihenfolge. Die zweite hat drei Spalten,
+von `taken_at` bis `humidity_pct`, und kein `reading_id`. Die dritte hat Keplers sechs Zeilen: Ein
+Index darf ein Label wiederholen, und ein Label wählt dann alle Zeilen, die es tragen. Weil
+`module_id` in den Index gewandert ist, ist es keine Spalte mehr. `.loc["KEP"]` auf einer Tabelle
+mit eindeutigem Index würde stattdessen eine einzelne Zeile liefern.
+
 <SqlCompare pair={sql.slice}>
 
 `iloc[5:11]` zählt Positionen: ab Position 5 bis ausschließlich 11. In SQL ist das `OFFSET 5`

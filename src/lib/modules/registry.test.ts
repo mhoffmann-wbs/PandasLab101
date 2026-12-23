@@ -46,6 +46,7 @@ describe('module registry', () => {
 	}, 60_000); // compiles every module; slow on CI
 
 	it('links the pandas docs for every pandas call in a module’s code', () => {
+		const missing: string[] = [];
 		for (const m of modules) {
 			expect(m.docs.length, `${m.chapter}/${m.slug} has no docs`).toBeGreaterThan(0);
 			const documented = new Set(m.docs.flatMap((d) => ('api' in d ? apiMembers(d.api) : [])));
@@ -57,11 +58,11 @@ describe('module registry', () => {
 						.filter(([path]) => path.startsWith(`./${m.chapter}/${m.slug}/`))
 						.flatMap(([, mod]) => Object.values(mod.default).map((p) => p.pandas))
 				);
-			for (const name of code.flatMap(usedMembers))
-				expect(documented, `${m.chapter}/${m.slug} uses ${name} without a docs link`).toContain(
-					name
-				);
+			for (const name of new Set(code.flatMap(usedMembers)))
+				if (!documented.has(name)) missing.push(`${m.chapter}/${m.slug} uses ${name}`);
 		}
+		// All at once, so one run lists every missing link.
+		expect(missing, 'pandas calls without a docs link').toEqual([]);
 	});
 
 	it('never starts a content line with an inline DocLink (mdsvex would break the paragraph there)', () => {
