@@ -229,6 +229,8 @@ export const pandasApis = [
 	'api.typing.Rolling.min',
 	'api.typing.Rolling.max',
 	'api.typing.Rolling.count',
+	'Series.ewm',
+	'api.typing.ExponentialMovingWindow.mean',
 	'Series.cumsum',
 	'Series.cummax',
 	'Series.cummin',

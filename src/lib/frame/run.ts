@@ -56,9 +56,12 @@ import {
 } from './ops.ts';
 import { parse, type Expr, type Slice } from './parser.ts';
 import {
+	centerOfMass,
 	coarser,
 	dayName,
 	dtField,
+	ewmMean,
+	ewmWeights,
 	fixedBounds,
 	floorTo,
 	formatDatetime,
@@ -73,6 +76,7 @@ import {
 	toDatetime,
 	type Bounds,
 	type DtField,
+	type Ewm,
 	type RollFunc
 } from './time.ts';
 import type { Column, Dtype, Frame, Label, PdValue, Scalar, Series, Span, Value } from './types.ts';
@@ -177,6 +181,8 @@ export interface Step {
 	bins?: number;
 	/** window: each row's window, [start, end) positions in the table. */
 	windows?: Bounds;
+	/** window (ewm): alpha, and per row the weight of every row in its mean (each sums to 1). */
+	ewm?: { alpha: number; weights: number[][] };
 }
 
 export interface FrameRun {
@@ -237,6 +243,8 @@ interface Rolling {
 	target: Series;
 	bounds: Bounds;
 	minp: number;
+	/** `s.ewm(…)`: an exponentially weighted window over every row so far. */
+	ewm?: Ewm;
 	/** The code of `.rolling(…)`, for the step's label. */
 	label: string;
 	span: Span;
@@ -261,7 +269,11 @@ const typeName = (v: Val) =>
 			: v.kind === 'groupby'
 				? groupTypeName(v)
 				: v.kind === 'rolling'
-					? 'Rolling'
+					? v.ewm
+						? 'ExponentialMovingWindow'
+						: v.label.startsWith('.expanding')
+							? 'Expanding'
+							: 'Rolling'
 					: v.kind;
 
 const series = (
@@ -731,6 +743,15 @@ class Runner {
 		if (obj.kind === 'accessor') {
 			if (isStrMethod(e.name)) return { kind: 'method', name: `str.${e.name}`, target: obj.target };
 			throw new TeachError('unsupported', `.str.${e.name}`);
+		}
+		if (obj.kind === 'rolling' && obj.ewm) {
+			if (e.name === 'mean') return { kind: 'rmethod', name: e.name, target: obj };
+			if (['sum', 'std', 'var', 'corr', 'cov', 'online', 'agg', 'aggregate'].includes(e.name))
+				throw new TeachError('unsupported', `.ewm(…).${e.name}`);
+			throw runtime(
+				'AttributeError',
+				`'ExponentialMovingWindow' object has no attribute '${e.name}'`
+			);
 		}
 		if (obj.kind === 'rolling') {
 			if ((rollFuncs as string[]).includes(e.name))
@@ -1324,6 +1345,8 @@ class Runner {
 				return this.rolling(this.requireSeries(t, 'rolling'), args, span, label);
 			case 'expanding':
 				return this.expanding(this.requireSeries(t, 'expanding'), args, span, label);
+			case 'ewm':
+				return this.ewm(this.requireSeries(t, 'ewm'), args, span, label);
 			case 'cumsum':
 			case 'cummax':
 			case 'cummin': {
@@ -3390,6 +3413,44 @@ class Runner {
 	}
 
 	/**
+	 * `s.ewm(span=3)`: every row's window reaches back to the first row, with weights that shrink
+	 * by a factor (1 - alpha) per row; computed by `.mean()`.
+	 */
+	private ewm(t: Series, args: Args, span: Span, label: string): Rolling {
+		const com = args.optNum('com', 0);
+		const sp = args.optNum('span', 1);
+		const halflife = args.val('halflife', 2);
+		const alpha = args.optNum('alpha', 3);
+		const minp = args.int('min_periods', 4, 0);
+		const adjust = args.bool('adjust', 5, true);
+		const ignoreNa = args.bool('ignore_na', 6, false);
+		if (args.has('times')) throw new TeachError('unsupported', 'ewm(times=…)');
+		args.done();
+		let hl: number | null = null;
+		if (halflife !== undefined && !(halflife.kind === 'scalar' && halflife.value === null)) {
+			if (halflife.kind !== 'scalar')
+				throw new TeachError('unsupported', 'halflife= that is not a number');
+			if (typeof halflife.value === 'string')
+				throw runtime(
+					'ValueError',
+					'halflife can only be a timedelta convertible argument if times is not None.'
+				);
+			if (typeof halflife.value !== 'number')
+				throw new TeachError('unsupported', 'halflife= that is not a number');
+			hl = halflife.value;
+		}
+		const c = centerOfMass({ com, span: sp, halflife: hl, alpha });
+		if (!isNumeric(t.dtype)) throw new TeachError('unsupported', `ewm() over ${t.dtype} values`);
+		const n = t.index.length;
+		const bounds: Bounds = {
+			start: Array(n).fill(0),
+			end: Array.from({ length: n }, (_, i) => i + 1)
+		};
+		const ewm: Ewm = { com: c, adjust, ignoreNa, minp: Math.max(minp, 1) };
+		return { kind: 'rolling', target: t, bounds, minp: ewm.minp, ewm, label, span };
+	}
+
+	/**
 	 * `df.pipe(lambda d: …)`: calls the function with the frame. The lambda's body runs on the
 	 * spine, so its steps show as if it were written in the chain.
 	 */
@@ -3516,7 +3577,8 @@ class Runner {
 	private rollCall(e: Expr & { type: 'call' }, fn: RollFunc, r: Rolling, env: Env): Series {
 		new Args(this, e, env, fn).done();
 		const t = r.target;
-		const values = roll(fn, t.values as (number | null)[], r.bounds, r.minp);
+		const xs = t.values as (number | null)[];
+		const values = r.ewm ? ewmMean(xs, r.ewm) : roll(fn, xs, r.bounds, r.minp);
 		const out: Series = { ...t, dtype: 'float64', values };
 		const span = { start: r.span.start, end: e.span.end };
 		const view = seriesView(t);
@@ -3530,7 +3592,10 @@ class Runner {
 			op: fn,
 			view,
 			out,
-			windows: r.bounds
+			windows: r.bounds,
+			...(r.ewm && {
+				ewm: { alpha: 1 / (1 + r.ewm.com), weights: ewmWeights(xs, r.ewm) }
+			})
 		});
 		return out;
 	}
@@ -3683,6 +3748,7 @@ const METHODS = {
 		'cummax',
 		'cummin',
 		'expanding',
+		'ewm',
 		'idxmax',
 		'idxmin',
 		'pipe',
@@ -3761,6 +3827,7 @@ const GROUP_KNOWN = [
 	'get_group',
 	'pipe',
 	'rolling',
+	'ewm',
 	'resample',
 	'ohlc',
 	'sem'
@@ -3897,6 +3964,12 @@ class Args {
 		if (v.kind === 'scalar' && typeof v.value === 'number' && Number.isInteger(v.value))
 			return v.value;
 		throw new TeachError('unsupported', `${name}= that is not a whole number`);
+	}
+	optNum(name: string, pos: number): number | null {
+		const v = this.take(name, pos);
+		if (v === undefined || (v.kind === 'scalar' && v.value === null)) return null;
+		if (v.kind === 'scalar' && typeof v.value === 'number') return v.value;
+		throw new TeachError('unsupported', `${name}= that is not a number`);
 	}
 	optBool(name: string, pos: number): boolean | undefined {
 		const v = this.take(name, pos);

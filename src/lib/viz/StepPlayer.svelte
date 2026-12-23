@@ -83,7 +83,10 @@
 		const s = stage?.step;
 		if (!s?.windows || !s.view.rows.length) return null;
 		const at = Math.min(windowAt, s.view.rows.length - 1);
-		const rows = s.view.rows.slice(s.windows.start[at], s.windows.end[at]);
+		const w = s.ewm?.weights[at];
+		const rows = s.view.rows
+			.slice(s.windows.start[at], s.windows.end[at])
+			.filter((_, j) => !w || w[s.windows!.start[at] + j] > 0);
 		const label = formatLabels([s.view.rows[at].label as never], s.view.indexDtype)[0];
 		return { rows: new Set(rows.map((r) => r.id)), focus: s.view.rows[at].id, label, at };
 	});
@@ -437,6 +440,18 @@
 			case 'window': {
 				const arg = step.label.match(/rolling\(([^,)]+)/)?.[1]?.trim() ?? '';
 				const time = /^["']/.test(arg);
+				const nan = step.view.rows.filter((x) => x.cells.at(-1) === null).length;
+				if (step.ewm) {
+					const a = step.ewm.alpha;
+					const lines = [
+						t(lang, 'step.explainEwm', {
+							a: String(+a.toPrecision(3)),
+							f: String(+(1 - a).toPrecision(3))
+						})
+					];
+					if (nan) lines.push(t(lang, 'step.explainWindowNaN', { k: nan }));
+					return lines;
+				}
 				const lines = step.label.startsWith('.expanding')
 					? [t(lang, 'step.explainExpanding', { op: step.op! })]
 					: [
@@ -446,7 +461,6 @@
 							})
 						];
 				if (/center\s*=\s*True/.test(step.label)) lines.push(t(lang, 'step.explainWindowCenter'));
-				const nan = step.view.rows.filter((x) => x.cells.at(-1) === null).length;
 				if (nan) lines.push(t(lang, 'step.explainWindowNaN', { k: nan }));
 				return lines;
 			}
@@ -581,6 +595,22 @@
 		};
 	});
 	const shown = $derived.by(() => {
+		// ewm: a column with the weight of every row in the selected row's mean (later rows weigh 0),
+		// before the result column so the frame stays on the result.
+		if (stage?.step?.ewm && windowMarks) {
+			const v = stage.step.view;
+			const w = stage.step.ewm.weights[windowMarks.at];
+			const k = v.columns.length - 1;
+			const weight = (j: number) => (j < w.length ? Math.round(w[j] * 1000) / 1000 : 0);
+			return {
+				...v,
+				columns: v.columns.toSpliced(k, 0, {
+					name: t(lang, 'step.weight'),
+					dtype: 'float64' as const
+				}),
+				rows: v.rows.map((r, j) => ({ ...r, cells: r.cells.toSpliced(k, 0, weight(j)) }))
+			};
+		}
 		if (stage?.step) return stage.step.view;
 		if (!run || !stage) return null;
 		const view = valueView(run.result);

@@ -5,7 +5,7 @@
 //
 // Sorting with ties: pandas' default sort (quicksort) may put tied rows in any order, and the order
 // differs between platforms, so for a result with ties the sort keys must match row by row and the
-// rows as a whole only as a set.
+// rows as a whole only as a set. ewm results may differ from pandas in the last bits (see nearTo).
 import { describe, expect, it } from 'vitest';
 import { rawFiles } from '#lib/data/raw.ts';
 import { selene } from '#lib/data/selene.ts';
@@ -182,6 +182,23 @@ function keyColumns(p: Pd, run: FrameRun): Value[][] {
 		.map((j) => p.values.map((r) => r[j]));
 }
 
+/**
+ * pandas' ewm on arm64 is compiled with fused multiply-add, so its last bit or two can differ from
+ * the plain arithmetic of the engine (and of Pyodide and x86-64), and a halflife goes through V8's
+ * Math.exp, which can be an ulp off libm's. For a run with an ewm step, floats
+ * within a relative 1e-13 of pandas' count as equal.
+ */
+function nearTo(mine: Pd, real: Pd): Pd {
+	const near = (a: unknown, b: unknown): unknown => {
+		if (typeof a === 'number' && typeof b === 'number')
+			return Math.abs(a - b) <= 1e-13 * Math.max(1, Math.abs(b)) ? b : a;
+		if (Array.isArray(a) && Array.isArray(b)) return a.map((x, i) => near(x, b[i]));
+		return a;
+	};
+	if (mine.kind !== real.kind || mine.kind === 'scalar') return mine;
+	return { ...mine, values: near(mine.values, (real as typeof mine).values) } as Pd;
+}
+
 let results: Outcome[] = [];
 const venv = hasVenvPython();
 if (venv) {
@@ -215,7 +232,8 @@ describe.skipIf(!venv)('teaching engine vs pandas (.venv)', () => {
 		}
 		expect(error, 'pandas did not raise').toBeUndefined();
 		if (thrown) throw new Error(`engine: ${thrown.kind}: ${thrown.message}`);
-		const mine = asPd(run!.result);
+		let mine = asPd(run!.result);
+		if (run!.steps.some((s) => s.ewm)) mine = nearTo(mine, real.ok);
 		if (!run!.ties) {
 			expect(mine).toEqual(real.ok);
 			return;

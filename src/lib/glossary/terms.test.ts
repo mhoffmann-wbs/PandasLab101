@@ -93,6 +93,15 @@ describe.skipIf(!hasVenvPython())('glossary claims (pandas in .venv)', () => {
 		);
 	});
 
+	it('ewm: span=3 halves the weight per row; the first row is its own value', () => {
+		// Without NaN, ewm is linear: the mean of a unit impulse is that row's weight.
+		expect(
+			py(
+				'import numpy as np\nw = [pd.Series(np.eye(4)[j]).ewm(span=3).mean()[3] for j in range(4)]\nprint([float(round(w[j + 1] / w[j], 12)) for j in range(3)], pd.Series([5.0, 1.0]).ewm(span=3).mean()[0])'
+			)
+		).toBe('[2.0, 2.0, 2.0] 5.0');
+	});
+
 	it('chained assignment never changes the frame; loc does', () => {
 		expect(
 			py(

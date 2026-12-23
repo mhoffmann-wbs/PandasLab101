@@ -365,12 +365,22 @@ The app grew by a third in Phases 10–12; Phase 12 audited only the pages it ch
       NaN count, "only UTC has no gaps", a machine-dependent speed ratio, the ARI log time in `where`.
       German conventions settled and written into CLAUDE.md
 
-### Phase 14 – Window functions
+### Phase 14 – Window functions ✅ (2026-12-23)
 
-- [ ] Engine: `rolling(…, center=True)`, time-based windows (`rolling("6h")` on a `DatetimeIndex`, uneven
-      spacing), `ewm(span=/alpha=).mean()`; corpus cases for each
-- [ ] Module `time-series/windows` (or sections in `rolling`): a centred window vs a trailing one, `"6h"` over
-      Kepler's gap (the window holds fewer rows, not fewer hours), `ewm` against ARI's heater spike
+Centred and time-based windows were already in the engine and in `time-series/rolling` since Phase 8 (centred
+median against ARI's spike, `"3h"` over Kepler's gap); what was missing was `ewm`.
+
+- [x] Engine: `Series.ewm(com|span|halflife|alpha, min_periods, adjust, ignore_na).mean()` with pandas' recursion
+      (`time.ts` `ewmMean`), validation errors as pandas raises them, and per row the weight of every row
+      (`ewmWeights`, the same recursion). The step's player shows a weight column for the selected row. 21 corpus
+      cases. pandas on arm64 is built with fused multiply-add and V8's `Math.exp` can be an ulp off libm's, so the
+      crosscheck compares runs with an ewm step to a relative 1e-13; against Pyodide in the browser the engine is
+      bit-exact except with `halflife=`
+- [x] Module `time-series/ewm`: weights on the Tycho series (span=3 halves them), the ARI spike (rolling(5) jumps
+      twice, ewm fades), span/alpha/com/halflife, `adjust=False` as the recursive form, `times=` with
+      `halflife="2h"` over Kepler's gap (panel only); glossary term `ewm`
+- Not done: `center=True` with a time window (stays `unsupported` in the engine), `ewm(times=…)` in the engine,
+  `ewm().std()/var()/sum()`
 
 ### Phase 15 – More file formats
 

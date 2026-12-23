@@ -380,6 +380,9 @@ export default {
 		'rolling({w}).{op}() nimmt jede Zeile der letzten {w} bis zu dieser Zeile, egal wie viele das sind: Wo Zeilen fehlen, enthält das Fenster weniger.',
 	'step.explainWindowNaN':
 		'Ein Fenster mit weniger Werten als min_periods ergibt NaN: hier {k} Zeile(n).',
+	'step.explainEwm':
+		'ewm(…).mean() gibt jeder Zeile einen gewichteten Mittelwert aus ihr und allen Zeilen darüber. alpha = {a}: Eine Zeile weiter zurück schrumpft das Gewicht um den Faktor 1 − alpha = {f}, daher zählen die jüngsten Zeilen am meisten. Die Spalte Gewicht zeigt die Gewichte im Mittelwert der gewählten Zeile.',
+	'step.weight': 'Gewicht',
 	'step.windowOf': 'Fenster der Zeile {label}',
 	'step.windowPrev': 'Fenster der vorigen Zeile',
 	'step.windowNext': 'Fenster der nächsten Zeile',

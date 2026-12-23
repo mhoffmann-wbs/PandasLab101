@@ -555,7 +555,21 @@ export const terms: GlossaryTerm[] = [
 		},
 		modules: ['time-series/rolling'],
 		docs: [{ api: 'Series.rolling' }, { guide: 'window' }],
-		see: ['resample', 'shift']
+		see: ['resample', 'shift', 'ewm']
+	},
+	{
+		id: 'ewm',
+		term: {
+			en: 'Exponentially weighted mean (ewm)',
+			de: 'Exponentiell gewichteter Mittelwert (ewm)'
+		},
+		definition: {
+			en: 'A mean over every row so far in which the newest row weighs most and each older row less by the factor 1 − alpha: ewm(span=3).mean() halves the weight per row. Unlike a rolling window it has no edge, so the first row already gets a value and an outlier fades out instead of dropping out.',
+			de: 'Ein Mittelwert über alle bisherigen Zeilen, in dem die jüngste Zeile am meisten wiegt und jede ältere um den Faktor 1 − alpha weniger: ewm(span=3).mean() halbiert das Gewicht pro Zeile. Anders als ein rollendes Fenster hat er keine Kante, deshalb bekommt schon die erste Zeile einen Wert, und ein Ausreißer klingt ab, statt herauszufallen.'
+		},
+		modules: ['time-series/ewm', 'time-series/rolling'],
+		docs: [{ api: 'Series.ewm' }, { api: 'api.typing.ExponentialMovingWindow.mean' }],
+		see: ['rolling-window']
 	},
 	{
 		id: 'shift',

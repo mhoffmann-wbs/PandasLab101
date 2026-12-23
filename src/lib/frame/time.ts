@@ -315,3 +315,112 @@ export function roll(
 	}
 	return out;
 }
+
+// --- exponentially weighted windows ---
+
+/** `ewm(…)`'s settings: the centre of mass pandas derives from span / alpha / com / halflife. */
+export interface Ewm {
+	com: number;
+	adjust: boolean;
+	ignoreNa: boolean;
+	minp: number;
+}
+
+/**
+ * `ewm(…).mean()`, pandas' recursion (window_aggregations.ewm): each new value is mixed into the
+ * running mean with weight 1 (adjust=False: alpha) against the decayed weight of everything
+ * before it. pandas on arm64 is compiled with fused multiply-add, so there its last bit can differ;
+ * this is what the browser's Pyodide and x86-64 compute. A halflife goes through exp/log, and V8's
+ * Math.exp can be one ulp off libm's, so with halflife= the last bit can differ everywhere.
+ */
+export function ewmMean(xs: (number | null)[], p: Ewm): (number | null)[] {
+	return ewmRun(xs, p).out;
+}
+
+/**
+ * The weight of every value in each row's mean (each row's weights sum to 1). Follows the same
+ * recursion as ewmMean, so NaN rows weigh 0 and, with ignore_na=False, still let the older values
+ * decay.
+ */
+export function ewmWeights(xs: (number | null)[], p: Ewm): number[][] {
+	return ewmRun(xs, p, true).weights;
+}
+
+function ewmRun(xs: (number | null)[], p: Ewm, track = false) {
+	const alpha = 1 / (1 + p.com);
+	const oldFactor = 1 - alpha;
+	const newWt = p.adjust ? 1 : alpha;
+	const out: (number | null)[] = [];
+	const weights: number[][] = [];
+	if (!xs.length) return { out, weights };
+	const val = (x: number | null) => (x === null ? NaN : x);
+	let weighted = val(xs[0]);
+	let nobs = Number.isNaN(weighted) ? 0 : 1;
+	let w: number[] = track ? [nobs ? 1 : 0] : [];
+	const push = () => {
+		out.push(nobs >= p.minp && !Number.isNaN(weighted) ? weighted + 0 : null);
+		if (track) weights.push(Number.isNaN(weighted) ? w.map(() => 0) : [...w]);
+	};
+	push();
+	let oldWt = 1;
+	for (let i = 1; i < xs.length; i++) {
+		const cur = val(xs[i]);
+		const obs = !Number.isNaN(cur);
+		if (track) w.push(0);
+		if (obs) nobs++;
+		if (!Number.isNaN(weighted)) {
+			if (obs || !p.ignoreNa) {
+				oldWt *= oldFactor;
+				if (obs) {
+					if (weighted !== cur) {
+						weighted = oldWt * weighted + newWt * cur;
+						weighted /= oldWt + newWt;
+					}
+					if (track) {
+						const k = oldWt / (oldWt + newWt);
+						w = w.map((x) => x * k);
+						w[i] = newWt / (oldWt + newWt);
+					}
+					if (p.adjust) oldWt += newWt;
+					else oldWt = 1;
+				}
+			}
+		} else if (obs) {
+			weighted = cur;
+			if (track) w = w.map((_, j) => (j === i ? 1 : 0));
+		}
+		push();
+	}
+	return { out, weights };
+}
+
+/** pandas' get_center_of_mass: exactly one of com, span, halflife, alpha. */
+export function centerOfMass(o: {
+	com: number | null;
+	span: number | null;
+	halflife: number | null;
+	alpha: number | null;
+}): number {
+	const given = [o.com, o.span, o.halflife, o.alpha].filter((x) => x !== null).length;
+	if (given > 1)
+		throw runtime('ValueError', 'comass, span, halflife, and alpha are mutually exclusive');
+	if (o.com !== null) {
+		if (o.com < 0) throw runtime('ValueError', 'comass must satisfy: comass >= 0');
+		return o.com;
+	}
+	if (o.span !== null) {
+		if (o.span < 1) throw runtime('ValueError', 'span must satisfy: span >= 1');
+		return (o.span - 1) / 2;
+	}
+	if (o.halflife !== null) {
+		if (o.halflife <= 0) throw runtime('ValueError', 'halflife must satisfy: halflife > 0');
+		const decay = 1 - Math.exp(Math.log(0.5) / o.halflife);
+		return 1 / decay - 1;
+	}
+	if (o.alpha !== null) {
+		if (o.alpha <= 0 || o.alpha > 1)
+			throw runtime('ValueError', 'alpha must satisfy: 0 < alpha <= 1');
+		return (1 - o.alpha) / o.alpha;
+	}
+	throw runtime('ValueError', 'Must pass one of comass, span, halflife, or alpha');
+}

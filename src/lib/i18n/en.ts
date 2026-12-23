@@ -366,6 +366,9 @@ export default {
 		'rolling({w}).{op}() takes every row of the last {w} up to this row, however many that is: where rows are missing, the window holds fewer.',
 	'step.explainWindowNaN':
 		'A window with fewer values than min_periods gives NaN: {k} row(s) here.',
+	'step.explainEwm':
+		"ewm(…).mean() gives each row a weighted mean of itself and every row above it. alpha = {a}: going one row back, the weight shrinks by the factor 1 − alpha = {f}, so recent rows count most. The weight column shows the weights in the selected row's mean.",
+	'step.weight': 'weight',
 	'step.windowOf': 'Window of row {label}',
 	'step.windowPrev': 'Window of the previous row',
 	'step.windowNext': 'Window of the next row',
