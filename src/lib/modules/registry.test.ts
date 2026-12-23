@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { langs } from '#lib/i18n/langs.ts';
-import { apiMember, usedMembers } from '#lib/docs/pandas.ts';
+import { apiMembers, usedMembers } from '#lib/docs/pandas.ts';
 import { chapters } from './chapters.ts';
 import { loadContent, modules } from './registry.ts';
 
@@ -48,7 +48,7 @@ describe('module registry', () => {
 	it('links the pandas docs for every pandas call in a module’s code', () => {
 		for (const m of modules) {
 			expect(m.docs.length, `${m.chapter}/${m.slug} has no docs`).toBeGreaterThan(0);
-			const documented = new Set(m.docs.flatMap((d) => ('api' in d ? [apiMember(d.api)] : [])));
+			const documented = new Set(m.docs.flatMap((d) => ('api' in d ? apiMembers(d.api) : [])));
 			const code = Object.entries(snippetFiles)
 				.filter(([path]) => path.startsWith(`./${m.chapter}/${m.slug}/`))
 				.flatMap(([, mod]) => strings(mod))

@@ -11,12 +11,17 @@ import { datasetCsv } from '#lib/data/index.ts';
 import { LAB_PY, type CellRun } from './capture.ts';
 
 const PYTHON = resolve('.venv/bin/python');
+/**
+ * Makes .venv's pandas behave like Pyodide's: imported before pyarrow, so text is stored in Python
+ * objects (see scripts/pyodide-like/sitecustomize.py).
+ */
+const ENV = { ...process.env, PYTHONPATH: resolve('scripts/pyodide-like') };
 
 /** True when .venv exists with pandas (set up as in CLAUDE.md); tests skip otherwise. */
 export function hasVenvPython(): boolean {
 	if (!existsSync(PYTHON)) return false;
 	try {
-		execFileSync(PYTHON, ['-c', 'import pandas']);
+		execFileSync(PYTHON, ['-c', 'import pandas'], { env: ENV });
 		return true;
 	} catch {
 		return false;
@@ -25,13 +30,20 @@ export function hasVenvPython(): boolean {
 
 /**
  * stdout of `code`, run in a fresh temporary directory that holds the dataset CSVs (as in the
- * browser), so a snippet that writes a file leaves the repo clean.
+ * browser), so a snippet that writes a file leaves the repo clean. `pyarrow: true` runs it as on a
+ * local install with pyarrow (pandas stores text in pyarrow and can write parquet), which the
+ * browser panel can't do.
  */
-export function runSnippet(code: string): string {
+export function runSnippet(code: string, { pyarrow = false }: { pyarrow?: boolean } = {}): string {
 	const cwd = mkdtempSync(resolve(tmpdir(), 'pandaslab-snippet-'));
 	try {
 		for (const [name, text] of Object.entries(datasetCsv())) writeFileSync(join(cwd, name), text);
-		return execFileSync(PYTHON, ['-c', code], { cwd, encoding: 'utf8', timeout: 60_000 });
+		return execFileSync(PYTHON, ['-c', code], {
+			cwd,
+			env: pyarrow ? process.env : ENV,
+			encoding: 'utf8',
+			timeout: 60_000
+		});
 	} finally {
 		rmSync(cwd, { recursive: true, force: true });
 	}
@@ -80,6 +92,7 @@ export function runCells(jobs: CellJob[]): CellOutcome[] {
 		const code = `${LAB_PY}\n${rewrite}\n${DRIVER.replace('buf = io.StringIO()', 'buf = io.StringIO()\n    _lab_rewrite()')}`;
 		const out = execFileSync(PYTHON, ['-c', code], {
 			cwd,
+			env: ENV,
 			input: JSON.stringify(jobs),
 			encoding: 'utf8',
 			timeout: 120_000,

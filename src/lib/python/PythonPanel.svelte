@@ -189,7 +189,7 @@
 								.join('\n')}</pre>
 					{:else}
 						{#each run.images as src, i (i)}
-							<img src="data:image/png;base64,{src}" alt="Matplotlib figure {i + 1}" />
+							<img src="data:image/png;base64,{src}" alt={t(lang, 'python.figure', { n: i + 1 })} />
 						{/each}
 					{/if}
 				{/if}

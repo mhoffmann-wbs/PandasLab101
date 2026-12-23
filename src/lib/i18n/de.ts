@@ -404,6 +404,7 @@ export default {
 	'python.packages': 'Pakete werden geladen …',
 	'python.running': 'Wird ausgeführt …',
 	'python.output': 'Ausgabe',
+	'python.figure': 'Diagramm {n}, gezeichnet von matplotlib',
 	'python.error': 'Python hat einen Fehler gemeldet',
 	'python.noOutput': 'Der Code lief durch, ohne etwas auszugeben.'
 } satisfies Record<keyof typeof en, string>;

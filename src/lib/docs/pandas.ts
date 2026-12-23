@@ -41,6 +41,7 @@ export const pandasApis = [
 	'Series.dtype',
 	'Series.name',
 	'Series.shape',
+	'Series.size',
 	'Series.to_numpy',
 	'Series.loc',
 	'Series.iloc',
@@ -289,6 +290,29 @@ export function apiMember(api: PandasApi): string {
 	return api.split('.').at(-1)!;
 }
 
+/** The names a doc page covers in code: its member, and `agg` for an `aggregate` page. */
+export function apiMembers(api: PandasApi): string[] {
+	const m = apiMember(api);
+	return m === 'aggregate' ? [m, 'agg'] : [m];
+}
+
+/** Modules whose functions aren't pandas calls (`np.where`, `plt.subplots`, `time.perf_counter`). */
+const NOT_PANDAS = new Set([
+	'np',
+	'numpy',
+	'plt',
+	'matplotlib',
+	'warnings',
+	'time',
+	'math',
+	'json',
+	'os',
+	'io'
+]);
+
+/** Methods of Python file objects (`open("out.csv").read()`); pandas has none of these names. */
+const FILE_METHODS = new Set(['read', 'readlines', 'write', 'close']);
+
 /**
  * pandas functions and methods a Python snippet uses: `pd.read_csv(…)` → read_csv, `df.head()` →
  * head, `df.loc[…]` → loc, `.str.lower()` → lower. Used by the registry test to require a doc link for
@@ -297,7 +321,8 @@ export function apiMember(api: PandasApi): string {
 export function usedMembers(code: string): string[] {
 	const found = new Set<string>();
 	const code1 = code.replace(/#.*$/gm, '').replace(/(['"])(?:\\.|(?!\1).)*\1/g, '""');
-	for (const m of code1.matchAll(/(?:\bpd|\w|\]|\))\.([A-Za-z_]\w*)\s*[([]/g)) found.add(m[1]);
+	for (const m of code1.matchAll(/(\bpd|\w+|\]|\))\.([A-Za-z_]\w*)\s*[([]/g))
+		if (!NOT_PANDAS.has(m[1]) && !FILE_METHODS.has(m[2])) found.add(m[2]);
 	for (const m of code1.matchAll(/\b\w+\.(dtypes|shape|columns|index|values)\b(?!\s*[([])/g))
 		found.add(m[1]);
 	return [...found].sort();

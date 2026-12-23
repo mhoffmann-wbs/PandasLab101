@@ -389,6 +389,7 @@ export default {
 	'python.packages': 'Loading packages…',
 	'python.running': 'Running…',
 	'python.output': 'Output',
+	'python.figure': 'Chart {n} drawn by matplotlib',
 	'python.error': 'Python reported an error',
 	'python.noOutput': 'The code ran without printing anything.'
 };

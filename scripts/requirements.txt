@@ -1,3 +1,5 @@
 # Same versions as the Pyodide build in src/lib/python/pyodide.worker.ts, so tests and browser agree.
 pandas==3.0.2
 numpy==2.4.6
+matplotlib==3.10.8
+pyarrow==22.0.0

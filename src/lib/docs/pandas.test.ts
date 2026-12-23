@@ -36,4 +36,10 @@ describe('pandas doc links', () => {
 		].join('\n');
 		expect(usedMembers(code)).toEqual(['dtypes', 'head', 'loc', 'lower', 'read_csv', 'shape']);
 	});
+
+	it('skip calls on numpy, matplotlib and standard-library modules', () => {
+		const code =
+			'np.where(df["x"] > 1, 1, 0)\nwarnings.catch_warnings()\nt = time.perf_counter()\nopen("a.csv").read()';
+		expect(usedMembers(code)).toEqual([]);
+	});
 });

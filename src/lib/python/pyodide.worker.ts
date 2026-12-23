@@ -81,6 +81,15 @@ async function load(): Promise<Pyodide> {
 	return py;
 }
 
+/**
+ * Packages pandas loads on demand, which `loadPackagesFromImports` can't see in the code: the zone
+ * database for time zones. (Not pyarrow for parquet: pandas is imported before it, and pandas 3
+ * then can't use it. It would also be a 10 MB download.)
+ */
+function implicitImports(code: string): string {
+	return /\btz_(?:localize|convert)\b|\btz=|ZoneInfo/.test(code) ? 'import tzdata' : '';
+}
+
 const post = (message: WorkerMessage) => self.postMessage(message);
 
 self.onmessage = async (event: MessageEvent<RunRequest>) => {
@@ -97,6 +106,8 @@ self.onmessage = async (event: MessageEvent<RunRequest>) => {
 		});
 		post({ id, type: 'status', status: 'packages' });
 		await py.loadPackagesFromImports(code);
+		const implicit = implicitImports(code);
+		if (implicit) await py.loadPackagesFromImports(implicit);
 		writeDataset(py);
 		py.setStdout({ batched: (text) => (stdout += text + '\n') });
 		py.setStderr({ batched: (text) => (stdout += text + '\n') });
