@@ -47,8 +47,12 @@ Real pandas for the tests (once; tests that need it are skipped without it, so s
 python3 -m venv .venv && .venv/bin/pip install -r scripts/requirements.txt
 ```
 
-`scripts/requirements.txt` pins pandas/numpy to the versions of the Pyodide build in `python/pyodide.worker.ts`
-(currently pandas 3.0.2). When you bump Pyodide, bump both together. CI (`.github/workflows/deploy.yml`) sets up
+`scripts/requirements.txt` pins pandas/numpy/matplotlib/pyarrow to the versions of the Pyodide build in
+`python/pyodide.worker.ts` (currently pandas 3.0.2). When you bump Pyodide, bump both together. The tests' Python
+imports pandas with pyarrow hidden (`scripts/pyodide-like/sitecustomize.py`), as in the browser, where pyarrow is
+never loaded: text columns use Python storage and `to_parquet` can't run in a panel (show parquet as a plain code
+block, pinned with `runSnippet(code, { pyarrow: true })`). The browser's Python is 32-bit: pointers, the `Index` and
+strings are smaller there, so state memory sizes of text only as ranges or ratios that hold in both. CI (`.github/workflows/deploy.yml`) sets up
 `.venv`, then runs check, lint, test and build; on `main` it deploys `build/` to Pages.
 
 ## SvelteKit 3 specifics (differ from older docs and training data)

@@ -237,21 +237,24 @@ written to CSV and SQL like the rest. Its 2041-03-14 06:00 rows equal `readings`
 - [x] Engine (`frame/time.ts` + run.ts): dtypes `datetime64[us]` / `timedelta64[us]` (values as epoch µs,
       printed as pandas prints them, NaT) and `int32` (what `.dt.hour` gives); `pd.to_datetime` (ISO text, one
       shape per column), `pd.Timestamp` / `pd.Timedelta` scalars, `pd.read_csv(file, parse_dates=…,
-    index_col=…)`; comparisons with a date string; `.dt` (`year` … `minute`, `dayofweek`, `day_name()`,
+index_col=…)`; comparisons with a date string; `.dt` (`year` … `minute`, `dayofweek`, `day_name()`,
       `floor`, `normalize`, `total_seconds`); a DatetimeIndex (`.loc` by date text: a coarser text is a period,
       as fine as the index a label; slices to the end of the stop's period; unsorted index → KeyError unless
       both bounds are labels); `shift`/`diff` (Series and per group, step `transform`); `resample(rule, on=…)`
       as a groupby over time bins (origin start_day, empty bins: NaN, or 0 for sum/count/size); `rolling(n |
-    "3h", min_periods, center)` with pandas' Kahan add/remove window sums (bit-exact) and a `window` step
+"3h", min_periods, center)` with pandas' Kahan add/remove window sums (bit-exact) and a `window` step
       whose UI moves the window row by row. 111 corpus cases
-- [ ] Chapter 9 `time-series/`: `to-datetime` (+ `.dt`), `datetime-index`, `resample`, `rolling`, `shift-diff`,
-      `time-zones` (panel only: `tz_localize` / `tz_convert`, lunar base time = UTC vs Earth time)
-- [ ] Chapter 10 `performance/` (panel only, the engine has nothing to step through): `copy-on-write`,
-      `vectorise`, `category`, `memory`
-- [ ] Chapter 11 `output/`: `to-csv-json` (+ `to_parquet` if Pyodide ships pyarrow), `plot` (matplotlib figures
-      in the Python panel)
-- [ ] SQL comparisons where honest (date_trunc/GROUP BY for resample, window functions for rolling and LAG for
-      shift/diff); missions for chapters 9–11
+- [x] Chapter 9 `time-series/`: `to-datetime` (+ `.dt`), `datetime-index`, `shift-diff` (+ LAG), `resample`,
+      `rolling` (+ AVG OVER ROWS), `time-zones` (panel only; the worker loads `tzdata` for tz code; the week
+      crosses the US DST switch on 2041-03-10)
+- [x] Chapter 10 `performance/` (panel only): `copy-on-write`, `vectorise` (timings pinned best-of-5),
+      `category`, `memory` (text sizes as ranges: the browser's Python is 32-bit)
+- [x] Chapter 11 `output/`: `to-csv-json` (parquet as a plain block: pandas is imported before pyarrow in the
+      browser, which breaks `to_parquet`, and pyarrow is 10 MB), `plot` (matplotlib figures in the panel)
+- [x] SQL comparisons where honest: LAG for shift/diff, a window frame for rolling (both exact on PGlite and
+      SQLite)
+- [ ] SQL for resample (date_trunc / strftime per dialect; datetime keys must compare across engines); missions
+      for chapters 9–11
 - [ ] Check both languages, both themes, `W=500`; a11y audit light + dark (+ `SQL=on`) at zero violations
 
 ### Phase 9 – Polish: chapter art for pandas (replace the SQLLab placeholders in `ui/ChapterArt.svelte`), module art, README, GitHub repo + Pages
