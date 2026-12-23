@@ -6,11 +6,24 @@ import selecting from './selecting.ts';
 import columns from './columns.ts';
 import cleaning from './cleaning.ts';
 import sorting from './sorting.ts';
+import groupby from './groupby.ts';
+import combining from './combining.ts';
+import reshaping from './reshaping.ts';
 import type { Mission } from './types.ts';
 
 export type { Goal, Mission } from './types.ts';
 
-const all = [...frames, ...reading, ...selecting, ...columns, ...cleaning, ...sorting];
+const all = [
+	...frames,
+	...reading,
+	...selecting,
+	...columns,
+	...cleaning,
+	...sorting,
+	...groupby,
+	...combining,
+	...reshaping
+];
 
 export const missions: Mission[] = chapters.flatMap((c) => all.filter((m) => m.chapter === c.id));
 
