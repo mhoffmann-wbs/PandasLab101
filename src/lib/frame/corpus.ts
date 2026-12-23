@@ -562,6 +562,39 @@ export const corpus: CorpusEntry[] = [
 	{ code: 'crew.join(modules.set_index("module_id"))', error: 'ValueError' },
 	'crew.join(modules.set_index("module_id"), lsuffix="_crew")',
 
+	// reshaping: melt, pivot, pivot_table, unstack, stack, crosstab
+	'rota.melt(id_vars=["crew_id", "shift"], var_name="day", value_name="module_id")',
+	'rota.melt(id_vars="crew_id", value_vars=["mon", "tue"])',
+	'rota.melt(id_vars=["crew_id", "shift"], var_name="day", value_name="module_id").dropna()',
+	'crops.melt(id_vars="species", value_vars=["temp_min_c", "temp_max_c"])',
+	'crops.melt(id_vars="species", value_vars=["days_to_harvest", "temp_min_c"])',
+	'rota.melt(id_vars=["crew_id", "shift"], var_name="day", value_name="module_id").pivot(index="crew_id", columns="day", values="module_id")',
+	'rota.melt(id_vars=["crew_id", "shift"], var_name="day", value_name="module_id").dropna().pivot(index="crew_id", columns="day", values="module_id")',
+	'rota.melt(id_vars=["crew_id", "shift"], var_name="day", value_name="module_id").pivot(index="crew_id", columns="day", values="module_id").reset_index()',
+	{
+		code: 'harvests.dropna().pivot(index="planting_id", columns="grade", values="kg")',
+		error: 'ValueError'
+	},
+	'plantings.pivot(index="module_id", columns="sown", values="plants")',
+	'readings.pivot(index="taken_at", columns="module_id", values="temp_c")',
+	'harvests.pivot_table(index="planting_id", columns="grade", values="kg", aggfunc="sum")',
+	'harvests.pivot_table(index="planting_id", columns="grade", values="kg", aggfunc="sum", fill_value=0)',
+	'harvests.pivot_table(index="planting_id", columns="grade", values="harvest_id", aggfunc="count")',
+	'harvests.pivot_table(index="planting_id", columns="grade", values="harvest_id", aggfunc="count", fill_value=0)',
+	'harvests.pivot_table(index="planting_id", columns="grade", values="kg")',
+	'harvests.pivot_table(index="grade", values="kg", aggfunc="sum")',
+	'harvests.pivot_table(index="planting_id", values="kg")',
+	'readings.pivot_table(index="module_id", values="temp_c", aggfunc="max")',
+	'harvests.merge(plantings, on="planting_id").pivot_table(index="module_id", columns="grade", values="kg", aggfunc="sum", fill_value=0)',
+	'harvests.groupby(["planting_id", "grade"])["kg"].sum().unstack()',
+	'harvests.groupby(["planting_id", "grade"])["kg"].sum().unstack(fill_value=0)',
+	'harvests.groupby(["planting_id", "grade"]).size().unstack()',
+	'harvests.groupby(["planting_id", "grade"]).size().unstack(fill_value=0)',
+	'harvests.pivot_table(index="planting_id", columns="grade", values="kg", aggfunc="sum").stack()',
+	'harvests.pivot_table(index="planting_id", columns="grade", values="kg", aggfunc="sum").stack().dropna()',
+	'pd.crosstab(harvests["planting_id"], harvests["grade"])',
+	'pd.crosstab(rota["shift"], rota["mon"])',
+
 	// chains over several lines
 	`(readings
     [readings["temp_c"] > 22]

@@ -4,6 +4,16 @@
 	import type { StepKind } from '#lib/frame/run.ts';
 
 	const cases: [string, string, (StepKind | 'result')?][] = [
+		[
+			'melt',
+			'rota.melt(id_vars=["crew_id", "shift"], var_name="day", value_name="module_id")',
+			'reshape'
+		],
+		[
+			'pivot_table',
+			'harvests.pivot_table(index="planting_id", columns="grade", values="kg", aggfunc="sum")',
+			'reshape'
+		],
 		['merge match', 'plantings.merge(harvests, on="planting_id")', 'match'],
 		[
 			'merge left',

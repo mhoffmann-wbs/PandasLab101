@@ -326,6 +326,18 @@ export default {
 	'step.explainConcatIgnore': 'ignore_index=True ergibt einen frischen Index 0, 1, 2, …',
 	'step.explainSetIndex':
 		'Die Spalte {names} wird zum Index: Ihre Werte beschriften jetzt die Zeilen, und sie ist keine Spalte mehr.',
+	'step.explainMelt':
+		'melt macht aus Spalten Zeilen (breit → lang): Jede Zeile der Tabelle wird zu einer Zeile pro geschmolzener Spalte ({k} Zeilen jetzt). {var} enthält den alten Spaltennamen, {value} seinen Wert; Zeilen derselben Farbe stammen aus derselben Spalte.',
+	'step.explainPivot':
+		'pivot verteilt die Werte auf eine Spalte pro Wert von {columns} und eine Zeile pro {index} (lang → breit). Die Labels sind sortiert; eine Kombination, die nicht vorkommt, ist NaN.',
+	'step.explainPivotTable':
+		'pivot_table gruppiert die Zeilen nach {index}{columns} und aggregiert die Werte mit {agg}: eine Zelle pro Kombination. Die Labels sind sortiert; eine Kombination ohne Zeilen ist NaN, außer fill_value füllt sie.',
+	'step.explainUnstack':
+		'unstack verschiebt die letzte Index-Ebene ({level}) in die Spalten (lang → breit). Eine Kombination, die nicht vorkommt, ist NaN, außer fill_value füllt sie.',
+	'step.explainStack':
+		'stack verschiebt die Spaltennamen als neue letzte Ebene in den Index (breit → lang): eine Zeile pro Zelle, NaN eingeschlossen.',
+	'step.explainCrosstab':
+		'crosstab zählt, wie oft jede Kombination vorkommt: eine Zeile pro {index}, eine Spalte pro {columns}, 0, wo ein Paar nie vorkommt.',
 	'module.docs': 'pandas-Dokumentation',
 	'docs.reference': 'API-Referenz',
 	'docs.guide': 'User Guide',

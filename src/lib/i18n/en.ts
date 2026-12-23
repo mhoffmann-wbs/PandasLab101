@@ -313,6 +313,18 @@ export default {
 	'step.explainConcatIgnore': 'ignore_index=True gives a fresh index 0, 1, 2, …',
 	'step.explainSetIndex':
 		'The column {names} becomes the index: its values now label the rows, and it is no longer a column.',
+	'step.explainMelt':
+		'melt turns columns into rows (wide → long): every row of the table becomes one row per melted column ({k} rows now). {var} holds the old column name, {value} its value; rows of the same colour came from the same column.',
+	'step.explainPivot':
+		"pivot spreads the values into one column per distinct {columns} and one row per {index} (long → wide). Labels are sorted; a combination that doesn't occur is NaN.",
+	'step.explainPivotTable':
+		'pivot_table groups the rows by {index}{columns} and aggregates the values with {agg}: one cell per combination. Labels are sorted; a combination without rows is NaN unless fill_value fills it.',
+	'step.explainUnstack':
+		"unstack moves the last index level ({level}) into the columns (long → wide). A combination that doesn't occur is NaN unless fill_value fills it.",
+	'step.explainStack':
+		'stack moves the column names into the index as a new last level (wide → long): one row per cell, NaN included.',
+	'step.explainCrosstab':
+		'crosstab counts how often each combination occurs: one row per {index}, one column per {columns}, 0 where a pair never occurs.',
 	'module.docs': 'pandas documentation',
 	'docs.reference': 'API reference',
 	'docs.guide': 'User Guide',

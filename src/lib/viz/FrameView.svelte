@@ -60,6 +60,9 @@
 				{#if verdicts}<th scope="col" class="verdict-col">{t(lang, 'frame.verdict')}</th>{/if}
 				{#each levels as name, k (k)}
 					<th scope="col" class="index-col" class:level={multi}>
+						{#if k === 0 && view.columnsName}<small class="columns-name">
+								{view.columnsName} →
+							</small>{/if}
 						{#if name}{name}{:else}<span class="visually-hidden">
 								{t(lang, 'frame.index')}
 							</span>{/if}
@@ -188,6 +191,10 @@
 		display: block;
 		font: 600 0.7rem var(--font);
 		color: var(--ink-2);
+	}
+	th small.columns-name {
+		font: 400 0.7rem var(--mono);
+		margin-bottom: 0.15rem;
 	}
 	th small.dtype {
 		font: 0.7rem var(--mono);

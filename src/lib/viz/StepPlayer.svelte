@@ -393,6 +393,39 @@
 			}
 			case 'set_index':
 				return [t(lang, 'step.explainSetIndex', { names: step.names!.join(', ') })];
+			case 'reshape': {
+				const out = step.out;
+				const index = out.kind === 'frame' ? (out.indexName ?? '') : '';
+				const columns = out.kind === 'frame' ? (out.columnsName ?? '') : '';
+				switch (step.op) {
+					case 'melt':
+						return [
+							t(lang, 'step.explainMelt', {
+								k: n,
+								var: step.names![0],
+								value: step.names![1]
+							})
+						];
+					case 'pivot':
+						return [t(lang, 'step.explainPivot', { index, columns })];
+					case 'pivot_table': {
+						const m = text(step.span).match(/aggfunc\s*=\s*["'](\w+)["']/);
+						return [
+							t(lang, 'step.explainPivotTable', {
+								index,
+								columns: columns ? ` × ${columns}` : '',
+								agg: m ? m[1] : 'mean'
+							})
+						];
+					}
+					case 'unstack':
+						return [t(lang, 'step.explainUnstack', { level: columns })];
+					case 'stack':
+						return [t(lang, 'step.explainStack')];
+					default:
+						return [t(lang, 'step.explainCrosstab', { index, columns })];
+				}
+			}
 			case 'reduce': {
 				const out = step.out;
 				if (out.kind === 'series') return [t(lang, 'step.explainReduceFrame', { op: step.op! })];

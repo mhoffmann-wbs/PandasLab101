@@ -22,6 +22,7 @@ import {
 } from './groupby.ts';
 import { frameFromCsv, frameFromTable } from './load.ts';
 import { concat, merge, type How, type MergeSpec, type Validate } from './merge.ts';
+import { crosstab, melt, pivot, pivotTable, stack, unstack } from './reshape.ts';
 import {
 	astype,
 	duplicates,
@@ -82,7 +83,8 @@ export type StepKind =
 	| 'match'
 	| 'merge'
 	| 'concat'
-	| 'set_index';
+	| 'set_index'
+	| 'reshape';
 
 /**
  * used: read by the step; new: computed (or renamed) by it; key: a sort key (with its direction);
@@ -119,6 +121,8 @@ export interface View {
 	indexName?: string | null;
 	/** A MultiIndex: one name per level (the row labels are tuples). */
 	levels?: (string | null)[];
+	/** The name of the column index (after pivot / unstack), shown above the index header. */
+	columnsName?: string | null;
 }
 
 export interface Step {
@@ -165,7 +169,7 @@ type Val =
 	| GroupBy
 	| { kind: 'gmethod'; name: string; target: GroupBy }
 	| { kind: 'module'; name: 'pd' }
-	| { kind: 'function'; name: 'to_numeric' | 'len' | 'merge' | 'concat' }
+	| { kind: 'function'; name: 'to_numeric' | 'len' | 'merge' | 'concat' | 'crosstab' }
 	| { kind: 'type'; name: 'int' | 'float' | 'str' };
 
 /** `df.groupby(…)`, optionally with columns selected (`…["kg"]`): nothing is computed yet. */
@@ -206,6 +210,7 @@ export function frameView(f: Frame): View {
 	return {
 		indexName: f.indexName,
 		...(f.levels && { levels: f.levels.map((l) => l.name) }),
+		...(f.columnsName && { columnsName: f.columnsName }),
 		columns: f.columns.map((c) => ({ name: c.name, dtype: c.dtype })),
 		rows: f.index.map((label, i) => ({
 			id: f.ids[i],
@@ -626,7 +631,12 @@ class Runner {
 	private attr(e: Expr & { type: 'attr' }, env: Env, spine: boolean): Val {
 		const obj = this.eval(e.object, env, spine);
 		if (obj.kind === 'module') {
-			if (e.name === 'to_numeric' || e.name === 'merge' || e.name === 'concat')
+			if (
+				e.name === 'to_numeric' ||
+				e.name === 'merge' ||
+				e.name === 'concat' ||
+				e.name === 'crosstab'
+			)
 				return { kind: 'function', name: e.name };
 			throw new TeachError('unsupported', `pd.${e.name}`);
 		}
@@ -966,6 +976,7 @@ class Runner {
 		}
 		if (fn.kind === 'function' && fn.name === 'merge') return this.mergeCall(e, env, null);
 		if (fn.kind === 'function' && fn.name === 'concat') return this.concatCall(e, env);
+		if (fn.kind === 'function' && fn.name === 'crosstab') return this.crosstabCall(e, env);
 		if (fn.kind === 'function') return this.toNumeric(e, env);
 		if (fn.kind === 'gmethod') return this.groupCall(e, fn.name, fn.target, env);
 		if (fn.kind === 'type') throw new TeachError('unsupported', `${fn.name}(…)`);
@@ -1120,6 +1131,16 @@ class Runner {
 			case 'set_index':
 				if (t.kind !== 'frame') throw new TeachError('unsupported', 'Series.set_index()');
 				return this.setIndex(t, args, span, label);
+			case 'melt':
+			case 'pivot':
+			case 'pivot_table':
+			case 'stack':
+				if (t.kind !== 'frame') throw new TeachError('unsupported', `Series.${fn.name}()`);
+				return this.reshape(fn.name, t, args, span, label);
+			case 'unstack':
+				if (t.kind !== 'series')
+					throw new TeachError('unsupported', 'DataFrame.unstack() (gives a column MultiIndex)');
+				return this.reshape('unstack', t, args, span, label);
 			default: {
 				if ((reductions as string[]).includes(fn.name)) {
 					if (t.kind === 'frame')
@@ -2648,6 +2669,146 @@ class Runner {
 		return out;
 	}
 
+	// --- chapter 8: reshaping ---
+
+	/** melt / pivot / pivot_table / stack on a frame, unstack on a Series: one reshape step. */
+	private reshape(
+		name: 'melt' | 'pivot' | 'pivot_table' | 'stack' | 'unstack',
+		t: Frame | Series,
+		args: Args,
+		span: Span,
+		label: string
+	): Frame | Series {
+		const col = (f: Frame, n: Label) => getColumn(f, n);
+		let out: Frame | Series;
+		let group: number[] | undefined;
+		const names: string[] = [];
+		const optName = (n: string, pos: number) => {
+			const v = args.val(n, pos);
+			if (v === undefined || (v.kind === 'scalar' && v.value === null)) return null;
+			if (v.kind === 'scalar' && typeof v.value === 'string') return v.value;
+			throw new TeachError('unsupported', `${n}= that is not one column name`);
+		};
+		const fillValue = () => {
+			const v = args.val('fill_value', -1);
+			if (v === undefined || (v.kind === 'scalar' && v.value === null)) return undefined;
+			if (v.kind !== 'scalar')
+				throw new TeachError('unsupported', 'fill_value= that is not a value');
+			return v.value;
+		};
+		switch (name) {
+			case 'melt': {
+				const f = t as Frame;
+				const idVars =
+					args.has('id_vars') || args.val('id_vars', 0) ? args.labels('id_vars', 0) : [];
+				const valueVars = args.has('value_vars') ? args.labels('value_vars', 1) : null;
+				const varName = optName('var_name', 2);
+				const valueName = optName('value_name', 3) ?? 'value';
+				if (args.has('ignore_index') || args.has('col_level'))
+					throw new TeachError('unsupported', 'this melt() argument');
+				args.done();
+				const r = melt(f, idVars as string[], valueVars as string[] | null, varName, valueName);
+				out = r.frame;
+				group = r.part;
+				names.push(...r.frame.columns.slice(-2).map((c) => c.name));
+				break;
+			}
+			case 'pivot': {
+				const f = t as Frame;
+				const index = optName('index', -1);
+				const columns = optName('columns', -1);
+				const values = optName('values', -1);
+				args.done();
+				if (!columns)
+					throw runtime(
+						'TypeError',
+						"DataFrame.pivot() missing 1 required keyword-only argument: 'columns'"
+					);
+				if (!index || !values)
+					throw new TeachError(
+						'unsupported',
+						'pivot() without index= and values= (gives a column MultiIndex)'
+					);
+				out = pivot(f, col(f, index), col(f, columns), col(f, values));
+				break;
+			}
+			case 'pivot_table': {
+				const f = t as Frame;
+				const values = optName('values', 0);
+				const index = optName('index', 1);
+				const columns = optName('columns', 2);
+				const aggV = args.val('aggfunc', 3);
+				const fill = fillValue();
+				for (const a of ['margins', 'dropna', 'margins_name', 'observed', 'sort'])
+					if (args.has(a)) throw new TeachError('unsupported', `pivot_table(${a}=…)`);
+				args.done();
+				if (!index || !values)
+					throw new TeachError(
+						'unsupported',
+						'pivot_table() without one index= and one values= column'
+					);
+				let fn: AggFunc = 'mean';
+				if (aggV) {
+					if (aggV.kind !== 'scalar' || typeof aggV.value !== 'string' || !isAggFunc(aggV.value))
+						throw new TeachError('unsupported', 'aggfunc= other than a function name');
+					fn = aggV.value;
+				}
+				const r = pivotTable(
+					f,
+					col(f, index),
+					columns ? col(f, columns) : null,
+					col(f, values),
+					fn,
+					fill
+				);
+				out = r.frame;
+				break;
+			}
+			case 'stack':
+				if (args.has('level') || args.has('dropna') || args.has('future_stack') || args.has('sort'))
+					throw new TeachError('unsupported', 'this stack() argument');
+				args.done();
+				out = stack(t as Frame);
+				break;
+			case 'unstack': {
+				if (args.has('level')) throw new TeachError('unsupported', 'unstack(level=…)');
+				const fill = fillValue();
+				args.done();
+				out = unstack(t as Series, fill);
+				break;
+			}
+		}
+		const view = valueView(out)!;
+		if (group) view.rows.forEach((r, i) => (r.group = group[i]));
+		for (const c of view.columns) if (names.includes(c.name)) c.role = 'new';
+		this.step({ kind: 'reshape', span, label, op: name, names, view, out });
+		return out;
+	}
+
+	/** `pd.crosstab(a, b)`: counts of every pair of values. */
+	private crosstabCall(e: Expr & { type: 'call' }, env: Env): Frame {
+		const args = new Args(this, e, env, 'crosstab');
+		const a = args.val('index', 0);
+		const b = args.val('columns', 1);
+		for (const x of ['values', 'aggfunc', 'margins', 'normalize', 'dropna', 'rownames', 'colnames'])
+			if (args.has(x)) throw new TeachError('unsupported', `crosstab(${x}=…)`);
+		args.done();
+		if (a?.kind !== 'series' || b?.kind !== 'series')
+			throw new TeachError('unsupported', 'crosstab() of other than two Series');
+		if (a.index.length !== b.index.length || a.index.some((l, i) => l !== b.index[i]))
+			throw new TeachError('unsupported', 'crosstab() of Series with different indexes');
+		const out = crosstab(a, b);
+		this.step({
+			kind: 'reshape',
+			span: e.span,
+			label: this.text(e.span),
+			op: 'crosstab',
+			view: frameView(out),
+			out
+		});
+		return out;
+	}
+
 	private assign(t: Frame, e: Expr & { type: 'call' }, env: Env, span: Span, label: string): Val {
 		if (e.args.length)
 			throw runtime('TypeError', 'DataFrame.assign() takes 1 positional argument but 2 were given');
@@ -2725,9 +2886,14 @@ const METHODS = {
 		'merge',
 		'join',
 		'set_index',
+		'melt',
+		'pivot',
+		'pivot_table',
+		'stack',
 		...reductions
 	],
 	series: [
+		'unstack',
 		'where',
 		'mask',
 		'map',
