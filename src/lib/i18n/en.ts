@@ -267,6 +267,32 @@ export default {
 		'A fresh index 0, 1, 2, …; the old index is thrown away (drop=True).',
 	'step.explainReduceFrame':
 		'.{op}() reduces every column to one value: a Series indexed by the column names.',
+	'frame.groupKey': 'group key',
+	'step.explainResetIndexLevels':
+		'A fresh index 0, 1, 2, …; each level of the old index becomes a column: {name}.',
+	'step.explainGroup':
+		'groupby sorts the rows into {k} groups by {keys}; rows of a group share a colour. Nothing is computed yet: that takes a method such as .sum().',
+	'step.explainGroupNaN': 'Rows with a missing key (NaN) belong to no group (dropna=True).',
+	'step.explainGroupColumns':
+		'Picks the column to compute per group: {names}. The groups stay as they are.',
+	'step.explainAggregate':
+		'.{op}() runs once per group: each group of rows becomes one row of the result ({k} rows).',
+	'step.explainAggregateSize':
+		'.size() counts the rows of each group, rows with missing values included.',
+	'step.explainAggregateCount':
+		'.count() counts the values that are not missing, per group and column; .size() would count the rows.',
+	'step.explainAgg': 'agg computes several results per group at once, one column each: {names}.',
+	'step.explainResultGroups':
+		'One row per group. The group key {keys} has become the index, in sorted order.',
+	'step.explainResultGroupsMulti':
+		'One row per combination of keys. The index has one level per key ({keys}): a MultiIndex.',
+	'step.explainResultGroupsColumns':
+		'One row per group. as_index=False keeps the keys as ordinary columns, with a fresh index 0, 1, 2, …',
+	'step.explainTransform':
+		'transform gives every row the {op} of its group: as many rows as the table ({n}), in the same order and with the same index.',
+	'step.explainTransformNaN': 'A row with a missing key (NaN) belongs to no group and gets NaN.',
+	'step.explainGroupFilter':
+		'The function runs once per group and decides for all its rows: the rows of groups where it is True stay, {k} of {n}.',
 	'module.docs': 'pandas documentation',
 	'docs.reference': 'API reference',
 	'docs.guide': 'User Guide',

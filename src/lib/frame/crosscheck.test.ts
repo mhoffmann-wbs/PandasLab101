@@ -13,7 +13,7 @@ import { hasVenvPython, runSnippet } from '#lib/python/testing.ts';
 import { corpus } from './corpus.ts';
 import { TeachError } from './errors.ts';
 import { runFrame, type FrameRun } from './run.ts';
-import type { PdValue, Value } from './types.ts';
+import type { Frame, Label, PdValue, Series, Value } from './types.ts';
 
 const moduleFrames = import.meta.glob<{ default: Record<string, string> }>(
 	'../modules/*/*/frames.ts',
@@ -37,21 +37,23 @@ const cases: Case[] = [
 	)
 ];
 
+/** A MultiIndex label is a list (one value per level); its index name the list of level names. */
 type Pd =
 	| {
 			kind: 'frame';
 			columns: string[];
+			columnsName: Value;
 			dtypes: string[];
-			index: Value[];
-			indexName: Value;
+			index: Label[];
+			indexName: Value | Value[];
 			values: Value[][];
 	  }
 	| {
 			kind: 'series';
 			name: Value;
 			dtype: string;
-			index: Value[];
-			indexName: Value;
+			index: Label[];
+			indexName: Value | Value[];
 			values: Value[];
 	  }
 	| { kind: 'scalar'; type: string; value: Value };
@@ -76,17 +78,26 @@ def cell(x):
         return None if math.isnan(x) else float(x)
     return str(x)
 
+def label(x):
+    return [cell(y) for y in x] if isinstance(x, tuple) else cell(x)
+
+def index_name(ix):
+    return [cell(n) for n in ix.names] if ix.nlevels > 1 else cell(ix.name)
+
 def ser(v):
     if isinstance(v, pd.DataFrame):
         return {"kind": "frame", "columns": [str(c) for c in v.columns],
-                "dtypes": [str(d) for d in v.dtypes], "index": [cell(x) for x in v.index],
-                "indexName": cell(v.index.name),
+                "columnsName": cell(v.columns.name),
+                "dtypes": [str(d) for d in v.dtypes], "index": [label(x) for x in v.index],
+                "indexName": index_name(v.index),
                 "values": [[cell(x) for x in row] for row in v.itertuples(index=False, name=None)]}
     if isinstance(v, pd.Series):
         return {"kind": "series", "name": cell(v.name), "dtype": str(v.dtype),
-                "index": [cell(x) for x in v.index], "indexName": cell(v.index.name),
+                "index": [label(x) for x in v.index], "indexName": index_name(v.index),
                 "values": [cell(x) for x in v]}
-    return {"kind": "scalar", "type": type(v).__name__, "value": cell(v)}
+    # A Python int/float (len()) and a numpy int64/float64 print the same: compare as dtypes.
+    t = type(v).__name__
+    return {"kind": "scalar", "type": {"int": "int64", "float": "float64"}.get(t, t), "value": cell(v)}
 
 out = []
 for code in CASES:
@@ -99,14 +110,18 @@ for code in CASES:
 print(json.dumps(out))
 `;
 
+const indexName = (v: Frame | Series) =>
+	v.levels ? v.levels.map((l) => l.name) : (v.indexName ?? null);
+
 function asPd(v: PdValue): Pd {
 	if (v.kind === 'frame')
 		return {
 			kind: 'frame',
 			columns: v.columns.map((c) => c.name),
+			columnsName: v.columnsName ?? null,
 			dtypes: v.columns.map((c) => c.dtype),
 			index: v.index,
-			indexName: v.indexName ?? null,
+			indexName: indexName(v),
 			values: v.index.map((_, i) => v.columns.map((c) => c.values[i]))
 		};
 	if (v.kind === 'series')
@@ -115,13 +130,10 @@ function asPd(v: PdValue): Pd {
 			name: v.name,
 			dtype: v.dtype,
 			index: v.index,
-			indexName: v.indexName ?? null,
+			indexName: indexName(v),
 			values: v.values
 		};
-	const type = { int64: 'int64', float64: 'float64', bool: 'bool', str: 'str', object: 'object' }[
-		v.dtype
-	];
-	return { kind: 'scalar', type, value: v.value };
+	return { kind: 'scalar', type: v.dtype, value: v.value };
 }
 
 /** Rows (index label + values) as sortable strings, for comparing results with ties as sets. */

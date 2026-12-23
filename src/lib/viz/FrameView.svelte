@@ -4,8 +4,10 @@
 	sorting animate. Row states: kept / dropped (faded, struck through). With `verdicts`, a leading
 	column shows each row's mask value. Column roles: used (read by the step), new (computed),
 	key (a sort key, with its direction), dropped (removed, struck through). A row's `changed` cells
-	(fillna on a frame) are highlighted. A row's `group` (value_counts) colours its index cell, so
-	rows counted together share a colour with their result row.
+	(fillna on a frame) are highlighted. A row's `group` (value_counts, groupby) colours its index
+	cell, so rows counted together share a colour with their result row. A MultiIndex gets one index
+	column per level; like pandas' printout, a label that repeats the row above is left blank (it
+	stays in the accessibility tree).
 -->
 <script lang="ts">
 	import { flip } from 'svelte/animate';
@@ -37,6 +39,16 @@
 		)
 	);
 	const numeric = (dtype: string) => dtype === 'int64' || dtype === 'float64';
+
+	const levels = $derived(view.levels ?? [view.indexName ?? null]);
+	const multi = $derived(!!view.levels);
+	/** The labels of every row, one per level. */
+	const labels = $derived(
+		view.rows.map((r) => (Array.isArray(r.label) ? r.label : [r.label]).map((l) => formatValue(l)))
+	);
+	/** Whether a row's label at a level repeats the row above (same outer levels too). */
+	const repeats = (ri: number, k: number) =>
+		multi && ri > 0 && labels[ri].slice(0, k + 1).every((l, j) => l === labels[ri - 1][j]);
 </script>
 
 <!-- svelte-ignore a11y_no_noninteractive_tabindex (scrollable region must be focusable) -->
@@ -46,18 +58,20 @@
 		<thead>
 			<tr>
 				{#if verdicts}<th scope="col" class="verdict-col">{t(lang, 'frame.verdict')}</th>{/if}
-				<th scope="col" class="index-col">
-					{#if view.indexName}{view.indexName}{:else}<span class="visually-hidden">
-							{t(lang, 'frame.index')}
-						</span>{/if}
-				</th>
+				{#each levels as name, k (k)}
+					<th scope="col" class="index-col" class:level={multi}>
+						{#if name}{name}{:else}<span class="visually-hidden">
+								{t(lang, 'frame.index')}
+							</span>{/if}
+					</th>
+				{/each}
 				{#each view.columns as c, i (i)}
 					<th
 						scope="col"
 						class:num={numeric(c.dtype)}
 						class:used={c.role === 'used'}
 						class:new={c.role === 'new'}
-						class:key={c.role === 'key'}
+						class:key={c.role === 'key' || c.role === 'group'}
 						class:removed={c.role === 'dropped'}
 					>
 						<span class="name">{c.name}</span>
@@ -65,6 +79,7 @@
 						{#if c.role === 'key'}<small class="role">
 								{t(lang, c.ascending === false ? 'frame.sortDesc' : 'frame.sortAsc')}
 							</small>
+						{:else if c.role === 'group'}<small class="role">{t(lang, 'frame.groupKey')}</small>
 						{:else if c.role === 'new'}<small class="role">{t(lang, 'frame.new')}</small>
 						{:else if c.role === 'used'}<small class="role">{t(lang, 'frame.read')}</small>
 						{:else if c.role === 'dropped'}<small class="role">
@@ -83,23 +98,31 @@
 				>
 					{#if verdicts}
 						<td class="verdict-col">
-							<span class="verdict v-{String(row.verdict)}">
-								{formatValue(row.verdict ?? null)}
-							</span>
+							{#if row.verdict === undefined}<span class="verdict v-none">–</span>
+							{:else}<span class="verdict v-{String(row.verdict)}">
+									{formatValue(row.verdict)}
+								</span>{/if}
 						</td>
 					{/if}
-					<th
-						scope="row"
-						class="index-col"
-						class:grouped={row.group !== undefined}
-						style:--group={row.group === undefined
-							? undefined
-							: `var(--series-${(row.group % 8) + 1})`}
-					>
-						{formatValue(row.label)}{#if row.state === 'dropped'}<span class="visually-hidden">
-								({t(lang, 'frame.dropped')})
-							</span>{/if}
-					</th>
+					{#each labels[ri] as text, k (k)}
+						<th
+							scope="row"
+							class="index-col"
+							class:level={multi}
+							class:grouped={k === 0 && row.group !== undefined}
+							style:--group={k > 0 || row.group === undefined
+								? undefined
+								: `var(--series-${(row.group % 8) + 1})`}
+						>
+							{#if repeats(ri, k)}<span class="visually-hidden">
+									{text}
+								</span>{:else}{text}{/if}{#if row.state === 'dropped' && k === labels[ri].length - 1}<span
+									class="visually-hidden"
+								>
+									({t(lang, 'frame.dropped')})
+								</span>{/if}
+						</th>
+					{/each}
 					{#each row.cells as cell, i (i)}
 						{@const col = view.columns[i]}
 						<td
@@ -119,7 +142,9 @@
 				</tr>
 			{:else}
 				<tr>
-					<td class="empty" colspan={view.columns.length + 2}>{t(lang, 'frame.empty')}</td>
+					<td class="empty" colspan={view.columns.length + levels.length + 1}>
+						{t(lang, 'frame.empty')}
+					</td>
 				</tr>
 			{/each}
 		</tbody>
@@ -192,6 +217,11 @@
 		z-index: 2;
 		background: var(--surface-2);
 	}
+	/* Several index levels: only the table scrolls, the levels don't stick (they'd overlap). */
+	.index-col.level {
+		position: static;
+		text-align: left;
+	}
 	th.used,
 	td.used {
 		background: color-mix(in srgb, var(--series-1) 14%, transparent);
@@ -263,7 +293,8 @@
 		border-color: color-mix(in srgb, var(--series-1) 60%, transparent);
 		background: color-mix(in srgb, var(--series-1) 12%, transparent);
 	}
-	.v-false {
+	.v-false,
+	.v-none {
 		color: var(--ink-2);
 		border-color: var(--border);
 	}

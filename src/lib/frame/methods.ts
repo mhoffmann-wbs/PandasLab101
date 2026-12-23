@@ -12,9 +12,16 @@ import type { Dtype, Series, Value } from './types.ts';
 export const pyTypeName = (v: Value) =>
 	v === null
 		? 'float'
-		: ({ int64: 'int', float64: 'float', bool: 'bool', str: 'str', object: 'object' } as const)[
-				literalDtype(v)
-			];
+		: (
+				{
+					int64: 'int',
+					float64: 'float',
+					bool: 'bool',
+					str: 'str',
+					object: 'object',
+					category: 'str'
+				} as const
+			)[literalDtype(v)];
 
 /**
  * The dtype pandas infers for a list of Python results (map, apply): all ints → int64, numbers

@@ -81,6 +81,15 @@
 		const step = s.step;
 		if (!step) {
 			const v = r.result;
+			const groupLine = groupResultLine(r);
+			if (groupLine) {
+				const n = v.kind === 'frame' || v.kind === 'series' ? v.index.length : 0;
+				const first =
+					v.kind === 'frame'
+						? t(lang, 'step.explainResultFrame', { n, c: v.columns.length })
+						: t(lang, 'step.explainResultSeries', { n, dtype: v.kind === 'series' ? v.dtype : '' });
+				return [first, groupLine];
+			}
 			if (v.kind === 'frame')
 				return [t(lang, 'step.explainResultFrame', { n: v.index.length, c: v.columns.length })];
 			if (v.kind === 'series' && r.steps.at(-1)?.kind === 'count')
@@ -106,6 +115,8 @@
 				return [t(lang, 'step.explainSource', { table: step.names![0], n, c, last: n - 1 })];
 			}
 			case 'columns':
+				if (step.op === 'groupby')
+					return [t(lang, 'step.explainGroupColumns', { names: step.names!.join(', ') })];
 				return step.names!.length === 1 && step.out.kind === 'series'
 					? [t(lang, 'step.explainColumn', { name: step.names![0] })]
 					: [t(lang, 'step.explainColumns', { k: step.names!.length })];
@@ -301,9 +312,43 @@
 					})
 				];
 			case 'reset_index':
+				if (step.names!.length > 1)
+					return [t(lang, 'step.explainResetIndexLevels', { name: step.names!.join(', ') })];
 				return step.names!.length
 					? [t(lang, 'step.explainResetIndex', { name: step.names![0] })]
 					: [t(lang, 'step.explainResetIndexDrop')];
+			case 'group': {
+				const groups = new Set(
+					step.view.rows.flatMap((x) => (x.group === undefined ? [] : [x.group]))
+				);
+				const lines = [
+					t(lang, 'step.explainGroup', { k: groups.size, keys: step.names!.join(', ') })
+				];
+				if (step.view.rows.some((x) => x.state === 'dropped'))
+					lines.push(t(lang, 'step.explainGroupNaN'));
+				return lines;
+			}
+			case 'aggregate': {
+				const out = step.out;
+				const rows = out.kind === 'scalar' ? 0 : out.index.length;
+				if (step.op === 'size') return [t(lang, 'step.explainAggregateSize')];
+				if (step.op === 'agg' && out.kind === 'frame') {
+					const keys = groupKeys(r);
+					const names = out.columns.filter((c) => !keys.includes(c.name)).map((c) => c.name);
+					return [t(lang, 'step.explainAgg', { names: names.join(', ') })];
+				}
+				const lines = [t(lang, 'step.explainAggregate', { op: step.op!, k: rows })];
+				if (step.op === 'count') lines.push(t(lang, 'step.explainAggregateCount'));
+				return lines;
+			}
+			case 'transform': {
+				const lines = [t(lang, 'step.explainTransform', { op: step.op!, n })];
+				if (step.view.rows.some((x) => x.group === undefined))
+					lines.push(t(lang, 'step.explainTransformNaN'));
+				return lines;
+			}
+			case 'groupfilter':
+				return [t(lang, 'step.explainGroupFilter', { k, n })];
 			case 'reduce': {
 				const out = step.out;
 				if (out.kind === 'series') return [t(lang, 'step.explainReduceFrame', { op: step.op! })];
@@ -312,6 +357,22 @@
 				return [t(lang, 'step.explainReduce', { op: step.op!, v })];
 			}
 		}
+	}
+
+	/** The keys of the expression's groupby, if it has one. */
+	function groupKeys(r: FrameRun): string[] {
+		return r.steps.find((s) => s.kind === 'group')?.names ?? [];
+	}
+
+	/** The result of an aggregation: where the group keys went (index, MultiIndex, columns). */
+	function groupResultLine(r: FrameRun): string | null {
+		if (r.steps.at(-1)?.kind !== 'aggregate') return null;
+		const v = r.result;
+		if (v.kind === 'scalar') return null;
+		const keys = groupKeys(r).join(', ');
+		if (v.levels) return t(lang, 'step.explainResultGroupsMulti', { keys });
+		if (v.indexName) return t(lang, 'step.explainResultGroups', { keys });
+		return t(lang, 'step.explainResultGroupsColumns');
 	}
 
 	// The code split around the active part, for highlighting.
@@ -328,8 +389,10 @@
 		if (stage?.step) return stage.step.view;
 		if (!run || !stage) return null;
 		const view = valueView(run.result);
-		// After value_counts, each result row keeps the colour its rows had in the count step.
-		if (view && run.steps.at(-1)?.kind === 'count') view.rows.forEach((r, i) => (r.group = i));
+		// After value_counts or a groupby aggregation, each result row keeps the colour its rows had.
+		const last = run.steps.at(-1)?.kind;
+		if (view && (last === 'count' || last === 'aggregate'))
+			view.rows.forEach((r, i) => (r.group = i));
 		return view;
 	});
 	const caption = $derived(stage ? (stage.step ? stage.step.label : t(lang, 'step.result')) : '');
@@ -454,6 +517,7 @@
 				view={shown}
 				{caption}
 				verdicts={stage.kind === 'filter' ||
+					stage.kind === 'groupfilter' ||
 					(stage.kind === 'loc' && shown.rows.some((r) => r.verdict !== undefined))}
 				{duration}
 			/>

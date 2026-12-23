@@ -276,6 +276,35 @@ export default {
 		'Ein frischer Index 0, 1, 2, …; der alte Index wird verworfen (drop=True).',
 	'step.explainReduceFrame':
 		'.{op}() reduziert jede Spalte auf einen Wert: eine Series mit den Spaltennamen als Index.',
+	'frame.groupKey': 'Gruppenschlüssel',
+	'step.explainResetIndexLevels':
+		'Ein frischer Index 0, 1, 2, …; jede Ebene des alten Index wird zu einer Spalte: {name}.',
+	'step.explainGroup':
+		'groupby teilt die Zeilen nach {keys} in {k} Gruppen; Zeilen einer Gruppe haben dieselbe Farbe. Berechnet wird noch nichts: das macht erst eine Methode wie .sum().',
+	'step.explainGroupNaN':
+		'Zeilen mit fehlendem Schlüssel (NaN) gehören zu keiner Gruppe (dropna=True).',
+	'step.explainGroupColumns':
+		'Wählt die Spalte, die pro Gruppe berechnet wird: {names}. Die Gruppen bleiben, wie sie sind.',
+	'step.explainAggregate':
+		'.{op}() läuft einmal pro Gruppe: Aus jeder Gruppe von Zeilen wird eine Zeile des Ergebnisses ({k} Zeilen).',
+	'step.explainAggregateSize':
+		'.size() zählt die Zeilen jeder Gruppe, auch Zeilen mit fehlenden Werten.',
+	'step.explainAggregateCount':
+		'.count() zählt die vorhandenen Werte pro Gruppe und Spalte; .size() würde die Zeilen zählen.',
+	'step.explainAgg':
+		'agg berechnet mehrere Ergebnisse pro Gruppe auf einmal, je eine Spalte: {names}.',
+	'step.explainResultGroups':
+		'Eine Zeile pro Gruppe. Der Gruppenschlüssel {keys} ist zum Index geworden, sortiert.',
+	'step.explainResultGroupsMulti':
+		'Eine Zeile pro Kombination der Schlüssel. Der Index hat eine Ebene pro Schlüssel ({keys}): ein MultiIndex.',
+	'step.explainResultGroupsColumns':
+		'Eine Zeile pro Gruppe. as_index=False behält die Schlüssel als normale Spalten, mit einem frischen Index 0, 1, 2, …',
+	'step.explainTransform':
+		'transform gibt jeder Zeile den Wert {op} ihrer Gruppe: so viele Zeilen wie die Tabelle ({n}), in derselben Reihenfolge und mit demselben Index.',
+	'step.explainTransformNaN':
+		'Eine Zeile mit fehlendem Schlüssel (NaN) gehört zu keiner Gruppe und bekommt NaN.',
+	'step.explainGroupFilter':
+		'Die Funktion läuft einmal pro Gruppe und entscheidet für alle ihre Zeilen: Die Zeilen der Gruppen mit True bleiben, {k} von {n}.',
 	'module.docs': 'pandas-Dokumentation',
 	'docs.reference': 'API-Referenz',
 	'docs.guide': 'User Guide',

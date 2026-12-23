@@ -35,7 +35,9 @@ function pyMod(a: number, b: number): number {
 
 /** The Python type of an element of a column with this dtype, as pandas' messages name it. */
 const elemName = (d: Dtype) =>
-	({ int64: 'int', float64: 'float', bool: 'bool', str: 'str', object: 'object' })[d];
+	({ int64: 'int', float64: 'float', bool: 'bool', str: 'str', object: 'object', category: 'str' })[
+		d
+	];
 
 function resultDtype(op: ElemOp, a: Dtype, b: Dtype, aScalar: boolean): Dtype {
 	if (op === '==' || op === '!=') return 'bool';

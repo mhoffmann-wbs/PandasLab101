@@ -4,6 +4,22 @@
 	import type { StepKind } from '#lib/frame/run.ts';
 
 	const cases: [string, string, (StepKind | 'result')?][] = [
+		['groupby split', 'readings.groupby("module_id")["temp_c"].mean()', 'group'],
+		['groupby aggregate', 'readings.groupby("module_id")["temp_c"].mean()', 'aggregate'],
+		['groupby result', 'readings.groupby("module_id")["temp_c"].mean()', 'result'],
+		['groupby NaN key', 'harvests.groupby("grade")["kg"].sum()', 'group'],
+		['MultiIndex result', 'harvests.groupby(["planting_id", "grade"])["kg"].sum()', 'result'],
+		[
+			'named agg',
+			'readings.groupby("module_id").agg(mean_temp=("temp_c", "mean"), n=("temp_c", "count"))',
+			'result'
+		],
+		['transform', 'readings.groupby("module_id")["temp_c"].transform("mean")', 'transform'],
+		[
+			'group filter',
+			'harvests.groupby("planting_id").filter(lambda g: g["kg"].sum() > 15)',
+			'groupfilter'
+		],
 		['value_counts', 'harvests["grade"].value_counts()', 'count'],
 		['value_counts with NaN', 'shipments["arrived"].value_counts(normalize=True)', 'count'],
 		['value_counts result', 'plantings["crop_id"].value_counts()', 'result'],

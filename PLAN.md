@@ -216,6 +216,21 @@ written to CSV and SQL like the rest. Its 2041-03-14 06:00 rows equal `readings`
 
 ### Phase 7 – Chapters 6–8 (engine: groupby, merge, pivot/melt)
 
+- [x] Engine: a MultiIndex (tuple labels + level names; `reset_index` splits it into columns); `groupby` (one or
+      several keys, `as_index`, `dropna`, `sort`) with `sum`/`mean`/`min`/`max`/`count`/`median`/`size`/`nunique`/
+      `first`/`last`, `agg` (a name, a list, named aggregation, a dict), `transform`, `filter` (a lambda over each
+      group, `len`); new step kinds `group` (rows coloured by group) and `aggregate` (rows ordered by group next to
+      the result)
+- [ ] Chapter 6 `groupby/`: `split-apply-combine`, `agg`, `size-count`, `transform`, `filter`, `multiple-keys`
+- [ ] Engine: `merge` (`pd.merge` and the method; `on`/`left_on`/`right_on`, `how`, `suffixes`, `indicator`
+      with the `category` dtype, `validate` → `MergeError`), `pd.concat` (frames, `ignore_index`), `set_index`; a
+      `merge` step that shows each row's matches
+- [ ] Chapter 7 `combining/`: `merge`, `merge-how`, `merge-validate`, `concat`, `join`
+- [ ] Engine: `melt`, `pivot`, `pivot_table` (`aggfunc`, `fill_value`), `unstack`, column-index names
+- [ ] Chapter 8 `reshaping/`: `melt`, `pivot`, `pivot-table` (+ `crosstab` in the panel), `stack-unstack`
+- [ ] SQL comparisons where honest (GROUP BY, JOIN, UNION ALL, conditional aggregation); missions for chapters 6–8
+- [ ] Check both languages, both themes, `W=500`; a11y audit light + dark (+ `SQL=on`) at zero violations
+
 ### Phase 8 – Chapters 9–11 (time series, CoW, plotting)
 
 ### Phase 9 – Polish: chapter art for pandas (replace the SQLLab placeholders in `ui/ChapterArt.svelte`), module art, README, GitHub repo + Pages
