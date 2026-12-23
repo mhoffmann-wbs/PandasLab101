@@ -258,12 +258,13 @@ index_col=…)`; comparisons with a date string; `.dt` (`year` … `minute`, `da
       `time-series-heater-spike`, `performance-lighter-log`, `output-report-to-earth` (played in the browser too)
 - [x] Check both languages, both themes, `W=500`; a11y audit light + dark (+ `SQL=on`) at zero violations
 
-### Phase 9 – Polish
+### Phase 9 – Polish ✅ (2026-12-23)
 
 - [x] Chapter art: one pandas story per chapter in `ui/ChapterArt.svelte` (the SQLLab placeholders are gone)
 - [x] Module art: an `Art.svelte` for all 54 modules
 - [x] README
-- [ ] GitHub repo + Pages (first deploy through `.github/workflows/deploy.yml`)
+- [x] GitHub repo + Pages: https://github.com/mhoffmann-wbs/PandasLab101, live at
+      https://mhoffmann-wbs.github.io/PandasLab101/ (deployed by `.github/workflows/deploy.yml` on every push to `main`)
 
 ## Additional examples (backlog)
 
