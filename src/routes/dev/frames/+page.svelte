@@ -5,6 +5,29 @@
 
 	const cases: [string, string, (StepKind | 'result')?][] = [
 		[
+			'read_csv parse_dates',
+			'pd.read_csv("readings_week.csv", parse_dates=["taken_at"], index_col="taken_at")',
+			'source'
+		],
+		['.dt.minute', 'pd.to_datetime(readings["taken_at"]).dt.minute', 'compute'],
+		['diff per group', 'readings.groupby("module_id")["temp_c"].diff()', 'transform'],
+		[
+			'resample',
+			`pd.read_csv("readings.csv", parse_dates=["taken_at"]).resample("20min", on="taken_at")["temp_c"].mean()`,
+			'group'
+		],
+		[
+			'resample empty bins',
+			`pd.read_csv("readings_week.csv", parse_dates=["taken_at"], index_col="taken_at").query("module_id == 'KEP'").loc["2041-03-11 10":"2041-03-11 18"].resample("h")["temp_c"].mean()`,
+			'aggregate'
+		],
+		['rolling', `readings.query("module_id == 'TYC'")["temp_c"].rolling(3).mean()`, 'window'],
+		[
+			'rolling time window',
+			`pd.read_csv("readings_week.csv", parse_dates=["taken_at"], index_col="taken_at").query("module_id == 'KEP'").loc["2041-03-11 08":"2041-03-11 20"]["temp_c"].rolling("3h").mean()`,
+			'window'
+		],
+		[
 			'melt',
 			'rota.melt(id_vars=["crew_id", "shift"], var_name="day", value_name="module_id")',
 			'reshape'

@@ -305,6 +305,53 @@ export default {
 		'Eine Zeile mit fehlendem Schlüssel (NaN) gehört zu keiner Gruppe und bekommt NaN.',
 	'step.explainGroupFilter':
 		'Die Funktion läuft einmal pro Gruppe und entscheidet für alle ihre Zeilen: Die Zeilen der Gruppen mit True bleiben, {k} von {n}.',
+	'step.explainReadCsv': '{table}, wie pd.read_csv die Datei liest: {n} Zeilen und {c} Spalten.',
+	'step.explainParseDates':
+		'parse_dates liest {names} als Zeitpunkte (datetime64[us]) statt als Text.',
+	'step.explainIndexCol':
+		'index_col macht {name} zum Index: ein DatetimeIndex, jede Zeile ist also mit ihrer Zeit beschriftet.',
+	'step.explainToDatetime':
+		'pd.to_datetime liest jeden Text als Zeitpunkt: datetime64[us]. Ein fehlender Wert wird zu NaT (keine Zeit).',
+	'step.explainDtField':
+		'.dt greift in jeden Zeitpunkt und nimmt einen Teil davon: {part}, als ganze Zahlen (int32).',
+	'step.explainDayName': '.dt.day_name() liefert den Namen jedes Wochentags, als Text.',
+	'step.explainFloor':
+		'.dt.floor rundet jede Zeit auf den Beginn ihres Intervalls ab: Zeiten im selben Intervall werden gleich.',
+	'step.explainDtNormalize':
+		'.dt.normalize() setzt jede Zeit auf Mitternacht und behält das Datum.',
+	'step.explainTotalSeconds': '.dt.total_seconds() macht aus jeder Dauer eine Zahl von Sekunden.',
+	'step.explainCompareDates':
+		'Neben Zeitpunkten liest pandas auch den Text als Zeitpunkt; verglichen wird also die Zeit, nicht die Buchstaben.',
+	'step.explainTimeArith':
+		'Zeitpunkt minus Zeitpunkt ergibt eine Dauer (timedelta64[us]); Zeitpunkt plus Dauer ergibt wieder einen Zeitpunkt.',
+	'step.explainShift':
+		'shift({p}) schiebt jeden Wert {p} Zeile(n) nach unten; die erste Zeile hat nichts über sich und bekommt NaN.',
+	'step.explainShiftUp':
+		'shift({p}) schiebt jeden Wert {k} Zeile(n) nach oben; die letzte Zeile hat nichts unter sich und bekommt NaN.',
+	'step.explainDiff':
+		'diff({p}) zieht von jedem Wert den Wert {p} Zeile(n) darüber ab: die Änderung seitdem. Die erste Zeile bekommt NaN.',
+	'step.explainDiffTime':
+		'Zwischen zwei Zeitpunkten ist die Differenz eine Dauer (timedelta64[us]).',
+	'step.explainGroupShift':
+		'shift arbeitet innerhalb jeder Gruppe: Ein Wert rückt in die nächste Zeile derselben Gruppe (in Tabellenreihenfolge); die erste Zeile jeder Gruppe bekommt NaN.',
+	'step.explainGroupDiff':
+		'diff arbeitet innerhalb jeder Gruppe: Jede Zeile wird mit der Zeile darüber in derselben Gruppe verglichen (in Tabellenreihenfolge); die erste Zeile jeder Gruppe bekommt NaN.',
+	'step.explainResample':
+		'resample("{rule}") teilt die Zeilen nach {key} in Zeitfenster von {rule}; Zeilen eines Fensters haben dieselbe Farbe. Jedes Fenster ist mit seinem Beginn beschriftet. Berechnet wird noch nichts.',
+	'step.explainResampleEmpty':
+		'{k} Fenster haben gar keine Zeilen. Sie bekommen trotzdem eine Zeile: NaN bei mean, min, max und first, 0 bei sum, count und size.',
+	'step.explainResultResample':
+		'Eine Zeile pro Fenster, beschriftet mit seinem Beginn: ein DatetimeIndex ohne Lücken.',
+	'step.explainWindow':
+		'rolling({w}).{op}() berechnet {op} über ein Fenster von {w} Zeilen, diese Zeile und die darüber, und rückt Zeile für Zeile nach unten.',
+	'step.explainWindowCenter': 'center=True legt das Fenster um die Zeile herum statt darüber.',
+	'step.explainWindowTime':
+		'rolling({w}).{op}() nimmt jede Zeile der letzten {w} bis zu dieser Zeile, egal wie viele das sind: Wo Zeilen fehlen, enthält das Fenster weniger.',
+	'step.explainWindowNaN':
+		'Ein Fenster mit weniger Werten als min_periods ergibt NaN: hier {k} Zeile(n).',
+	'step.windowOf': 'Fenster der Zeile {label}',
+	'step.windowPrev': 'Fenster der vorigen Zeile',
+	'step.windowNext': 'Fenster der nächsten Zeile',
 	'frame.joinKey': 'Schlüssel',
 	'step.explainMatch':
 		'Sucht den Schlüssel jeder Zeile ({keys}) in der anderen Tabelle: {matched} von {n} Zeilen finden einen Partner; die neue Spalte zählt die Partner.',

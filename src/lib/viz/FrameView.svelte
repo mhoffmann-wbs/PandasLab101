@@ -7,14 +7,15 @@
 	(fillna on a frame) are highlighted. A row's `group` (value_counts, groupby) colours its index
 	cell, so rows counted together share a colour with their result row. A MultiIndex gets one index
 	column per level; like pandas' printout, a label that repeats the row above is left blank (it
-	stays in the accessibility tree).
+	stays in the accessibility tree). `marked` rows (a rolling window) are tinted, `focus` (the row
+	the window belongs to) gets a frame.
 -->
 <script lang="ts">
 	import { flip } from 'svelte/animate';
 	import { fade } from 'svelte/transition';
 	import { currentLang, t } from '#lib/i18n/index.ts';
 	import type { View } from '#lib/frame/index.ts';
-	import { formatColumn, formatValue } from '#lib/frame/format.ts';
+	import { formatColumn, formatLabels, formatValue } from '#lib/frame/format.ts';
 
 	interface Props {
 		view: View;
@@ -25,8 +26,20 @@
 		duration?: number;
 		/** Maximum height before the table scrolls (CSS length). */
 		maxHeight?: string;
+		/** Row ids to tint (the rows of a rolling window). */
+		marked?: Set<number>;
+		/** Row id to frame (the row the marked window belongs to). */
+		focus?: number;
 	}
-	let { view, caption, verdicts = false, duration = 400, maxHeight = '26rem' }: Props = $props();
+	let {
+		view,
+		caption,
+		verdicts = false,
+		duration = 400,
+		maxHeight = '26rem',
+		marked,
+		focus
+	}: Props = $props();
 	const lang = $derived(currentLang());
 
 	// pandas formats a column as a whole (a float column shares its number of decimals).
@@ -38,14 +51,20 @@
 			)
 		)
 	);
-	const numeric = (dtype: string) => dtype === 'int64' || dtype === 'float64';
+	const numeric = (dtype: string) => dtype === 'int64' || dtype === 'int32' || dtype === 'float64';
 
 	const levels = $derived(view.levels ?? [view.indexName ?? null]);
 	const multi = $derived(!!view.levels);
-	/** The labels of every row, one per level. */
-	const labels = $derived(
-		view.rows.map((r) => (Array.isArray(r.label) ? r.label : [r.label]).map((l) => formatValue(l)))
-	);
+	/** The labels of every row, one per level (formatted level by level, like a column). */
+	const labels = $derived.by(() => {
+		const perLevel = levels.map((_, k) =>
+			formatLabels(
+				view.rows.map((r) => (Array.isArray(r.label) ? r.label[k] : r.label)),
+				multi ? view.levelDtypes?.[k] : view.indexDtype
+			)
+		);
+		return view.rows.map((_, ri) => perLevel.map((l) => l[ri]));
+	});
 	/** Whether a row's label at a level repeats the row above (same outer levels too). */
 	const repeats = (ri: number, k: number) =>
 		multi && ri > 0 && labels[ri].slice(0, k + 1).every((l, j) => l === labels[ri - 1][j]);
@@ -97,6 +116,8 @@
 			{#each view.rows as row, ri (row.id)}
 				<tr
 					class={row.state ?? ''}
+					class:in-window={marked?.has(row.id)}
+					class:window-focus={focus === row.id}
 					animate:flip={{ duration }}
 					in:fade={{ duration: duration / 2 }}
 				>
@@ -309,5 +330,12 @@
 	.empty {
 		color: var(--muted);
 		font-family: var(--font);
+	}
+	tr.in-window td,
+	tr.in-window th {
+		background-color: color-mix(in srgb, var(--series-2) 16%, var(--surface));
+	}
+	tr.window-focus td:last-child {
+		box-shadow: inset 0 0 0 2px var(--series-2);
 	}
 </style>

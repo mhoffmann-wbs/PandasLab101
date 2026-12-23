@@ -19,6 +19,7 @@ export class TeachError extends Error {
 			| 'PatternError'
 			| 'IntCastingNaNError'
 			| 'MergeError'
+			| 'FileNotFoundError'
 	) {
 		super(message);
 		this.name = 'TeachError';

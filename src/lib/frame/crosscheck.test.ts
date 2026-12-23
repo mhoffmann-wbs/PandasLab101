@@ -13,7 +13,8 @@ import { hasVenvPython, runSnippet } from '#lib/python/testing.ts';
 import { corpus } from './corpus.ts';
 import { TeachError } from './errors.ts';
 import { runFrame, type FrameRun } from './run.ts';
-import type { Frame, Label, PdValue, Series, Value } from './types.ts';
+import { formatDatetime, formatTimedelta } from './time.ts';
+import type { Dtype, Frame, Label, PdValue, Series, Value } from './types.ts';
 
 const moduleFrames = import.meta.glob<{ default: Record<string, string> }>(
 	'../modules/*/*/frames.ts',
@@ -68,7 +69,7 @@ tables = {n: pd.read_csv(f"{n}.csv") for n in NAMES}
 tables["pd"] = pd
 
 def cell(x):
-    if x is None or x is pd.NA:
+    if x is None or x is pd.NA or x is pd.NaT:
         return None
     if isinstance(x, (bool, np.bool_)):
         return bool(x)
@@ -113,6 +114,20 @@ print(json.dumps(out))
 const indexName = (v: Frame | Series) =>
 	v.levels ? v.levels.map((l) => l.name) : (v.indexName ?? null);
 
+/** A datetime or duration as Python's str() prints it (the form the Python side sends). */
+function plain(x: Value, dtype: Dtype | undefined): Value {
+	if (x === null || typeof x !== 'number') return x;
+	if (dtype === 'datetime64[us]') return formatDatetime(x);
+	if (dtype === 'timedelta64[us]') return formatTimedelta(x);
+	return x;
+}
+
+function labels(v: Frame | Series): Label[] {
+	if (v.levels)
+		return v.index.map((l) => (l as Value[]).map((x, k) => plain(x, v.levels![k].dtype)));
+	return v.index.map((l) => plain(l as Value, v.indexDtype));
+}
+
 function asPd(v: PdValue): Pd {
 	if (v.kind === 'frame')
 		return {
@@ -120,20 +135,26 @@ function asPd(v: PdValue): Pd {
 			columns: v.columns.map((c) => c.name),
 			columnsName: v.columnsName ?? null,
 			dtypes: v.columns.map((c) => c.dtype),
-			index: v.index,
+			index: labels(v),
 			indexName: indexName(v),
-			values: v.index.map((_, i) => v.columns.map((c) => c.values[i]))
+			values: v.index.map((_, i) => v.columns.map((c) => plain(c.values[i], c.dtype)))
 		};
 	if (v.kind === 'series')
 		return {
 			kind: 'series',
 			name: v.name,
 			dtype: v.dtype,
-			index: v.index,
+			index: labels(v),
 			indexName: indexName(v),
-			values: v.values
+			values: v.values.map((x) => plain(x, v.dtype))
 		};
-	return { kind: 'scalar', type: v.dtype, value: v.value };
+	const type =
+		v.dtype === 'datetime64[us]'
+			? 'Timestamp'
+			: v.dtype === 'timedelta64[us]'
+				? 'Timedelta'
+				: v.dtype;
+	return { kind: 'scalar', type, value: plain(v.value, v.dtype) };
 }
 
 /** Rows (index label + values) as sortable strings, for comparing results with ties as sets. */

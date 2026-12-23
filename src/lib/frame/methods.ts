@@ -19,7 +19,10 @@ export const pyTypeName = (v: Value) =>
 					bool: 'bool',
 					str: 'str',
 					object: 'object',
-					category: 'str'
+					category: 'str',
+					int32: 'int',
+					'datetime64[us]': 'Timestamp',
+					'timedelta64[us]': 'Timedelta'
 				} as const
 			)[literalDtype(v)];
 

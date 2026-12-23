@@ -8,7 +8,8 @@
 	import { onMount, untrack } from 'svelte';
 	import { currentLang, t } from '#lib/i18n/index.ts';
 	import { runFrame, TeachError, valueView, type FrameRun, type Step } from '#lib/frame/index.ts';
-	import { formatScalar } from '#lib/frame/format.ts';
+	import type { Frame } from '#lib/frame/types.ts';
+	import { formatLabels, formatScalar } from '#lib/frame/format.ts';
 	import FrameView from './FrameView.svelte';
 
 	interface Props {
@@ -65,6 +66,28 @@
 		lastKind = stage?.kind ?? 'source';
 	});
 
+	const DT = 'datetime64[us]';
+	const TD = 'timedelta64[us]';
+
+	// A rolling step: which row's window is shown. Starts at the first row with a full window.
+	let windowAt = $state(0);
+	$effect(() => {
+		const w = stage?.step?.windows;
+		untrack(() => {
+			if (!w) return;
+			const sizes = w.end.map((e, i) => e - w.start[i]);
+			windowAt = Math.max(0, sizes.indexOf(Math.max(...sizes)));
+		});
+	});
+	const windowMarks = $derived.by(() => {
+		const s = stage?.step;
+		if (!s?.windows || !s.view.rows.length) return null;
+		const at = Math.min(windowAt, s.view.rows.length - 1);
+		const rows = s.view.rows.slice(s.windows.start[at], s.windows.end[at]);
+		const label = formatLabels([s.view.rows[at].label as never], s.view.indexDtype)[0];
+		return { rows: new Set(rows.map((r) => r.id)), focus: s.view.rows[at].id, label, at };
+	});
+
 	const count = (s: Step, v: boolean) =>
 		s.out.kind === 'series'
 			? s.out.values.filter((x) => x === v).length
@@ -112,7 +135,17 @@
 		switch (step.kind) {
 			case 'source': {
 				const c = step.view.columns.length;
-				return [t(lang, 'step.explainSource', { table: step.names![0], n, c, last: n - 1 })];
+				if (step.op !== 'read_csv')
+					return [t(lang, 'step.explainSource', { table: step.names![0], n, c, last: n - 1 })];
+				const lines = [t(lang, 'step.explainReadCsv', { table: step.names![0], n, c })];
+				const dates = step.view.columns.filter((x) => x.dtype === DT).map((x) => x.name);
+				const out = step.out as Frame;
+				if (out.indexDtype === DT) dates.unshift(out.indexName ?? '');
+				if (dates.length)
+					lines.push(t(lang, 'step.explainParseDates', { names: dates.join(', ') }));
+				if (out.indexDtype === DT)
+					lines.push(t(lang, 'step.explainIndexCol', { name: out.indexName ?? '' }));
+				return lines;
 			}
 			case 'columns':
 				if (step.op === 'groupby')
@@ -130,6 +163,8 @@
 					case '>':
 					case '>=': {
 						const lines = [t(lang, 'step.explainCompare', { t: tr, f: count(step, false) })];
+						if (step.view.columns.some((c) => c.role === 'used' && c.dtype === DT))
+							lines.push(t(lang, 'step.explainCompareDates'));
 						const used = step.view.columns.filter((c) => c.role === 'used').length;
 						if (step.view.rows.some((x) => x.cells.slice(0, used).includes(null)))
 							lines.push(t(lang, 'step.explainCompareNaN'));
@@ -144,8 +179,38 @@
 					case '~':
 						return [t(lang, 'step.explainNot', { t: tr })];
 					case '-':
-						if (step.view.columns.length === 2) return [t(lang, 'step.explainNeg')];
+					case '+':
+						if (step.op === '-' && step.view.columns.length === 2)
+							return [t(lang, 'step.explainNeg')];
+						if (step.view.columns.some((c) => c.dtype === DT || c.dtype === TD))
+							return [t(lang, 'step.explainArith'), t(lang, 'step.explainTimeArith')];
 						return [t(lang, 'step.explainArith')];
+					case 'to_datetime':
+						return [t(lang, 'step.explainToDatetime')];
+					case 'dt':
+						return [t(lang, 'step.explainDtField', { part: step.label.replace(/^\.dt\./, '') })];
+					case 'dt.day_name':
+						return [t(lang, 'step.explainDayName')];
+					case 'dt.floor':
+						return [t(lang, 'step.explainFloor')];
+					case 'dt.normalize':
+						return [t(lang, 'step.explainDtNormalize')];
+					case 'dt.total_seconds':
+						return [t(lang, 'step.explainTotalSeconds')];
+					case 'shift': {
+						const p = periods(step);
+						return [
+							p < 0
+								? t(lang, 'step.explainShiftUp', { p, k: -p })
+								: t(lang, 'step.explainShift', { p })
+						];
+					}
+					case 'diff': {
+						const lines = [t(lang, 'step.explainDiff', { p: periods(step) })];
+						if (step.out.kind === 'series' && step.out.dtype === TD)
+							lines.push(t(lang, 'step.explainDiffTime'));
+						return lines;
+					}
 					case 'isna':
 					case 'isnull':
 						if (step.out.kind === 'frame') return [t(lang, 'step.explainIsnaFrame', { t: tr })];
@@ -318,6 +383,10 @@
 					? [t(lang, 'step.explainResetIndex', { name: step.names![0] })]
 					: [t(lang, 'step.explainResetIndexDrop')];
 			case 'group': {
+				if (step.op === 'resample') {
+					const rule = step.label.match(/["']([^"']+)["']/)?.[1] ?? '';
+					return [t(lang, 'step.explainResample', { rule, key: step.names![0] })];
+				}
 				const groups = new Set(
 					step.view.rows.flatMap((x) => (x.group === undefined ? [] : [x.group]))
 				);
@@ -339,9 +408,15 @@
 				}
 				const lines = [t(lang, 'step.explainAggregate', { op: step.op!, k: rows })];
 				if (step.op === 'count') lines.push(t(lang, 'step.explainAggregateCount'));
+				const empty = emptyBins(r);
+				if (empty) lines.push(t(lang, 'step.explainResampleEmpty', { k: empty }));
 				return lines;
 			}
 			case 'transform': {
+				if (step.op === 'shift' || step.op === 'diff')
+					return [
+						t(lang, step.op === 'shift' ? 'step.explainGroupShift' : 'step.explainGroupDiff')
+					];
 				const lines = [t(lang, 'step.explainTransform', { op: step.op!, n })];
 				if (step.view.rows.some((x) => x.group === undefined))
 					lines.push(t(lang, 'step.explainTransformNaN'));
@@ -349,6 +424,20 @@
 			}
 			case 'groupfilter':
 				return [t(lang, 'step.explainGroupFilter', { k, n })];
+			case 'window': {
+				const arg = step.label.match(/rolling\(([^,)]+)/)?.[1]?.trim() ?? '';
+				const time = /^["']/.test(arg);
+				const lines = [
+					t(lang, time ? 'step.explainWindowTime' : 'step.explainWindow', {
+						w: arg.replace(/["']/g, ''),
+						op: step.op!
+					})
+				];
+				if (/center\s*=\s*True/.test(step.label)) lines.push(t(lang, 'step.explainWindowCenter'));
+				const nan = step.view.rows.filter((x) => x.cells.at(-1) === null).length;
+				if (nan) lines.push(t(lang, 'step.explainWindowNaN', { k: nan }));
+				return lines;
+			}
 			case 'match': {
 				const m = step.merge!;
 				const keys = step.view.columns.filter((c) => c.role === 'join').map((c) => c.name);
@@ -436,6 +525,20 @@
 		}
 	}
 
+	/** shift(n) / diff(n): n from the label (1 when not given). */
+	function periods(step: Step): number {
+		const m = step.label.match(/(?:shift|diff)\(\s*(?:periods\s*=\s*)?(-?\d+)/);
+		return m ? Number(m[1]) : 1;
+	}
+
+	/** After resample: how many bins have no rows. */
+	function emptyBins(r: FrameRun): number {
+		const g = r.steps.find((s) => s.kind === 'group' && s.op === 'resample');
+		if (!g) return 0;
+		const filled = new Set(g.view.rows.flatMap((x) => (x.group === undefined ? [] : [x.group])));
+		return (g.bins ?? 0) - filled.size;
+	}
+
 	/** The keys of the expression's groupby, if it has one. */
 	function groupKeys(r: FrameRun): string[] {
 		return r.steps.find((s) => s.kind === 'group')?.names ?? [];
@@ -447,6 +550,7 @@
 		const v = r.result;
 		if (v.kind === 'scalar') return null;
 		const keys = groupKeys(r).join(', ');
+		if (r.steps.some((s) => s.op === 'resample')) return t(lang, 'step.explainResultResample');
 		if (v.levels) return t(lang, 'step.explainResultGroupsMulti', { keys });
 		if (v.indexName) return t(lang, 'step.explainResultGroups', { keys });
 		return t(lang, 'step.explainResultGroupsColumns');
@@ -597,7 +701,28 @@
 					stage.kind === 'groupfilter' ||
 					(stage.kind === 'loc' && shown.rows.some((r) => r.verdict !== undefined))}
 				{duration}
+				marked={windowMarks?.rows}
+				focus={windowMarks?.focus}
 			/>
+			{#if windowMarks}
+				<div class="window-nav">
+					<button
+						onclick={() => (windowAt = Math.max(0, windowMarks.at - 1))}
+						disabled={windowMarks.at === 0}
+						aria-label={t(lang, 'step.windowPrev')}
+					>
+						‹
+					</button>
+					<span aria-live="polite">{t(lang, 'step.windowOf', { label: windowMarks.label })}</span>
+					<button
+						onclick={() => (windowAt = Math.min((shown?.rows.length ?? 1) - 1, windowMarks.at + 1))}
+						disabled={windowMarks.at >= (shown?.rows.length ?? 1) - 1}
+						aria-label={t(lang, 'step.windowNext')}
+					>
+						›
+					</button>
+				</div>
+			{/if}
 		{:else if run.result.kind === 'scalar'}
 			<p class="scalar"><code>{formatScalar(run.result.value, run.result.dtype)}</code></p>
 		{/if}
@@ -621,6 +746,13 @@
 </div>
 
 <style>
+	.window-nav {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		font-size: 0.9rem;
+		color: var(--ink-2);
+	}
 	.player {
 		margin: 1.5rem 0;
 		padding: 0.85rem;

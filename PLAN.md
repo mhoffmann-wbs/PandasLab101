@@ -234,6 +234,26 @@ written to CSV and SQL like the rest. Its 2041-03-14 06:00 rows equal `readings`
 
 ### Phase 8 – Chapters 9–11 (time series, CoW, plotting)
 
+- [x] Engine (`frame/time.ts` + run.ts): dtypes `datetime64[us]` / `timedelta64[us]` (values as epoch µs,
+      printed as pandas prints them, NaT) and `int32` (what `.dt.hour` gives); `pd.to_datetime` (ISO text, one
+      shape per column), `pd.Timestamp` / `pd.Timedelta` scalars, `pd.read_csv(file, parse_dates=…,
+    index_col=…)`; comparisons with a date string; `.dt` (`year` … `minute`, `dayofweek`, `day_name()`,
+      `floor`, `normalize`, `total_seconds`); a DatetimeIndex (`.loc` by date text: a coarser text is a period,
+      as fine as the index a label; slices to the end of the stop's period; unsorted index → KeyError unless
+      both bounds are labels); `shift`/`diff` (Series and per group, step `transform`); `resample(rule, on=…)`
+      as a groupby over time bins (origin start_day, empty bins: NaN, or 0 for sum/count/size); `rolling(n |
+    "3h", min_periods, center)` with pandas' Kahan add/remove window sums (bit-exact) and a `window` step
+      whose UI moves the window row by row. 111 corpus cases
+- [ ] Chapter 9 `time-series/`: `to-datetime` (+ `.dt`), `datetime-index`, `resample`, `rolling`, `shift-diff`,
+      `time-zones` (panel only: `tz_localize` / `tz_convert`, lunar base time = UTC vs Earth time)
+- [ ] Chapter 10 `performance/` (panel only, the engine has nothing to step through): `copy-on-write`,
+      `vectorise`, `category`, `memory`
+- [ ] Chapter 11 `output/`: `to-csv-json` (+ `to_parquet` if Pyodide ships pyarrow), `plot` (matplotlib figures
+      in the Python panel)
+- [ ] SQL comparisons where honest (date_trunc/GROUP BY for resample, window functions for rolling and LAG for
+      shift/diff); missions for chapters 9–11
+- [ ] Check both languages, both themes, `W=500`; a11y audit light + dark (+ `SQL=on`) at zero violations
+
 ### Phase 9 – Polish: chapter art for pandas (replace the SQLLab placeholders in `ui/ChapterArt.svelte`), module art, README, GitHub repo + Pages
 
 ## Additional examples (backlog)

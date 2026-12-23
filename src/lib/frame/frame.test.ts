@@ -111,7 +111,8 @@ describe('errors', () => {
 		for (const code of [
 			'readings.groupby("module_id")',
 			'readings.shape',
-			'pd.read_csv("readings.csv")',
+			'pd.read_csv("readings.csv", sep=";")',
+			'pd.to_datetime(readings["taken_at"]).dt.tz_localize("UTC")',
 			'x = readings',
 			'readings\nreadings',
 			'readings["temp_c"].clip(20, 25)',

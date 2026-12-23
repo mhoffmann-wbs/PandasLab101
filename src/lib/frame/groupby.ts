@@ -7,7 +7,7 @@
 // does the same.
 
 import { runtime, TeachError } from './errors.ts';
-import { compareValues, sortOrder } from './ops.ts';
+import { compareValues, isInt, isTime, sortOrder } from './ops.ts';
 import type { Column, Dtype, Frame, Value } from './types.ts';
 
 export interface Grouping {
@@ -95,6 +95,10 @@ function kahan(xs: number[]): number {
 	return sum;
 }
 
+/** An empty group (a resample bin without rows) gives NaN: ints become float64, bools object. */
+const withGaps = (d: Dtype, values: Value[]): Dtype =>
+	!values.includes(null) ? d : isInt(d) ? 'float64' : d === 'bool' ? 'object' : d;
+
 const textual = (d: Dtype) => d === 'str' || d === 'object' || d === 'category';
 
 /**
@@ -116,11 +120,10 @@ export function aggregate(
 		case 'nunique':
 			return { dtype: 'int64', values: present.map((g) => new Set(g).size) };
 		case 'first':
-		case 'last':
-			return {
-				dtype: col.dtype,
-				values: present.map((g) => (g.length ? (fn === 'first' ? g[0] : g.at(-1)!) : null))
-			};
+		case 'last': {
+			const values = present.map((g) => (g.length ? (fn === 'first' ? g[0] : g.at(-1)!) : null));
+			return { dtype: withGaps(col.dtype, values), values };
+		}
 		case 'min':
 		case 'max': {
 			if (col.dtype === 'object') throw new TeachError('unsupported', `${fn}() of mixed values`);
@@ -131,11 +134,10 @@ export function aggregate(
 					return fn === 'min' ? (d <= 0 ? a : b) : d >= 0 ? a : b;
 				});
 			});
-			if (col.dtype === 'int64' && values.includes(null))
-				throw new TeachError('unsupported', 'an empty group');
-			return { dtype: col.dtype, values };
+			return { dtype: withGaps(col.dtype, values), values };
 		}
 		case 'sum': {
+			if (isTime(col.dtype)) throw new TeachError('unsupported', `sum() of ${col.dtype} values`);
 			if (col.dtype === 'str') {
 				if (present.some((g) => !g.length))
 					throw new TeachError('unsupported', 'the sum of a text group without values');
@@ -144,15 +146,18 @@ export function aggregate(
 			if (textual(col.dtype)) throw new TeachError('unsupported', `sum() of ${col.dtype} values`);
 			if (col.dtype === 'float64')
 				return { dtype: 'float64', values: present.map((g) => kahan(g as number[]) + 0) };
-			return {
-				dtype: 'int64',
-				values: present.map((g) => g.reduce((a: number, b) => a + Number(b), 0))
-			};
+			if (col.dtype === 'bool' || isInt(col.dtype))
+				return {
+					dtype: 'int64',
+					values: present.map((g) => g.reduce((a: number, b) => a + Number(b), 0))
+				};
+			throw new TeachError('unsupported', `sum() of ${col.dtype} values`);
 		}
 		case 'mean':
 		case 'median': {
 			if (textual(col.dtype))
 				throw runtime('TypeError', `dtype '${col.dtype}' does not support operation '${fn}'`);
+			if (isTime(col.dtype)) throw new TeachError('unsupported', `${fn}() of ${col.dtype} values`);
 			const values = present.map((g) => {
 				if (!g.length) return null;
 				const xs = g.map(Number);

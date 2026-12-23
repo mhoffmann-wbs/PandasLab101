@@ -3,11 +3,22 @@
 
 /**
  * The dtypes the engine models. `str` is pandas 3's default string dtype; `object` appears where
- * pandas mixes types (a row of a DataFrame with str and number columns).
+ * pandas mixes types (a row of a DataFrame with str and number columns). `int32` is what the `.dt`
+ * fields give. A datetime64[us] value is a number of µs since 1970-01-01 (UTC), a timedelta64[us]
+ * value a number of µs (see time.ts).
  */
-export type Dtype = 'int64' | 'float64' | 'bool' | 'str' | 'object' | 'category';
+export type Dtype =
+	| 'int64'
+	| 'int32'
+	| 'float64'
+	| 'bool'
+	| 'str'
+	| 'object'
+	| 'category'
+	| 'datetime64[us]'
+	| 'timedelta64[us]';
 
-/** One value. `null` is missing: NaN in float64/str columns (pandas shows both as NaN). */
+/** One value. `null` is missing: NaN in float64/str columns, NaT in datetime columns. */
 export type Value = number | string | boolean | null;
 
 /**

@@ -1,5 +1,6 @@
 // Values as pandas prints them, so the visuals match the Python panel's output.
 
+import { formatDatetime, formatDatetimes, formatTimedelta } from './time.ts';
 import type { Dtype, Value } from './types.ts';
 
 /**
@@ -31,7 +32,16 @@ function formatFloats(values: Value[]): string[] {
 /** Every value of a column (or Series) as pandas prints it in a table. */
 export function formatColumn(values: Value[], dtype: Dtype): string[] {
 	if (dtype === 'float64') return formatFloats(values);
+	if (dtype === 'datetime64[us]') return formatDatetimes(values);
+	if (dtype === 'timedelta64[us]')
+		return values.map((v) => (v === null ? 'NaT' : formatTimedelta(v as number)));
 	return values.map((v) => formatValue(v));
+}
+
+/** The index labels of a table as pandas prints them (a DatetimeIndex shows its times). */
+export function formatLabels(labels: Value[], dtype: Dtype | undefined): string[] {
+	if (dtype === 'datetime64[us]' || dtype === 'timedelta64[us]') return formatColumn(labels, dtype);
+	return labels.map((l) => formatValue(l));
 }
 
 /** One value as pandas shows it inside a table. */
@@ -51,6 +61,8 @@ export function pyFloat(x: number): string {
 
 /** A single value (a reduction, `.loc[row, col]`) as `print()` shows it. */
 export function formatScalar(v: Value, dtype: Dtype): string {
+	if (dtype === 'datetime64[us]') return v === null ? 'NaT' : formatDatetime(v as number);
+	if (dtype === 'timedelta64[us]') return v === null ? 'NaT' : formatTimedelta(v as number);
 	if (v === null) return 'nan';
 	if (typeof v === 'number') return dtype === 'float64' ? pyFloat(v) : String(v);
 	return formatValue(v);

@@ -41,7 +41,9 @@ import {
 import {
 	compareValues,
 	elementwise,
+	isInt,
 	isNumeric,
+	isTime,
 	literalDtype,
 	reduce,
 	reductions,
@@ -52,6 +54,26 @@ import {
 	type Reduction
 } from './ops.ts';
 import { parse, type Expr, type Slice } from './parser.ts';
+import {
+	coarser,
+	dayName,
+	dtField,
+	fixedBounds,
+	floorTo,
+	formatDatetime,
+	parseFreq,
+	parseIso,
+	parseTimedelta,
+	resampleBins,
+	resolutionOf,
+	roll,
+	rollFuncs,
+	timeBounds,
+	toDatetime,
+	type Bounds,
+	type DtField,
+	type RollFunc
+} from './time.ts';
 import type { Column, Dtype, Frame, Label, PdValue, Scalar, Series, Span, Value } from './types.ts';
 
 // --- steps ---
@@ -84,7 +106,8 @@ export type StepKind =
 	| 'merge'
 	| 'concat'
 	| 'set_index'
-	| 'reshape';
+	| 'reshape'
+	| 'window';
 
 /**
  * used: read by the step; new: computed (or renamed) by it; key: a sort key (with its direction);
@@ -123,6 +146,10 @@ export interface View {
 	levels?: (string | null)[];
 	/** The name of the column index (after pivot / unstack), shown above the index header. */
 	columnsName?: string | null;
+	/** The index's dtype where labels need it to print (a DatetimeIndex). */
+	indexDtype?: Dtype;
+	/** A MultiIndex: the dtype of each level. */
+	levelDtypes?: Dtype[];
 }
 
 export interface Step {
@@ -145,6 +172,10 @@ export interface Step {
 	op?: string;
 	/** source: the table name. columns: the names selected. rename / drop / assign: the columns. */
 	names?: string[];
+	/** group (resample): the number of time bins, empty ones included. */
+	bins?: number;
+	/** window: each row's window, [start, end) positions in the table. */
+	windows?: Bounds;
 }
 
 export interface FrameRun {
@@ -163,13 +194,27 @@ type Val =
 	| { kind: 'lambda'; params: string[]; body: Expr; env: Env }
 	| { kind: 'dict'; entries: [Scalar, Scalar][] }
 	| { kind: 'indexer'; which: 'loc' | 'iloc'; target: Frame | Series }
-	| { kind: 'accessor'; target: Series }
+	| { kind: 'accessor'; which: 'str' | 'dt'; target: Series }
 	| { kind: 'method'; name: string; target: Frame | Series }
 	| { kind: 'tuple'; items: Value[] }
 	| GroupBy
 	| { kind: 'gmethod'; name: string; target: GroupBy }
 	| { kind: 'module'; name: 'pd' }
-	| { kind: 'function'; name: 'to_numeric' | 'len' | 'merge' | 'concat' | 'crosstab' }
+	| {
+			kind: 'function';
+			name:
+				| 'to_numeric'
+				| 'len'
+				| 'merge'
+				| 'concat'
+				| 'crosstab'
+				| 'to_datetime'
+				| 'Timestamp'
+				| 'Timedelta'
+				| 'read_csv';
+	  }
+	| Rolling
+	| { kind: 'rmethod'; name: string; target: Rolling }
 	| { kind: 'type'; name: 'int' | 'float' | 'str' };
 
 /** `df.groupby(…)`, optionally with columns selected (`…["kg"]`): nothing is computed yet. */
@@ -180,12 +225,31 @@ interface GroupBy {
 	/** One column: a SeriesGroupBy. A list: a DataFrameGroupBy of those. null: every other column. */
 	selection: string | string[] | null;
 	asIndex: boolean;
+	/** `resample(rule)`: the groups are time bins (empty ones too). */
+	resample?: string;
+}
+
+/** `s.rolling(3)` / `s.rolling("3h")`: the windows of each row; nothing is computed yet. */
+interface Rolling {
+	kind: 'rolling';
+	target: Series;
+	bounds: Bounds;
+	minp: number;
+	/** The code of `.rolling(…)`, for the step's label. */
+	label: string;
+	span: Span;
 }
 
 type Env = Map<string, Val>;
 
 const groupTypeName = (gb: GroupBy) =>
-	typeof gb.selection === 'string' ? 'SeriesGroupBy' : 'DataFrameGroupBy';
+	gb.resample
+		? typeof gb.selection === 'string'
+			? 'SeriesResampler'
+			: 'DatetimeIndexResampler'
+		: typeof gb.selection === 'string'
+			? 'SeriesGroupBy'
+			: 'DataFrameGroupBy';
 
 const typeName = (v: Val) =>
 	v.kind === 'frame'
@@ -194,7 +258,9 @@ const typeName = (v: Val) =>
 			? 'Series'
 			: v.kind === 'groupby'
 				? groupTypeName(v)
-				: v.kind;
+				: v.kind === 'rolling'
+					? 'Rolling'
+					: v.kind;
 
 const series = (
 	name: string | null,
@@ -209,6 +275,8 @@ const scalarOf = (value: Value): Scalar => ({ kind: 'scalar', dtype: literalDtyp
 export function frameView(f: Frame): View {
 	return {
 		indexName: f.indexName,
+		...(f.indexDtype && { indexDtype: f.indexDtype }),
+		...(f.levels && { levelDtypes: f.levels.map((l) => l.dtype) }),
 		...(f.levels && { levels: f.levels.map((l) => l.name) }),
 		...(f.columnsName && { columnsName: f.columnsName }),
 		columns: f.columns.map((c) => ({ name: c.name, dtype: c.dtype })),
@@ -223,6 +291,8 @@ export function frameView(f: Frame): View {
 export function seriesView(s: Series, name?: string): View {
 	return {
 		indexName: s.indexName,
+		...(s.indexDtype && { indexDtype: s.indexDtype }),
+		...(s.levels && { levelDtypes: s.levels.map((l) => l.dtype) }),
 		...(s.levels && { levels: s.levels.map((l) => l.name) }),
 		columns: [{ name: name ?? s.name ?? '', dtype: s.dtype }],
 		rows: s.index.map((label, i) => ({ id: s.ids[i], label, cells: [s.values[i]] }))
@@ -259,7 +329,9 @@ function getColumn(f: Frame, name: Label): Column {
 
 const columnSeries = (f: Frame, c: Column): Series => ({
 	...series(c.name, c.dtype, f.index, f.ids, c.values),
-	indexName: f.indexName
+	indexName: f.indexName,
+	...(f.indexDtype && { indexDtype: f.indexDtype }),
+	...(f.levels && { levels: f.levels })
 });
 
 function selectColumns(f: Frame, names: Label[]): Frame {
@@ -280,8 +352,11 @@ function rowSeries(f: Frame, pos: number): Series {
 	let dtype: Dtype = 'object';
 	if (dtypes.size === 1) dtype = [...dtypes][0];
 	else if ([...dtypes].every((d) => d === 'int64' || d === 'float64')) dtype = 'float64';
+	const label = f.index[pos];
 	return series(
-		f.index[pos] as string | null,
+		f.indexDtype === 'datetime64[us]' && typeof label === 'number'
+			? formatDatetime(label)
+			: (label as string | null),
 		dtype,
 		f.columns.map((c) => c.name),
 		f.columns.map((_, j) => j),
@@ -582,6 +657,7 @@ class Runner {
 	private operandView(operands: [Operand, Expr][], out: Series, e: { span: Span }): View {
 		const cols = operands.filter((o): o is [Series, Expr] => o[0].kind === 'series');
 		return {
+			...(out.indexDtype && { indexDtype: out.indexDtype }),
 			columns: [
 				...cols.map(([s, x]) => ({
 					name: this.text(x.span),
@@ -635,17 +711,31 @@ class Runner {
 				e.name === 'to_numeric' ||
 				e.name === 'merge' ||
 				e.name === 'concat' ||
-				e.name === 'crosstab'
+				e.name === 'crosstab' ||
+				e.name === 'to_datetime' ||
+				e.name === 'Timestamp' ||
+				e.name === 'Timedelta' ||
+				e.name === 'read_csv'
 			)
 				return { kind: 'function', name: e.name };
 			throw new TeachError('unsupported', `pd.${e.name}`);
 		}
+		if (obj.kind === 'accessor' && obj.which === 'dt') return this.dtAttr(e, obj.target);
 		if (obj.kind === 'accessor') {
 			if (isStrMethod(e.name)) return { kind: 'method', name: `str.${e.name}`, target: obj.target };
 			throw new TeachError('unsupported', `.str.${e.name}`);
 		}
+		if (obj.kind === 'rolling') {
+			if ((rollFuncs as string[]).includes(e.name))
+				return { kind: 'rmethod', name: e.name, target: obj };
+			throw new TeachError('unsupported', `.rolling(…).${e.name}`);
+		}
 		if (obj.kind === 'groupby') {
-			if (GROUP_METHODS.includes(e.name)) return { kind: 'gmethod', name: e.name, target: obj };
+			if (obj.resample && !RESAMPLE_METHODS.includes(e.name)) {
+				if (GROUP_METHODS.includes(e.name) || GROUP_KNOWN.includes(e.name))
+					throw new TeachError('unsupported', `.${e.name}() after resample`);
+			} else if (GROUP_METHODS.includes(e.name))
+				return { kind: 'gmethod', name: e.name, target: obj };
 			if (obj.selection === null && obj.frame.columns.some((c) => c.name === e.name))
 				return this.groupSelect(
 					obj,
@@ -668,7 +758,12 @@ class Runner {
 						? 'Can only use .str accessor with string values!'
 						: `Can only use .str accessor with string values, not ${obj.dtype === 'int64' ? 'integer' : obj.dtype === 'float64' ? 'floating' : 'boolean'}`
 				);
-			return { kind: 'accessor', target: obj };
+			return { kind: 'accessor', which: 'str', target: obj };
+		}
+		if (obj.kind === 'series' && e.name === 'dt') {
+			if (!isTime(obj.dtype))
+				throw runtime('AttributeError', 'Can only use .dt accessor with datetimelike values');
+			return { kind: 'accessor', which: 'dt', target: obj };
 		}
 		if (obj.kind !== 'frame' && obj.kind !== 'series')
 			throw new TeachError('unsupported', `.${e.name} on a ${typeName(obj)}`);
@@ -698,6 +793,8 @@ class Runner {
 		const span = { start: e.object.span.end, end: e.span.end };
 		const label = this.text(span);
 		if (obj.kind === 'indexer') return this.indexer(e, obj, env, label);
+		if (obj.kind === 'accessor' && obj.which === 'dt')
+			throw new TeachError('unsupported', '.dt[…]');
 		if (obj.kind === 'accessor') return this.strSubscript(e, obj.target, env);
 		if (obj.kind === 'groupby') {
 			const key =
@@ -816,7 +913,12 @@ class Runner {
 		let positions: number[];
 		let oneRow = false;
 		const n = obj.index.length;
-		if (isSlice(rowVal)) {
+		const dates =
+			ix.which === 'loc' && obj.indexDtype === DT ? this.dateRows(obj, rowVal, env) : null;
+		if (dates) {
+			positions = dates.positions;
+			oneRow = dates.oneRow;
+		} else if (isSlice(rowVal)) {
 			const [a, b, step] =
 				ix.which === 'iloc'
 					? this.positions(rowVal, n, env)
@@ -869,6 +971,63 @@ class Runner {
 		} else if (oneColumn) out = columnSeries(out as Frame, (out as Frame).columns[0]);
 		this.step({ kind: ix.which, span, label: fullLabel, view, out });
 		return out;
+	}
+
+	/**
+	 * `.loc` on a DatetimeIndex with date text: a slice takes every row from the start of the first
+	 * text's period to the end of the second's ("2041-03-11" ends at 23:59:59.999999). One text
+	 * coarser than the index (a day on hourly data) selects its whole period; one as fine as the
+	 * index is a single label. null when the key isn't date text.
+	 */
+	private dateRows(
+		obj: Frame | Series,
+		key: Val | Slice,
+		env: Env
+	): { positions: number[]; oneRow: boolean } | null {
+		const times = obj.index as (number | null)[];
+		const parse = (v: Value | undefined) => {
+			if (typeof v !== 'string') return undefined;
+			const p = parseIso(v);
+			if (!p) throw new TeachError('unsupported', `the date text ${pyRepr(v)}`);
+			return p;
+		};
+		const within = (lo: number, hi: number) =>
+			times.flatMap((t, i) => (t !== null && t >= lo && t < hi ? [i] : []));
+		if (isSlice(key)) {
+			if (key.step) throw new TeachError('unsupported', 'a step in a .loc slice');
+			const a = this.sliceBound(key.start, env);
+			const b = this.sliceBound(key.stop, env);
+			const pa = parse(a ?? undefined);
+			const pb = parse(b ?? undefined);
+			if ((a != null && !pa) || (b != null && !pb)) return null;
+			// An unsorted index: pandas takes a mask, but only when both bounds are labels in the index
+			// (the end of a period, 06:30:59.999999, never is).
+			if (times.some((t, i) => i > 0 && (t === null || t < times[i - 1]!))) {
+				if (pb || (pa && !times.includes(pa.us)))
+					throw runtime(
+						'KeyError',
+						"'Value based partial slicing on non-monotonic DatetimeIndexes with non-existing keys is not allowed.'"
+					);
+				return { positions: within(pa ? pa.us : -Infinity, Infinity), oneRow: false };
+			}
+			return {
+				positions: within(pa ? pa.us : -Infinity, pb ? pb.us + pb.period : Infinity),
+				oneRow: false
+			};
+		}
+		if (key.kind !== 'scalar') return null;
+		const p = parse(key.value ?? undefined);
+		if (!p) return null;
+		if (coarser(p.reso, resolutionOf(times))) {
+			const positions = within(p.us, p.us + p.period);
+			if (!positions.length) throw runtime('KeyError', pyRepr(key.value));
+			return { positions, oneRow: false };
+		}
+		const at = times.indexOf(p.us);
+		if (at < 0) throw runtime('KeyError', pyRepr(key.value));
+		if (times.lastIndexOf(p.us) !== at)
+			throw new TeachError('unsupported', 'a label that appears more than once');
+		return { positions: [at], oneRow: true };
 	}
 
 	/** One position for .iloc (negative counts from the end). */
@@ -977,7 +1136,12 @@ class Runner {
 		if (fn.kind === 'function' && fn.name === 'merge') return this.mergeCall(e, env, null);
 		if (fn.kind === 'function' && fn.name === 'concat') return this.concatCall(e, env);
 		if (fn.kind === 'function' && fn.name === 'crosstab') return this.crosstabCall(e, env);
+		if (fn.kind === 'function' && fn.name === 'to_datetime') return this.toDatetimeCall(e, env);
+		if (fn.kind === 'function' && (fn.name === 'Timestamp' || fn.name === 'Timedelta'))
+			return this.timeScalar(e, env, fn.name);
+		if (fn.kind === 'function' && fn.name === 'read_csv') return this.readCsv(e, env, spine);
 		if (fn.kind === 'function') return this.toNumeric(e, env);
+		if (fn.kind === 'rmethod') return this.rollCall(e, fn.name as RollFunc, fn.target, env);
 		if (fn.kind === 'gmethod') return this.groupCall(e, fn.name, fn.target, env);
 		if (fn.kind === 'type') throw new TeachError('unsupported', `${fn.name}(…)`);
 		if (fn.kind !== 'method') {
@@ -987,7 +1151,10 @@ class Runner {
 		}
 		const attrE = e.func as Expr & { type: 'attr' };
 		// `.str.lower()`: the chip and highlight cover the accessor too.
-		const accessorE = fn.name.startsWith('str.') ? (attrE.object as Expr & { type: 'attr' }) : null;
+		const accessorE =
+			fn.name.startsWith('str.') || fn.name.startsWith('dt.')
+				? (attrE.object as Expr & { type: 'attr' })
+				: null;
 		const span = { start: (accessorE ?? attrE).nameSpan.start - 1, end: e.span.end };
 		const label = this.text(span);
 		const t = fn.target;
@@ -1002,6 +1169,8 @@ class Runner {
 			return fn.name === 'merge' ? this.mergeCall(e, env, t) : this.joinCall(e, env, t);
 		}
 		const args = new Args(this, e, env, fn.name);
+		if (accessorE && fn.name.startsWith('dt.'))
+			return this.dtMethod(e, fn.name.slice(3), t as Series, args, accessorE.object, label);
 		if (accessorE)
 			return this.strMethod(e, fn.name.slice(4), t as Series, args, accessorE.object, label);
 		const objE = attrE.object;
@@ -1137,6 +1306,13 @@ class Runner {
 			case 'stack':
 				if (t.kind !== 'frame') throw new TeachError('unsupported', `Series.${fn.name}()`);
 				return this.reshape(fn.name, t, args, span, label);
+			case 'shift':
+			case 'diff':
+				return this.shiftDiff(e, fn.name, this.requireSeries(t, fn.name), args, objE, label);
+			case 'resample':
+				return this.resample(t, args, span, label);
+			case 'rolling':
+				return this.rolling(this.requireSeries(t, 'rolling'), args, span, label);
 			case 'unstack':
 				if (t.kind !== 'series')
 					throw new TeachError('unsupported', 'DataFrame.unstack() (gives a column MultiIndex)');
@@ -1215,7 +1391,8 @@ class Runner {
 			dtype: normalize ? 'float64' : 'int64',
 			index: order.map((k) => keys[k]),
 			ids: order.map((k) => firstId[k]),
-			values: order.map((k) => (normalize ? counts[k] / total : counts[k]))
+			values: order.map((k) => (normalize ? counts[k] / total : counts[k])),
+			...(isTime(t.dtype) && { indexDtype: t.dtype })
 		};
 		const position = new Map(order.map((k, i) => [k, i]));
 		const view = seriesView(t);
@@ -2052,6 +2229,7 @@ class Runner {
 				: f.index.map((_, i) => i);
 		return {
 			indexName: f.indexName,
+			...(f.indexDtype && { indexDtype: f.indexDtype }),
 			columns: [
 				...g.keys.map((c) => ({ name: c.name, dtype: c.dtype, role: 'group' as const })),
 				...rest.map((c) => ({
@@ -2159,6 +2337,7 @@ class Runner {
 		if (name === 'filter') return this.groupFilter(e, gb, env, span, label);
 		const args = new Args(this, e, env, name);
 		if (name === 'transform') return this.groupTransform(gb, args, span, label);
+		if (name === 'shift' || name === 'diff') return this.groupShift(gb, name, args, span, label);
 		if (name === 'agg' || name === 'aggregate') return this.groupAgg(e, gb, args, span, label);
 		return this.groupAggregate(gb, name as AggFunc, args, span, label);
 	}
@@ -2857,6 +3036,398 @@ class Runner {
 		this.step({ kind: 'assign', span, label, names: added, view, out });
 		return out;
 	}
+	// --- chapter 9: time series ---
+
+	/** `pd.read_csv("readings.csv", parse_dates=[…], index_col=…)`: a table, as pandas reads it. */
+	private readCsv(e: Expr & { type: 'call' }, env: Env, spine: boolean): Frame {
+		const args = new Args(this, e, env, 'read_csv');
+		const file = args.str('filepath_or_buffer', 0);
+		const parseDates = args.has('parse_dates') ? args.labels('parse_dates', -1) : [];
+		const indexCol = args.optStr('index_col', -1);
+		args.done();
+		const name = file.replace(/\.csv$/, '');
+		const table = file.endsWith('.csv') ? this.tables.get(name) : undefined;
+		if (!table)
+			throw runtime('FileNotFoundError', `[Errno 2] No such file or directory: '${file}'`);
+		let out: Frame = table;
+		for (const p of parseDates) {
+			const c = out.columns.find((x) => x.name === p);
+			if (!c) throw runtime('ValueError', `Missing column provided to 'parse_dates': '${p}'`);
+			if (c.dtype !== 'str')
+				throw new TeachError('unsupported', `parse_dates on a ${c.dtype} column`);
+			const parsed: Column = { name: c.name, dtype: DT, values: parseDateTexts(c.values) };
+			out = { ...out, columns: out.columns.map((x) => (x === c ? parsed : x)) };
+		}
+		if (indexCol !== null) {
+			const c = out.columns.find((x) => x.name === indexCol);
+			if (!c) throw runtime('ValueError', `Index ${indexCol} invalid`);
+			out = {
+				kind: 'frame',
+				index: c.values,
+				indexName: c.name,
+				indexDtype: c.dtype,
+				ids: out.ids,
+				columns: out.columns.filter((x) => x !== c)
+			};
+		}
+		if (spine)
+			this.step({
+				kind: 'source',
+				span: e.span,
+				label: this.text(e.span),
+				names: [name],
+				op: 'read_csv',
+				view: frameView(out),
+				out
+			});
+		return out;
+	}
+
+	/** `pd.to_datetime(s)`: ISO date text → datetime64[us]; NaN becomes NaT. */
+	private toDatetimeCall(e: Expr & { type: 'call' }, env: Env): Series | Scalar {
+		const args = new Args(this, e, env, 'to_datetime');
+		const v = args.val('arg', 0);
+		args.done();
+		if (v?.kind === 'scalar') {
+			if (typeof v.value !== 'string')
+				throw new TeachError('unsupported', 'to_datetime() of other than text');
+			return { kind: 'scalar', dtype: DT, value: toDatetime(v.value) };
+		}
+		if (v?.kind !== 'series')
+			throw new TeachError('unsupported', 'to_datetime() of other than a Series');
+		let out: Series;
+		if (v.dtype === DT) out = { ...v };
+		else if (v.dtype === 'str') out = { ...v, dtype: DT, values: parseDateTexts(v.values) };
+		else throw new TeachError('unsupported', `to_datetime() of ${v.dtype} values`);
+		const argE = e.args[0] ?? e.kwargs.find((k) => k.name === 'arg')!.value;
+		this.methodStep(e, v, out, this.text(e.span), 'to_datetime', argE);
+		return out;
+	}
+
+	/** `pd.Timestamp("2041-03-14 06:00")`, `pd.Timedelta("1h")`. */
+	private timeScalar(
+		e: Expr & { type: 'call' },
+		env: Env,
+		name: 'Timestamp' | 'Timedelta'
+	): Scalar {
+		const args = new Args(this, e, env, name);
+		const text = args.str(name === 'Timestamp' ? 'ts_input' : 'value', 0);
+		args.done();
+		return name === 'Timestamp'
+			? { kind: 'scalar', dtype: DT, value: toDatetime(text) }
+			: { kind: 'scalar', dtype: TD, value: parseTimedelta(text) };
+	}
+
+	/** `.dt.hour` and the other fields: int32 (float64 when there is a NaT), one compute step. */
+	private dtAttr(e: Expr & { type: 'attr' }, t: Series): Val {
+		if (['day_name', 'floor', 'normalize', 'total_seconds'].includes(e.name))
+			return { kind: 'method', name: `dt.${e.name}`, target: t };
+		const field = DT_FIELDS[e.name];
+		if (!field || t.dtype !== DT) throw new TeachError('unsupported', `.dt.${e.name}`);
+		const out: Series = {
+			...t,
+			dtype: t.values.includes(null) ? 'float64' : 'int32',
+			values: t.values.map((v) => (v === null ? null : dtField(v as number, field)))
+		};
+		const accessorE = e.object as Expr & { type: 'attr' };
+		const span = { start: accessorE.nameSpan.start - 1, end: e.span.end };
+		this.step({
+			kind: 'compute',
+			span,
+			label: this.text(span),
+			op: 'dt',
+			view: this.operandView([[t, accessorE.object]], out, { span }),
+			out
+		});
+		return out;
+	}
+
+	/** `.dt.day_name()`, `.dt.floor("h")`, `.dt.normalize()`, `.dt.total_seconds()`. */
+	private dtMethod(
+		e: Expr & { type: 'call' },
+		name: string,
+		t: Series,
+		args: Args,
+		objE: Expr,
+		label: string
+	): Series {
+		const map = (dtype: Dtype, f: (v: number) => Value): Series => ({
+			...t,
+			dtype,
+			values: t.values.map((v) => (v === null ? null : f(v as number)))
+		});
+		let out: Series;
+		if (name === 'total_seconds') {
+			args.done();
+			if (t.dtype !== TD) throw new TeachError('unsupported', '.dt.total_seconds() of datetimes');
+			out = map('float64', (v) => v / 1e6);
+		} else {
+			if (t.dtype !== DT) throw new TeachError('unsupported', `.dt.${name}() of durations`);
+			if (name === 'day_name') {
+				args.done();
+				out = map('str', dayName);
+			} else if (name === 'floor') {
+				const freq = parseFreq(args.str('freq', 0));
+				args.done();
+				out = map(DT, (v) => floorTo(v, freq));
+			} else {
+				args.done();
+				out = map(DT, (v) => floorTo(v, parseFreq('D')));
+			}
+		}
+		this.methodStep(e, t, out, label, `dt.${name}`, objE);
+		return out;
+	}
+
+	/** `s.shift(n)`, `s.diff(n)`: one compute step. */
+	private shiftDiff(
+		e: Expr & { type: 'call' },
+		name: 'shift' | 'diff',
+		t: Series,
+		args: Args,
+		objE: Expr,
+		label: string
+	): Series {
+		const periods = args.int('periods', 0, 1);
+		args.done();
+		const positions = t.values.map((_, i) => i);
+		const r = shifted(name, t, [positions], periods);
+		const out: Series = { ...t, dtype: r.dtype, values: r.values };
+		this.methodStep(e, t, out, label, name, objE);
+		return out;
+	}
+
+	/** `g["temp_c"].shift()` / `.diff()`: within each group, in table order. */
+	private groupShift(
+		gb: GroupBy,
+		name: 'shift' | 'diff',
+		args: Args,
+		span: Span,
+		label: string
+	): Series {
+		const periods = args.int('periods', 0, 1);
+		args.done();
+		if (typeof gb.selection !== 'string')
+			throw new TeachError('unsupported', `${name}() on a DataFrameGroupBy`);
+		const f = gb.frame;
+		const col = getColumn(f, gb.selection);
+		const s = columnSeries(f, col);
+		const r = shifted(name, s, gb.g.members, periods);
+		const out: Series = { ...s, dtype: r.dtype, values: r.values };
+		this.step({
+			kind: 'transform',
+			span,
+			label,
+			op: name,
+			view: this.groupedView(
+				gb,
+				[col],
+				[{ name: `${col.name} → ${name}`, dtype: r.dtype, values: r.values }],
+				'table'
+			),
+			out
+		});
+		return out;
+	}
+
+	/**
+	 * `resample("D")` on a DatetimeIndex (or `on="taken_at"`): a groupby whose groups are time bins,
+	 * empty bins included. Nothing is computed until an aggregation.
+	 */
+	private resample(t: Frame | Series, args: Args, span: Span, label: string): GroupBy {
+		const rule = args.str('rule', 0);
+		const on = args.optStr('on', -1);
+		args.done();
+		const freq = parseFreq(rule);
+		let frame: Frame;
+		let keyName: string;
+		let times: Value[];
+		const notDatetime = (what: string) =>
+			runtime(
+				'TypeError',
+				`Only valid with DatetimeIndex, TimedeltaIndex or PeriodIndex, but got an instance of '${what}'`
+			);
+		if (on !== null) {
+			if (t.kind !== 'frame') throw new TeachError('unsupported', 'Series.resample(on=…)');
+			const c = getColumn(t, on);
+			if (c.dtype !== DT) throw notDatetime('Index');
+			frame = t;
+			keyName = on;
+			times = c.values;
+		} else {
+			if (t.indexDtype !== DT)
+				throw notDatetime(
+					t.levels ? 'MultiIndex' : t.index.every((l, i) => l === i) ? 'RangeIndex' : 'Index'
+				);
+			if (!t.indexName)
+				throw new TeachError('unsupported', 'resample() on an index without a name');
+			if (t.kind === 'series' && t.name === null)
+				throw new TeachError('unsupported', 'resample() of a Series without a name');
+			frame =
+				t.kind === 'frame'
+					? t
+					: {
+							kind: 'frame',
+							index: t.index,
+							indexName: t.indexName,
+							indexDtype: DT,
+							ids: t.ids,
+							columns: [{ name: t.name!, dtype: t.dtype, values: t.values }]
+						};
+			keyName = t.indexName;
+			times = t.index as Value[];
+		}
+		const { starts, bin } = resampleBins(times, freq);
+		const key: Column = {
+			name: keyName,
+			dtype: DT,
+			values: bin.map((b) => (b < 0 ? null : starts[b]))
+		};
+		const members = starts.map(() => [] as number[]);
+		bin.forEach((b, i) => {
+			if (b >= 0) members[b].push(i);
+		});
+		const gb: GroupBy = {
+			kind: 'groupby',
+			frame,
+			g: { keys: [key], rowGroup: bin, groupKeys: starts.map((s) => [s]), members },
+			selection: t.kind === 'series' ? t.name : null,
+			asIndex: true,
+			resample: rule
+		};
+		this.step({
+			kind: 'group',
+			span,
+			label,
+			op: 'resample',
+			names: [keyName],
+			bins: starts.length,
+			view: this.groupedView(gb, frame.columns, [], 'groups', false),
+			out: t
+		});
+		return gb;
+	}
+
+	/** `s.rolling(3)` / `s.rolling("3h")`: the window of every row; computed by the next call. */
+	private rolling(t: Series, args: Args, span: Span, label: string): Rolling {
+		const w = args.val('window', 0);
+		const minp = args.optInt('min_periods', 1);
+		const center = args.bool('center', 2, false);
+		args.done();
+		if (!isNumeric(t.dtype))
+			throw new TeachError('unsupported', `rolling() over ${t.dtype} values`);
+		let bounds: Bounds;
+		let dflt: number;
+		if (w?.kind === 'scalar' && typeof w.value === 'number' && Number.isInteger(w.value)) {
+			if (w.value < 0) throw runtime('ValueError', 'window must be an integer 0 or greater');
+			if (minp !== null && minp > w.value)
+				throw runtime('ValueError', `min_periods ${minp} must be <= window ${w.value}`);
+			bounds = fixedBounds(t.index.length, w.value, center);
+			dflt = w.value;
+		} else if (w?.kind === 'scalar' && typeof w.value === 'string') {
+			if (t.indexDtype !== DT)
+				throw runtime('ValueError', 'window must be an integer 0 or greater');
+			if (center) throw new TeachError('unsupported', 'center=True with a time window');
+			bounds = timeBounds(t.index as number[], parseFreq(w.value));
+			dflt = 1;
+		} else throw new TeachError('unsupported', 'a window that is not a number or a duration');
+		return { kind: 'rolling', target: t, bounds, minp: minp ?? dflt, label, span };
+	}
+
+	/** `.rolling(3).mean()` and the other window aggregations: one window step. */
+	private rollCall(e: Expr & { type: 'call' }, fn: RollFunc, r: Rolling, env: Env): Series {
+		new Args(this, e, env, fn).done();
+		const t = r.target;
+		const values = roll(fn, t.values as (number | null)[], r.bounds, r.minp);
+		const out: Series = { ...t, dtype: 'float64', values };
+		const span = { start: r.span.start, end: e.span.end };
+		const view = seriesView(t);
+		view.columns[0].role = 'used';
+		view.columns.push({ name: this.text(span), dtype: 'float64', role: 'new' });
+		view.rows.forEach((row, i) => row.cells.push(values[i]));
+		this.step({
+			kind: 'window',
+			span,
+			label: this.text(span),
+			op: fn,
+			view,
+			out,
+			windows: r.bounds
+		});
+		return out;
+	}
+}
+
+const DT: Dtype = 'datetime64[us]';
+const TD: Dtype = 'timedelta64[us]';
+
+const DT_FIELDS: Record<string, DtField> = {
+	year: 'year',
+	month: 'month',
+	day: 'day',
+	hour: 'hour',
+	minute: 'minute',
+	second: 'second',
+	dayofweek: 'dayofweek',
+	day_of_week: 'dayofweek',
+	weekday: 'dayofweek'
+};
+
+/**
+ * Date texts as datetimes. pandas 3 takes the format of the first value for all of them, so texts
+ * in different shapes ("2041-03-14" next to "2041-03-14 06:00") are left to the Python panel.
+ */
+function parseDateTexts(values: Value[]): Value[] {
+	const shapes = new Set<string>();
+	const out = values.map((v) => {
+		if (v === null) return null;
+		const p = parseIso(v as string);
+		if (!p) return toDatetime(v as string);
+		shapes.add(p.reso + ((v as string).includes('T') ? 'T' : ''));
+		return p.us;
+	});
+	if (shapes.size > 1)
+		throw new TeachError(
+			'unsupported',
+			"date texts in different formats (pandas 3 reads them with the first one's format)"
+		);
+	return out;
+}
+
+/**
+ * `shift(n)` / `diff(n)` within each run of positions (the whole Series, or each group): a value
+ * moves n rows down (up for negative n), or is subtracted from the value n rows on. The gaps are
+ * NaN, so ints become float64 (bool: object); diff of datetimes gives durations.
+ */
+function shifted(
+	name: 'shift' | 'diff',
+	s: Series,
+	runs: number[][],
+	n: number
+): { dtype: Dtype; values: Value[] } {
+	let dtype: Dtype;
+	if (name === 'shift') {
+		if (n === 0) return { dtype: s.dtype, values: [...s.values] };
+		dtype = isInt(s.dtype) ? 'float64' : s.dtype === 'bool' ? 'object' : s.dtype;
+	} else {
+		if (isNumeric(s.dtype)) dtype = 'float64';
+		else if (s.dtype === DT || s.dtype === TD) dtype = TD;
+		else if (s.dtype === 'str' || s.dtype === 'object')
+			throw runtime('TypeError', `unsupported operand type(s) for -: 'str' and 'str'`);
+		else throw new TeachError('unsupported', `diff() of ${s.dtype} values`);
+		if (n === 0) throw new TeachError('unsupported', 'diff(0)');
+	}
+	const values: Value[] = s.values.map(() => null);
+	for (const run of runs)
+		run.forEach((p, k) => {
+			const from = k - n;
+			if (from < 0 || from >= run.length) return;
+			const prev = s.values[run[from]];
+			const cur = s.values[p];
+			if (name === 'shift') values[p] = prev;
+			else values[p] = prev === null || cur === null ? null : (cur as number) - (prev as number);
+		});
+	return { dtype, values };
 }
 
 const METHODS = {
@@ -2890,10 +3461,15 @@ const METHODS = {
 		'pivot',
 		'pivot_table',
 		'stack',
+		'resample',
 		...reductions
 	],
 	series: [
 		'unstack',
+		'shift',
+		'diff',
+		'resample',
+		'rolling',
 		'where',
 		'mask',
 		'map',
@@ -2926,7 +3502,17 @@ const METHODS = {
 	]
 };
 /** Methods of a groupby object the engine models. */
-const GROUP_METHODS: string[] = [...aggFuncs, 'agg', 'aggregate', 'transform', 'filter'];
+const GROUP_METHODS: string[] = [
+	...aggFuncs,
+	'agg',
+	'aggregate',
+	'transform',
+	'filter',
+	'shift',
+	'diff'
+];
+/** Methods of a resampler the engine models (the bins' aggregations). */
+const RESAMPLE_METHODS: string[] = [...aggFuncs, 'agg', 'aggregate'];
 /** groupby methods pandas has that the engine doesn't model (unsupported, not an error). */
 const GROUP_KNOWN = [
 	'apply',
@@ -2939,8 +3525,6 @@ const GROUP_KNOWN = [
 	'cumsum',
 	'cumcount',
 	'rank',
-	'shift',
-	'diff',
 	'idxmax',
 	'idxmin',
 	'value_counts',
@@ -3005,8 +3589,6 @@ const KNOWN_ATTRS = [
 	'std',
 	'var',
 	'cumsum',
-	'shift',
-	'diff',
 	'any',
 	'all',
 	'to_frame',

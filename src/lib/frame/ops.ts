@@ -3,9 +3,12 @@
 // cross-checked against pandas in .venv (crosscheck.test.ts).
 
 import { runtime, TeachError } from './errors.ts';
+import { toDatetime } from './time.ts';
 import type { Dtype, Label, Scalar, Series, Value } from './types.ts';
 
-export const isNumeric = (d: Dtype) => d === 'int64' || d === 'float64';
+export const isNumeric = (d: Dtype) => d === 'int64' || d === 'int32' || d === 'float64';
+export const isInt = (d: Dtype) => d === 'int64' || d === 'int32';
+export const isTime = (d: Dtype) => d === 'datetime64[us]' || d === 'timedelta64[us]';
 
 /** The dtype of a Python literal. */
 export function literalDtype(v: Value): Dtype {
@@ -35,11 +38,37 @@ function pyMod(a: number, b: number): number {
 
 /** The Python type of an element of a column with this dtype, as pandas' messages name it. */
 const elemName = (d: Dtype) =>
-	({ int64: 'int', float64: 'float', bool: 'bool', str: 'str', object: 'object', category: 'str' })[
-		d
-	];
+	({
+		int64: 'int',
+		int32: 'int',
+		float64: 'float',
+		bool: 'bool',
+		str: 'str',
+		object: 'object',
+		category: 'str',
+		'datetime64[us]': 'Timestamp',
+		'timedelta64[us]': 'Timedelta'
+	})[d];
 
-function resultDtype(op: ElemOp, a: Dtype, b: Dtype, aScalar: boolean): Dtype {
+const DT = 'datetime64[us]';
+const TD = 'timedelta64[us]';
+
+/** Datetimes and durations: comparisons of like with like, and the arithmetic that makes sense. */
+function timeDtype(op: ElemOp, a: Dtype, b: Dtype): Dtype {
+	if (['==', '!=', '<', '<=', '>', '>='].includes(op)) {
+		if (a === b) return 'bool';
+		throw new TeachError('unsupported', `comparing ${a} with ${b}`);
+	}
+	if (op === '-' && a === DT && b === DT) return TD;
+	if ((op === '-' || op === '+') && a === DT && b === TD) return DT;
+	if (op === '+' && a === TD && b === DT) return DT;
+	if ((op === '-' || op === '+') && a === TD && b === TD) return TD;
+	if (op === '/' && a === TD && b === TD) return 'float64';
+	throw new TeachError('unsupported', `'${op}' with ${a} and ${b}`);
+}
+
+function resultDtype(op: ElemOp, a: Dtype, b: Dtype, aScalar: boolean, bScalar = false): Dtype {
+	if (isTime(a) || isTime(b)) return timeDtype(op, a, b);
 	if (op === '==' || op === '!=') return 'bool';
 	if (['<', '<=', '>', '>='].includes(op)) {
 		const num = (d: Dtype) => isNumeric(d) || d === 'bool';
@@ -76,7 +105,22 @@ function resultDtype(op: ElemOp, a: Dtype, b: Dtype, aScalar: boolean): Dtype {
 	if (a === 'bool' || b === 'bool' || a === 'object' || b === 'object')
 		throw new TeachError('unsupported', `'${op}' with True/False values`);
 	if (op === '/') return 'float64';
-	return a === 'float64' || b === 'float64' ? 'float64' : 'int64';
+	if (a === 'float64' || b === 'float64') return 'float64';
+	// numpy 2: an int32 array with a Python int stays int32; with an int64 array it widens.
+	if ((a === 'int32' && (b === 'int32' || bScalar)) || (b === 'int32' && aScalar)) return 'int32';
+	return 'int64';
+}
+
+/** A date text next to datetimes is read as a datetime (`taken_at > "2041-03-14 06:10"`). */
+function coerceTime(o: Operand, other: Operand): Operand {
+	if (other.dtype !== DT || o.dtype !== 'str') return o;
+	if (o.kind === 'series')
+		throw new TeachError('unsupported', 'comparing datetimes with a text column');
+	return {
+		kind: 'scalar',
+		dtype: DT,
+		value: o.value === null ? null : toDatetime(o.value as string)
+	};
 }
 
 function apply(op: ElemOp, x: Value, y: Value, dtype: Dtype): Value {
@@ -134,18 +178,20 @@ function apply(op: ElemOp, x: Value, y: Value, dtype: Dtype): Value {
  * An elementwise operation of two operands (at least one a Series). Series must share their index:
  * pandas would align different indexes, which the engine doesn't model.
  */
-export function elementwise(op: ElemOp, left: Operand, right: Operand): Series {
+export function elementwise(op: ElemOp, leftIn: Operand, rightIn: Operand): Series {
+	const left = coerceTime(leftIn, rightIn);
+	const right = coerceTime(rightIn, leftIn);
 	const ls = left.kind === 'series' ? left : null;
 	const rs = right.kind === 'series' ? right : null;
 	const base = (ls ?? rs)!;
 	if (ls && rs && !sameIndex(ls.index, rs.index))
 		throw new TeachError('unsupported', 'Series with different indexes (pandas aligns them)');
-	const dtype = resultDtype(op, left.dtype, right.dtype, !ls);
-	if ((op === '//' || op === '%') && dtype === 'int64') {
+	const dtype = resultDtype(op, left.dtype, right.dtype, !ls, !rs);
+	if ((op === '//' || op === '%') && isInt(dtype)) {
 		const divisors = rs ? rs.values : [(right as Scalar).value];
 		if (divisors.includes(0)) throw new TeachError('unsupported', 'integer division by zero');
 	}
-	if (op === '**' && dtype === 'int64') {
+	if (op === '**' && isInt(dtype)) {
 		const exps = rs ? rs.values : [(right as Scalar).value];
 		if (exps.some((e) => typeof e === 'number' && e < 0))
 			throw runtime('ValueError', 'Integers to negative integer powers are not allowed.');
@@ -159,6 +205,7 @@ export function elementwise(op: ElemOp, left: Operand, right: Operand): Series {
 		dtype,
 		index: base.index,
 		indexName: base.indexName,
+		...(base.indexDtype && { indexDtype: base.indexDtype }),
 		ids: base.ids,
 		values
 	};
@@ -179,7 +226,7 @@ export function unaryOp(op: '-' | '+' | '~', s: Series): Series {
 			throw runtime('TypeError', `bad operand type for unary ${op}: '${s.dtype}'`);
 		// int64 has no -0; float64 keeps it (pandas prints -0.0).
 		const neg = (v: Value) =>
-			v === null ? null : s.dtype === 'int64' ? -(v as number) + 0 : -(v as number);
+			v === null ? null : isInt(s.dtype) ? -(v as number) + 0 : -(v as number);
 		values = op === '-' ? s.values.map(neg) : s.values;
 	}
 	return { ...s, values };
@@ -213,6 +260,8 @@ export const reductions: Reduction[] = ['sum', 'mean', 'min', 'max', 'count', 'm
 export function reduce(fn: Reduction, s: Series): Scalar {
 	const present = s.values.filter((v) => v !== null);
 	if (fn === 'count') return { kind: 'scalar', dtype: 'int64', value: present.length };
+	if (isTime(s.dtype) && fn !== 'min' && fn !== 'max')
+		throw new TeachError('unsupported', `${fn}() of ${s.dtype} values`);
 	if (s.dtype === 'str' || s.dtype === 'object') {
 		if (fn === 'min' || fn === 'max') {
 			if (!present.length) return { kind: 'scalar', dtype: 'float64', value: null };

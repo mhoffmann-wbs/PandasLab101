@@ -293,6 +293,51 @@ export default {
 	'step.explainTransformNaN': 'A row with a missing key (NaN) belongs to no group and gets NaN.',
 	'step.explainGroupFilter':
 		'The function runs once per group and decides for all its rows: the rows of groups where it is True stay, {k} of {n}.',
+	'step.explainReadCsv': '{table} as pd.read_csv reads it: {n} rows and {c} columns.',
+	'step.explainParseDates':
+		'parse_dates reads {names} as datetimes (datetime64[us]) instead of text.',
+	'step.explainIndexCol':
+		'index_col makes {name} the index: a DatetimeIndex, so every row is labelled by its time.',
+	'step.explainToDatetime':
+		'pd.to_datetime reads every text as a point in time: datetime64[us]. A missing value becomes NaT (not a time).',
+	'step.explainDtField':
+		'.dt reaches into every datetime and takes one part of it: {part}, as whole numbers (int32).',
+	'step.explainDayName': '.dt.day_name() gives the name of each weekday, as text.',
+	'step.explainFloor':
+		'.dt.floor rounds every time down to the start of its interval: times in the same interval become equal.',
+	'step.explainDtNormalize': '.dt.normalize() sets every time to midnight and keeps the date.',
+	'step.explainTotalSeconds': '.dt.total_seconds() turns every duration into a number of seconds.',
+	'step.explainCompareDates':
+		'Next to datetimes, pandas reads the text as a datetime too, so the comparison is about time, not letters.',
+	'step.explainTimeArith':
+		'Datetime minus datetime is a duration (timedelta64[us]); datetime plus a duration is a datetime again.',
+	'step.explainShift':
+		'shift({p}) moves every value {p} row(s) down; the first row has nothing above it and gets NaN.',
+	'step.explainShiftUp':
+		'shift({p}) moves every value {k} row(s) up; the last row has nothing below it and gets NaN.',
+	'step.explainDiff':
+		'diff({p}) subtracts the value {p} row(s) above from each value: the change since then. The first row gets NaN.',
+	'step.explainDiffTime': 'Between two datetimes the difference is a duration (timedelta64[us]).',
+	'step.explainGroupShift':
+		'shift works within each group: a value moves down to the next row of the same group (in table order); the first row of each group gets NaN.',
+	'step.explainGroupDiff':
+		'diff works within each group: every row is compared with the row above it in the same group (in table order); the first row of each group gets NaN.',
+	'step.explainResample':
+		'resample("{rule}") sorts the rows into time bins of {rule}, by {key}; rows of a bin share a colour. Each bin is labelled by its start. Nothing is computed yet.',
+	'step.explainResampleEmpty':
+		'{k} bin(s) have no rows at all. They still get a row: NaN for mean, min, max and first, 0 for sum, count and size.',
+	'step.explainResultResample':
+		'One row per bin, labelled by the start of the bin: a DatetimeIndex with no gaps.',
+	'step.explainWindow':
+		'rolling({w}).{op}() computes the {op} over a window of {w} rows, this row and the ones above it, and moves down one row at a time.',
+	'step.explainWindowCenter': 'center=True puts the window around the row instead of above it.',
+	'step.explainWindowTime':
+		'rolling({w}).{op}() takes every row of the last {w} up to this row, however many that is: where rows are missing, the window holds fewer.',
+	'step.explainWindowNaN':
+		'A window with fewer values than min_periods gives NaN: {k} row(s) here.',
+	'step.windowOf': 'Window of row {label}',
+	'step.windowPrev': 'Window of the previous row',
+	'step.windowNext': 'Window of the next row',
 	'frame.joinKey': 'merge key',
 	'step.explainMatch':
 		'Looks up the key of every row ({keys}) in the other table: {matched} of {n} rows find a partner; the new column counts the partners.',
