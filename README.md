@@ -10,7 +10,7 @@ to clean up.
 
 ## What's inside
 
-- **12 chapters, 54 modules**: Series & DataFrames, reading & inspecting, selecting, computing columns, missing
+- **12 chapters, 55 modules**: Series & DataFrames, reading & inspecting, selecting, computing columns, missing
   data & cleaning, sorting & ranking, grouping, combining tables, reshaping, time series, copies & performance, and
   output & plotting.
 - **Step-throughs**: a small TypeScript teaching engine computes each intermediate frame of an expression, so the
@@ -19,6 +19,8 @@ to clean up.
   directory, so `pd.read_csv("readings.csv")` works there and on a local install.
 - **Missions and a sandbox**: small tasks whose results are compared with a reference DataFrame, and a free scratchpad
   with every table loaded.
+- **Glossary**: every pandas term of the app in a few sentences, searchable, with the modules that explain it and
+  its pandas documentation.
 - **pandas ↔ SQL toggle**: shows the equivalent SQL next to the pandas code, run on PostgreSQL (PGlite) and SQLite
   (sql.js) in the browser.
 

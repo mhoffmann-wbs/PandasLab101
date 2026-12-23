@@ -274,6 +274,8 @@
 						return [t(lang, 'step.explainRank')];
 					case 'to_numeric':
 						return [t(lang, 'step.explainToNumeric', { k: nullsOut(step) })];
+					case 'cut':
+						return [t(lang, 'step.explainCut', { k: nullsOut(step) })];
 					case 'duplicated':
 						return [t(lang, 'step.explainDuplicated', { t: tr })];
 					case 'between':

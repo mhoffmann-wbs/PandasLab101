@@ -71,6 +71,8 @@ function resultDtype(op: ElemOp, a: Dtype, b: Dtype, aScalar: boolean, bScalar =
 	if (isTime(a) || isTime(b)) return timeDtype(op, a, b);
 	if (op === '==' || op === '!=') return 'bool';
 	if (['<', '<=', '>', '>='].includes(op)) {
+		if (a === 'category' || b === 'category')
+			throw new TeachError('unsupported', `'${op}' with a category (the order of its categories)`);
 		const num = (d: Dtype) => isNumeric(d) || d === 'bool';
 		if (num(a) !== num(b) || a === 'object' || b === 'object')
 			throw runtime(
@@ -90,6 +92,8 @@ function resultDtype(op: ElemOp, a: Dtype, b: Dtype, aScalar: boolean, bScalar =
 		);
 	}
 	// Arithmetic
+	if (a === 'category' || b === 'category')
+		throw new TeachError('unsupported', `'${op}' with a category`);
 	if (a === 'str' || b === 'str') {
 		if (op === '+' && a === 'str' && b === 'str') return 'str';
 		if (op === '+') {
@@ -260,6 +264,8 @@ export const reductions: Reduction[] = ['sum', 'mean', 'min', 'max', 'count', 'm
 export function reduce(fn: Reduction, s: Series): Scalar {
 	const present = s.values.filter((v) => v !== null);
 	if (fn === 'count') return { kind: 'scalar', dtype: 'int64', value: present.length };
+	if (s.dtype === 'category')
+		throw new TeachError('unsupported', `${fn}() of a category (the order of its categories)`);
 	if (isTime(s.dtype) && fn !== 'min' && fn !== 'max')
 		throw new TeachError('unsupported', `${fn}() of ${s.dtype} values`);
 	if (s.dtype === 'str' || s.dtype === 'object') {

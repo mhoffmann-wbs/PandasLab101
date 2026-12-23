@@ -122,6 +122,8 @@ export const pandasApis = [
 	'Series.str.split',
 	'Series.str.extract',
 	'to_numeric',
+	'cut',
+	'qcut',
 	'to_datetime',
 	'isna',
 	'NA',

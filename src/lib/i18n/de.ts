@@ -63,6 +63,19 @@ export default {
 	'nav.practice': 'Üben',
 	'nav.missions': 'Missionen',
 	'nav.sandbox': 'Sandbox',
+	'nav.glossary': 'Glossar',
+	'glossary.title': 'Glossar',
+	'glossary.intro':
+		'Die pandas-Begriffe dieser App in wenigen Sätzen, mit den Modulen, die sie erklären, und der pandas-Dokumentation.',
+	'glossary.search': 'Begriffe durchsuchen',
+	'glossary.index': 'Zum Buchstaben springen',
+	'glossary.explained': 'Erklärt in',
+	'glossary.docs': 'pandas-Dokumentation',
+	'glossary.see': 'Siehe auch',
+	'glossary.matches': '{n} Begriffe angezeigt',
+	'glossary.matchesOne': '1 Begriff angezeigt',
+	'glossary.none': 'Kein Begriff passt zu deiner Suche.',
+	'home.glossary': 'Einen pandas-Begriff nachschlagen: was er bedeutet und wo er erklärt wird.',
 	'notFound.title': 'Seite nicht gefunden',
 	'notFound.back': 'Zurück zur Startseite',
 	'home.missions':
@@ -250,6 +263,8 @@ export default {
 		'Gibt jedem Wert seinen Platz in der Reihenfolge. Gleiche Werte teilen sich einen Platz, wie method= es sagt; NaN bleibt NaN, außer na_option= platziert es.',
 	'step.explainToNumeric':
 		'Macht aus Text Zahlen. Mit errors="coerce" wird Text, der keine Zahl ist, zu NaN: {k} NaN im Ergebnis.',
+	'step.explainCut':
+		'Steckt jeden Wert in den Bin, dessen Intervall ihn enthält: (a, b] schließt b ein, a nicht, außer mit right=False. NaN und Werte außerhalb aller Bins werden NaN: {k} NaN im Ergebnis. Das Ergebnis ist eine Kategorie, ihre Bins in Reihenfolge.',
 	'step.explainDuplicated':
 		'True, wo die Zeile eine andere wiederholt: {t} Zeilen. Zeilen gleicher Farbe sind gleich.',
 	'step.explainIsnaFrame': 'Ein True/False für jede Zelle: True, wo der Wert fehlt. {t} Zellen.',

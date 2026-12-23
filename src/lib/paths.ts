@@ -28,6 +28,10 @@ export function sandboxHref(lang: Lang): string {
 	return resolve('/[lang=lang]/sandbox', { lang }) + '/';
 }
 
+export function glossaryHref(lang: Lang): string {
+	return resolve('/[lang=lang]/glossary', { lang }) + '/';
+}
+
 /**
  * The same page in another language, built from the route id and params. (Slicing the pathname
  * doesn't work: during prerendering resolve() yields relative paths like `../../`.)
@@ -40,6 +44,7 @@ export function switchLangHref(
 	if (route === '/[lang=lang]/missions/[id]' && params.id) return missionHref(lang, params.id);
 	if (route === '/[lang=lang]/missions') return missionsHref(lang);
 	if (route === '/[lang=lang]/sandbox') return sandboxHref(lang);
+	if (route === '/[lang=lang]/glossary') return glossaryHref(lang);
 	if (params.chapter && params.module) return moduleHref(lang, params.chapter, params.module);
 	if (params.chapter) return chapterHref(lang, params.chapter);
 	return homeHref(lang);

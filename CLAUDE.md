@@ -76,7 +76,8 @@ strings are smaller there, so state memory sizes of text only as ranges or ratio
 ## Architecture
 
 - **Shell (from SQLLab101)**: routes `[lang=lang]/` → home, `[chapter]/`, `[chapter]/[module]/`, `missions/`,
-  `sandbox/` (both placeholders until Phase 6); the root `/` redirects by browser language. `modules/registry.ts`
+  `sandbox/`, `glossary/` (from StatLab101: `glossary/terms.ts`, each term with 1–3 modules and its pandas docs;
+  the claims of the definitions are pinned in `terms.test.ts`); the root `/` redirects by browser language. `modules/registry.ts`
   discovers modules via `import.meta.glob`, so adding a module never touches routes. Chapters (numbered from 0) are
   fixed in `chapters.ts`. Shared UI strings go in `src/lib/i18n/{en,de}.ts`, which must have the same keys
   (`satisfies` enforces it). `ui/ChapterArt.svelte` draws one phased story per chapter id (vocabulary in
@@ -139,7 +140,7 @@ every rebuild**: it indexes `build/` at startup, so new hashed files 404 and pag
 - `node scripts/screenshot.mjs <url> <out.png> "<js>" [waitMs]`: runs JS in the page (inside an async function; it
   must `return` a value), saves a screenshot and prints the return value and console messages. Env: `W`/`H` window
   size, `HOVER=x,y`, `CDP_PORT` when running several at once. To check a Python panel, click `button.run` and poll
-  for `.python pre[aria-label=Output]` (the first run downloads Pyodide + pandas).
+  for `.python pre.stdout` (the first run downloads Pyodide + pandas).
 - `find build/en build/de -name index.html | sed -e 's#build##' -e 's#index.html##' | xargs node scripts/a11y-audit.mjs http://localhost:4173/PandasLab101 dark`
   (with a `BASE_PATH=/PandasLab101` build in `vite preview`): axe-core audit of all pages. Both helpers take `CDP_PORT`;
   set your own (e.g. 9577): the sibling apps' sessions use the same scripts, and on a shared default port two

@@ -5,7 +5,7 @@
 	import { t } from '#lib/i18n/index.ts';
 	import { chapters } from '#lib/modules/chapters.ts';
 	import { modulesOf } from '#lib/modules/registry.ts';
-	import { chapterHref, missionsHref, sandboxHref } from '#lib/paths.ts';
+	import { chapterHref, glossaryHref, missionsHref, sandboxHref } from '#lib/paths.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -29,6 +29,10 @@
 		<a class="panel" href={sandboxHref(lang)}>
 			<strong><span aria-hidden="true">▤</span> {t(lang, 'nav.sandbox')}</strong>
 			<span>{t(lang, 'home.sandbox')}</span>
+		</a>
+		<a class="panel" href={glossaryHref(lang)}>
+			<strong><span aria-hidden="true">≡</span> {t(lang, 'nav.glossary')}</strong>
+			<span>{t(lang, 'home.glossary')}</span>
 		</a>
 	</div>
 </section>

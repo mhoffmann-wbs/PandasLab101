@@ -8,6 +8,7 @@
 	import {
 		chapterHref,
 		homeHref,
+		glossaryHref,
 		missionsHref,
 		moduleHref,
 		sandboxHref,
@@ -102,6 +103,15 @@
 						class="chapter-link"
 					>
 						<span class="icon" aria-hidden="true">▤</span>{t(lang, 'nav.sandbox')}
+					</a>
+				</li>
+				<li>
+					<a
+						href={glossaryHref(lang)}
+						aria-current={isCurrent(glossaryHref(lang)) ? 'page' : undefined}
+						class="chapter-link"
+					>
+						<span class="icon" aria-hidden="true">≡</span>{t(lang, 'nav.glossary')}
 					</a>
 				</li>
 			</ul>

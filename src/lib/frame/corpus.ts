@@ -303,6 +303,28 @@ export const corpus: CorpusEntry[] = [
 	'pd.to_numeric(readings["temp_c"])',
 	{ code: 'pd.to_numeric(earth_manifest["Qty"])', error: 'ValueError' },
 
+	// pd.cut with explicit edges: (a, b] or [a, b), NaN outside, int vs float edges, labels
+	'pd.cut(readings["temp_c"], bins=[15, 20, 25, 35])',
+	'pd.cut(readings["temp_c"], [15, 20, 25, 35], labels=["cool", "ideal", "hot"])',
+	'pd.cut(readings["temp_c"], bins=[20, 25, 30])',
+	'pd.cut(readings["temp_c"], bins=[15.0, 20, 25, 35])',
+	'pd.cut(modules["area_m2"], bins=[0, 25, 40, 50])',
+	'pd.cut(modules["area_m2"], bins=[0, 25, 40, 50], right=False)',
+	'pd.cut(harvests["kg"], bins=[0, 2.3456, 50])',
+	'pd.cut(harvests["kg"], bins=[0, 1.0001, 1.0002, 50])',
+	'pd.cut(harvests["kg"], bins=[0.0001, 10, 50])',
+	'pd.cut(harvests["kg"], bins=[0, 10, 50], labels=False)',
+	'pd.cut(readings["temp_c"], bins=[0, 25, 50], labels=False)',
+	'pd.cut(readings["co2_ppm"], bins=[-1000, 800, 900, 1100], labels=["low", "mid", "high"])',
+	'pd.cut(x=harvests["harvest_id"], bins=[0, 5, 15])',
+	'readings.assign(band=pd.cut(readings["temp_c"], [15, 20, 25, 35], labels=["cool", "ideal", "hot"]))',
+	'pd.cut(readings["temp_c"], [15, 20, 25, 35], labels=["cool", "ideal", "hot"]) == "hot"',
+	'readings[["temp_c"]].assign(band=pd.cut(readings["temp_c"], [15, 20, 25, 35]))',
+	{ code: 'pd.cut(harvests["kg"], bins=[0, 50, 10])', error: 'ValueError' },
+	{ code: 'pd.cut(harvests["kg"], bins=[0, 10, 50], labels=["a"])', error: 'ValueError' },
+	{ code: 'pd.cut(harvests["kg"], bins=[0, 10, 50], labels=["a", "a"])', error: 'ValueError' },
+	{ code: 'pd.cut(harvests["grade"], bins=[0, 1])', error: 'TypeError' },
+
 	// missing values: isna on frames, reductions per column, dropna, fillna, ffill/bfill
 	'readings.isna()',
 	'readings.isna().sum()',

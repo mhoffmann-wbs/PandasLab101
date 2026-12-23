@@ -118,7 +118,14 @@ describe('errors', () => {
 			'readings["temp_c"].clip(20, 25)',
 			'readings.nlargest(3, ["humidity_pct", "temp_c"])',
 			'readings["temp_c"].map(str)',
-			'readings[readings["temp_c"] > 22] if True else 0'
+			'readings[readings["temp_c"] > 22] if True else 0',
+			'pd.cut(readings["temp_c"], 3)',
+			'pd.cut(readings["temp_c"], [15, 20, 35], include_lowest=True)',
+			'pd.cut(readings["temp_c"], [15, 20, 35]).value_counts()',
+			'pd.cut(readings["temp_c"], [15, 20, 35]).sort_values()',
+			'readings.assign(b=pd.cut(readings["temp_c"], [15, 20, 35])).groupby("b").size()',
+			'pd.cut(readings["temp_c"], [15, 20, 35], labels=["a", "b"]) > "a"',
+			'pd.cut(readings["temp_c"], [15, 20, 35], labels=["a", "b"]).max()'
 		])
 			expect(fails(code).kind, code).toBe('unsupported');
 	});

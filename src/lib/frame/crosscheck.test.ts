@@ -85,17 +85,24 @@ def label(x):
 def index_name(ix):
     return [cell(n) for n in ix.names] if ix.nlevels > 1 else cell(ix.name)
 
+def printed(v):
+    # Iterating a category of int intervals yields float ones ((20.0, 25.0]); pandas prints and
+    # .iloc gives (20, 25]. Compare what pandas prints.
+    return v.astype(object) if isinstance(v.dtype, pd.CategoricalDtype) else v
+
 def ser(v):
     if isinstance(v, pd.DataFrame):
         return {"kind": "frame", "columns": [str(c) for c in v.columns],
                 "columnsName": cell(v.columns.name),
                 "dtypes": [str(d) for d in v.dtypes], "index": [label(x) for x in v.index],
                 "indexName": index_name(v.index),
-                "values": [[cell(x) for x in row] for row in v.itertuples(index=False, name=None)]}
+                "values": [[cell(x) for x in row] for row in
+                           pd.DataFrame({i: printed(v.iloc[:, i]) for i in range(v.shape[1])})
+                           .itertuples(index=False, name=None)]}
     if isinstance(v, pd.Series):
         return {"kind": "series", "name": cell(v.name), "dtype": str(v.dtype),
                 "index": [label(x) for x in v.index], "indexName": index_name(v.index),
-                "values": [cell(x) for x in v]}
+                "values": [cell(x) for x in printed(v)]}
     # A Python int/float (len()) and a numpy int64/float64 print the same: compare as dtypes.
     t = type(v).__name__
     return {"kind": "scalar", "type": {"int": "int64", "float": "float64"}.get(t, t), "value": cell(v)}

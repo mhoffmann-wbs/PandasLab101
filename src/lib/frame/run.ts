@@ -25,6 +25,7 @@ import { concat, merge, type How, type MergeSpec, type Validate } from './merge.
 import { crosstab, melt, pivot, pivotTable, stack, unstack } from './reshape.ts';
 import {
 	astype,
+	cut,
 	duplicates,
 	fillDirection,
 	inferDtype,
@@ -204,6 +205,7 @@ type Val =
 			kind: 'function';
 			name:
 				| 'to_numeric'
+				| 'cut'
 				| 'len'
 				| 'merge'
 				| 'concat'
@@ -709,6 +711,7 @@ class Runner {
 		if (obj.kind === 'module') {
 			if (
 				e.name === 'to_numeric' ||
+				e.name === 'cut' ||
 				e.name === 'merge' ||
 				e.name === 'concat' ||
 				e.name === 'crosstab' ||
@@ -1140,6 +1143,7 @@ class Runner {
 		if (fn.kind === 'function' && (fn.name === 'Timestamp' || fn.name === 'Timedelta'))
 			return this.timeScalar(e, env, fn.name);
 		if (fn.kind === 'function' && fn.name === 'read_csv') return this.readCsv(e, env, spine);
+		if (fn.kind === 'function' && fn.name === 'cut') return this.cutCall(e, env);
 		if (fn.kind === 'function') return this.toNumeric(e, env);
 		if (fn.kind === 'rmethod') return this.rollCall(e, fn.name as RollFunc, fn.target, env);
 		if (fn.kind === 'gmethod') return this.groupCall(e, fn.name, fn.target, env);
@@ -1362,6 +1366,7 @@ class Runner {
 		const sort = args.bool('sort', 1, true);
 		const ascending = args.bool('ascending', 2, false);
 		if (args.has('bins')) throw new TeachError('unsupported', 'value_counts(bins=…)');
+		noCategory([t.dtype], 'value_counts()');
 		const dropna = args.bool('dropna', 4, true);
 		args.done();
 		const slot = new Map<Value, number>();
@@ -1436,9 +1441,14 @@ class Runner {
 			const by = args.labels('by', 0);
 			names = by as string[];
 			keys = by.map((b) => getColumn(t, b).values);
+			noCategory(
+				by.map((b) => getColumn(t, b).dtype),
+				'sort_values()'
+			);
 		} else {
 			names = [t.name ?? ''];
 			keys = [t.values];
+			noCategory([t.dtype], 'sort_values()');
 		}
 		const asc = args.bools('ascending', t.kind === 'frame' ? 1 : -1, true, keys.length);
 		args.choice('kind', -1, ['quicksort', 'mergesort', 'heapsort', 'stable'], 'quicksort');
@@ -1737,6 +1747,7 @@ class Runner {
 				const pct = args.bool('pct', 5, false);
 				args.done();
 				if (t.dtype === 'object') throw new TeachError('unsupported', 'rank() of mixed values');
+				noCategory([t.dtype], 'rank()');
 				out = {
 					...t,
 					dtype: 'float64',
@@ -1761,6 +1772,49 @@ class Runner {
 		const out = toNumeric(s, errors);
 		const argE = e.args[0] ?? e.kwargs.find((k) => k.name === 'arg')!.value;
 		this.methodStep(e, s, out, this.text(e.span), 'to_numeric', argE);
+		return out;
+	}
+
+	/**
+	 * `pd.cut(s, bins=[…], labels=[…] | False, right=…)` with explicit edges. The edges must be a list
+	 * literal: whether they print as ints or floats depends on how they are written (`20` vs `20.0`).
+	 */
+	private cutCall(e: Expr & { type: 'call' }, env: Env): Series {
+		const args = new Args(this, e, env, 'cut');
+		const s = args.val('x', 0);
+		const binsE = e.args[1] ?? e.kwargs.find((k) => k.name === 'bins')?.value;
+		const bins = args.val('bins', 1);
+		const labelsV = args.val('labels', -1);
+		const right = args.bool('right', -1, true);
+		for (const k of ['retbins', 'precision', 'include_lowest', 'duplicates', 'ordered'])
+			if (args.has(k)) throw new TeachError('unsupported', `cut(${k}=…)`);
+		args.done();
+		if (s?.kind !== 'series') throw new TeachError('unsupported', 'cut() of other than a Series');
+		if (!bins) throw runtime('TypeError', "cut() missing 1 required positional argument: 'bins'");
+		const nums = (x: Expr): { value: number; float: boolean } | null =>
+			x.type === 'num'
+				? x
+				: x.type === 'unary' && x.op === '-' && x.operand.type === 'num'
+					? { value: -x.operand.value, float: x.operand.float }
+					: null;
+		const edges = binsE?.type === 'list' ? binsE.items.map(nums) : null;
+		if (!edges || edges.some((x) => x === null) || edges.length < 2)
+			throw new TeachError('unsupported', 'cut() with bins other than a list of numbers');
+		let labels: string[] | false | null = null;
+		if (labelsV?.kind === 'scalar' && labelsV.value === false) labels = false;
+		else if (labelsV?.kind === 'list' && labelsV.items.every((x) => typeof x === 'string'))
+			labels = labelsV.items as string[];
+		else if (labelsV && !(labelsV.kind === 'scalar' && labelsV.value === null))
+			throw new TeachError('unsupported', 'cut() with labels other than text');
+		const out = cut(
+			s,
+			edges.map((x) => x!.value),
+			edges.some((x) => x!.float),
+			labels,
+			right
+		);
+		const argE = e.args[0] ?? e.kwargs.find((k) => k.name === 'x')!.value;
+		this.methodStep(e, s, out, this.text(e.span), 'cut', argE);
 		return out;
 	}
 
@@ -2190,6 +2244,10 @@ class Runner {
 		for (const b of by)
 			if (!t.columns.some((c) => c.name === b)) throw runtime('KeyError', pyRepr(b));
 		const keys = by.map((b) => getColumn(t, b));
+		noCategory(
+			keys.map((c) => c.dtype),
+			'groupby()'
+		);
 		const gb: GroupBy = {
 			kind: 'groupby',
 			frame: t,
@@ -3773,6 +3831,18 @@ class Args {
 				throw new TeachError('unsupported', `more positional arguments for ${this.method}()`);
 		});
 	}
+}
+
+/**
+ * A category column sorts, groups and counts in the order of its categories, and counts the ones
+ * no row has: the engine keeps only the values, so it leaves those operations to pandas.
+ */
+function noCategory(dtypes: Dtype[], what: string) {
+	if (dtypes.includes('category'))
+		throw new TeachError(
+			'unsupported',
+			`${what} on a category column (the order of its categories)`
+		);
 }
 
 /** The chip label of `a & b` built from spans: the operator between them. */

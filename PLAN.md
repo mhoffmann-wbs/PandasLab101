@@ -92,7 +92,7 @@ written to CSV and SQL like the rest. Its 2041-03-14 06:00 rows equal `readings`
 2. **Selecting rows & columns**: `[]` for columns, boolean masks (the reference module for the engine), `&`/`|`/`~`,
    `loc` vs `iloc`, `query`, `isin`/`between`
 3. **Computing columns**: vectorised arithmetic, `assign`, `where`/`np.where`, `.str` methods, `map`/`apply` (and
-   why to avoid `apply`)
+   why to avoid `apply`), binning with `pd.cut`/`pd.qcut`
 4. **Missing data & cleaning**: NaN vs None vs `pd.NA`, `isna`, `dropna`/`fillna`/`ffill`, `to_numeric`/
    `to_datetime` with `errors="coerce"`, `drop_duplicates`, renaming
 5. **Sorting & ranking**: `sort_values` (several keys, NaN position), `nlargest`, `rank` methods, `sort_index`
@@ -295,6 +295,27 @@ the module test against real pandas.
       `PythonPanel` and `SqlCompare` no longer carry `role="region"` with one shared label (landmark-unique on
       every page with two panels), and German hyphenation no longer splits highlighted code (`hyphens: auto`
       on the root only). Known: two run outputs on one page share the label "Output" (only after Run)
+
+### Phase 11 – Gaps from the review of 2026-12-23
+
+- [x] a11y: the run outputs of `PythonPanel` (stdout and error) no longer carry `role="region"` with the shared
+      label "Output", as the static code blocks in Phase 10 (two run panels on one page were landmark-duplicates)
+- [x] Engine: `pd.cut` with explicit edges (`labels=[…]`/`False`, `right=`; interval labels printed as pandas
+      prints them: int edges as written, float edges rounded to 3 digits); category results refuse the
+      operations that depend on the order of the categories (`value_counts`, sorting, groupby, `<`, min/max)
+      as `unsupported`. The crosscheck compares category values as pandas prints them (iterating a category of
+      int intervals gives float ones)
+- [x] Module `columns/binning`: `pd.cut` (right edge included, NaN outside the bins, ordered category), `cut(…, 3)`
+      vs `qcut(…, 3)` on the harvests (12/2/1 vs 5/5/5), SQL `CASE` pair
+- [x] Glossary page (as in StatLab101): 53 searchable terms, each with 1–3 modules, its pandas docs links and
+      related terms; sidebar and home link; the definitions' claims about pandas pinned in `terms.test.ts`
+- [ ] Running totals: `cumsum`/`expanding`, `idxmax`/`idxmin` (chapter 9, next to `rolling`)
+- [ ] `merge_asof`: each harvest with the latest reading before it (chapter 7 or 9)
+- [ ] Method chaining with `.pipe()` (a cleaning pipeline as one chain)
+- [ ] MultiIndex selection: `.xs`, `pd.IndexSlice` (chapter 8)
+- [ ] `pd.Grouper`: group by time bins and another key (chapter 9)
+- [ ] More missions where a chapter has only one (0, 7–11)
+- [ ] `reading/read-csv`: bring the oldest module up to the others (a second section, a step-through)
 
 ## Additional examples (backlog)
 

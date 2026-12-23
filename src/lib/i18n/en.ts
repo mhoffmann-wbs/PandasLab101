@@ -60,6 +60,19 @@ export default {
 	'nav.practice': 'Practice',
 	'nav.missions': 'Missions',
 	'nav.sandbox': 'Sandbox',
+	'nav.glossary': 'Glossary',
+	'glossary.title': 'Glossary',
+	'glossary.intro':
+		'The pandas terms of this app in a few sentences each, with the modules that explain them and the pandas documentation.',
+	'glossary.search': 'Search terms',
+	'glossary.index': 'Jump to letter',
+	'glossary.explained': 'Explained in',
+	'glossary.docs': 'pandas documentation',
+	'glossary.see': 'See also',
+	'glossary.matches': '{n} terms shown',
+	'glossary.matchesOne': '1 term shown',
+	'glossary.none': 'No terms match your search.',
+	'home.glossary': 'Look up a pandas term: what it means and where it is explained.',
 	'notFound.title': 'Page not found',
 	'notFound.back': 'Back to the start page',
 	'home.missions':
@@ -241,6 +254,8 @@ export default {
 		'Gives every value its place in the order. Tied values share a place as method= says; NaN stays NaN unless na_option= places it.',
 	'step.explainToNumeric':
 		'Turns text into numbers. With errors="coerce", text that is not a number becomes NaN: {k} NaN in the result.',
+	'step.explainCut':
+		'Puts each value into the bin whose interval holds it: (a, b] includes b, not a, unless right=False. NaN and values outside every bin become NaN: {k} NaN in the result. The result is a category, its bins in order.',
 	'step.explainDuplicated':
 		'True where the row repeats another one: {t} rows. Rows of the same colour are equal.',
 	'step.explainIsnaFrame':

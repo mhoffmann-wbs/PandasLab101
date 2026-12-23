@@ -451,3 +451,70 @@ export function rank(
 	}
 	return ranks;
 }
+
+/** pandas' `_round_frac`: round to `precision` digits after the first significant one below 1. */
+function roundFrac(x: number, precision: number): number {
+	if (!Number.isFinite(x) || x === 0) return x;
+	const whole = Math.trunc(x);
+	const frac = x - whole;
+	const digits = whole === 0 ? -Math.floor(Math.log10(Math.abs(frac))) - 1 + precision : precision;
+	const f = 10 ** digits;
+	return Math.round(x * f) / f;
+}
+
+/**
+ * `pd.cut(s, bins=[…], labels=…, right=…)` with explicit edges: each value goes into the bin whose
+ * interval holds it, `(a, b]` (or `[a, b)` with right=False); NaN and values outside every bin are
+ * NaN. Without labels the result is a category of intervals, printed as pandas prints them: int
+ * edges as they are, float edges rounded to 3 digits (more where that would merge two edges).
+ * `labels=false` gives the bin numbers (float64 when there is a NaN).
+ */
+export function cut(
+	s: Series,
+	bins: number[],
+	floatEdges: boolean,
+	labels: string[] | false | null,
+	right: boolean
+): Series {
+	if (s.dtype === 'str' || s.dtype === 'object' || s.dtype === 'category')
+		throw runtime('TypeError', "'<' not supported between instances of 'int' and 'str'");
+	if (!isNumeric(s.dtype)) throw new TeachError('unsupported', `cut() of ${s.dtype}`);
+	if (bins.some((b, i) => i > 0 && b <= bins[i - 1]))
+		throw runtime('ValueError', 'bins must increase monotonically.');
+	const n = bins.length - 1;
+	if (labels && labels.length !== n)
+		throw runtime('ValueError', 'Bin labels must be one fewer than the number of bin edges');
+	if (labels && new Set(labels).size !== labels.length)
+		throw runtime(
+			'ValueError',
+			'labels must be unique if ordered=True; pass ordered=False for duplicate labels'
+		);
+	const codes = (s.values as (number | null)[]).map((x) => {
+		if (x === null) return null;
+		for (let i = 0; i < n; i++)
+			if (right ? bins[i] < x && x <= bins[i + 1] : bins[i] <= x && x < bins[i + 1]) return i;
+		return null;
+	});
+	if (labels === false)
+		return {
+			...s,
+			dtype: codes.includes(null) ? 'float64' : 'int64',
+			values: codes
+		};
+	let names: string[];
+	if (labels) names = labels;
+	else {
+		let edge = (b: number) => String(b);
+		if (floatEdges) {
+			let p = 3;
+			while (p < 20 && new Set(bins.map((b) => roundFrac(b, p))).size < bins.length) p++;
+			edge = (b) => pyFloat(roundFrac(b, p));
+		}
+		names = Array.from({ length: n }, (_, i) =>
+			right
+				? `(${edge(bins[i])}, ${edge(bins[i + 1])}]`
+				: `[${edge(bins[i])}, ${edge(bins[i + 1])})`
+		);
+	}
+	return { ...s, dtype: 'category', values: codes.map((c) => (c === null ? null : names[c])) };
+}

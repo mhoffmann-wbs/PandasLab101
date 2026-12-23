@@ -165,22 +165,14 @@
 					{#if run.stdout.trim()}
 						<!-- Scrollable code must be keyboard-reachable (WCAG 2.1.1), hence the tabindex. -->
 						<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-						<pre
-							class="stdout"
-							tabindex="0"
-							role="region"
-							aria-label={t(lang, 'python.output')}>{run.stdout.trimEnd()}</pre>
+						<pre class="stdout" tabindex="0">{run.stdout.trimEnd()}</pre>
 					{:else if run.kind === 'done' && !run.images.length}
 						<p class="status">{t(lang, 'python.noOutput')}</p>
 					{/if}
 					{#if run.kind === 'error'}
 						<!-- Scrollable code must be keyboard-reachable (WCAG 2.1.1), hence the tabindex. -->
 						<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-						<pre
-							class="stdout error-text"
-							tabindex="0"
-							role="region"
-							aria-label={t(lang, 'python.error')}>{run.message
+						<pre class="stdout error-text" tabindex="0">{run.message
 								.trim()
 								.split('\n')
 								.slice(-6)
