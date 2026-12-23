@@ -118,6 +118,14 @@ describe.skipIf(!hasVenvPython())('glossary claims (pandas in .venv)', () => {
 		).toBe("dict ['Shipments', 'Runs']\nImportError");
 	});
 
+	it('group-apply: no key column in the group; a value per group gives a Series, rows get the key in front', () => {
+		expect(
+			py(
+				'g = pd.read_csv("harvests.csv").groupby("grade")\ncols = []\nv = g.apply(lambda d: cols.append("grade" in d.columns) or len(d))\nr = g.apply(lambda d: d.head(1))\nprint(any(cols), type(v).__name__, r.index.tolist()[0])'
+			)
+		).toBe("False Series ('A', 0)");
+	});
+
 	it('chained assignment never changes the frame; loc does', () => {
 		expect(
 			py(

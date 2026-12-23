@@ -412,6 +412,12 @@
 				const out = step.out;
 				const rows = out.kind === 'scalar' ? 0 : out.index.length;
 				if (step.op === 'size') return [t(lang, 'step.explainAggregateSize')];
+				if (step.op === 'lambda') {
+					const lines = [t(lang, 'step.explainAggLambda', { k: rows })];
+					const c = step.names!.length;
+					if (c > 1) lines.push(t(lang, 'step.explainAggLambdaColumns', { c, calls: c * rows }));
+					return lines;
+				}
 				if (step.op === 'agg' && out.kind === 'frame') {
 					const keys = groupKeys(r);
 					const names = out.columns.filter((c) => !keys.includes(c.name)).map((c) => c.name);
@@ -437,6 +443,28 @@
 			}
 			case 'groupfilter':
 				return [t(lang, 'step.explainGroupFilter', { k, n })];
+			case 'apply': {
+				const calls = new Set(
+					step.view.rows.flatMap((x) => (x.group === undefined ? [] : [x.group]))
+				).size;
+				const rows = step.out.kind === 'scalar' ? 0 : step.out.index.length;
+				// names: the column of a SeriesGroupBy
+				const first = t(
+					lang,
+					step.names ? 'step.explainGroupApplySeries' : 'step.explainGroupApply',
+					{ k: calls }
+				);
+				const key = (
+					{
+						value: 'step.explainGroupApplyValue',
+						columns: 'step.explainGroupApplyColumns',
+						stack: 'step.explainGroupApplyStack',
+						flat: 'step.explainGroupApplyFlat',
+						restore: 'step.explainGroupApplyRestore'
+					} as const
+				)[step.op as 'value' | 'columns' | 'stack' | 'flat' | 'restore'];
+				return [first, t(lang, key, { n: rows })];
+			}
 			case 'window': {
 				const arg = step.label.match(/rolling\(([^,)]+)/)?.[1]?.trim() ?? '';
 				const time = /^["']/.test(arg);
@@ -574,7 +602,12 @@
 
 	/** The result of an aggregation: where the group keys went (index, MultiIndex, columns). */
 	function groupResultLine(r: FrameRun): string | null {
-		if (r.steps.at(-1)?.kind !== 'aggregate') return null;
+		const last = r.steps.at(-1);
+		if (
+			last?.kind !== 'aggregate' &&
+			!(last?.kind === 'apply' && (last.op === 'value' || last.op === 'columns'))
+		)
+			return null;
 		const v = r.result;
 		if (v.kind === 'scalar') return null;
 		const keys = groupKeys(r).join(', ');
@@ -618,6 +651,9 @@
 		const last = run.steps.at(-1)?.kind;
 		if (view && (last === 'count' || last === 'aggregate'))
 			view.rows.forEach((r, i) => (r.group = i));
+		// After groupby().apply, each result row keeps the colour of the group it came from.
+		const groups = run.steps.at(-1)?.outGroups;
+		if (view && last === 'apply' && groups) view.rows.forEach((r, i) => (r.group = groups[i]));
 		return view;
 	});
 	const caption = $derived(stage ? (stage.step ? stage.step.label : t(lang, 'step.result')) : '');
@@ -679,9 +715,12 @@
 				autocomplete="off"
 				autofocus></textarea>
 		{:else}
+			<!-- spans, not bare text: Svelte left the "before" text node behind when the block
+			     switched to the plain query (the code showed twice on the Result stage) -->
 			<pre class="code"><code
-					>{#if parts}{parts.before}<mark>{parts.active}</mark
-						>{parts.after}{:else}{query}{/if}</code
+					>{#if parts}<span>{parts.before}</span><mark>{parts.active}</mark><span
+							>{parts.after}</span
+						>{:else}<span>{query}</span>{/if}</code
 				></pre>
 		{/if}
 		{#if editable}

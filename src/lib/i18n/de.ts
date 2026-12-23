@@ -325,6 +325,24 @@ export default {
 		'Eine Zeile mit fehlendem Schlüssel (NaN) gehört zu keiner Gruppe und bekommt NaN.',
 	'step.explainGroupFilter':
 		'Die Funktion läuft einmal pro Gruppe und entscheidet für alle ihre Zeilen: Die Zeilen der Gruppen mit True bleiben, {k} von {n}.',
+	'step.explainAggLambda':
+		'Die Lambda-Funktion läuft einmal pro Gruppe, mit den Werten der Gruppe als Series, und gibt einen Wert zurück: die Zeile der Gruppe im Ergebnis ({k} Zeilen).',
+	'step.explainAggLambdaColumns':
+		'Bei {c} Spalten läuft sie einmal pro Gruppe und Spalte: {calls} Aufrufe.',
+	'step.explainGroupApply':
+		'apply ruft die Funktion einmal pro Gruppe auf ({k} Aufrufe), jedes Mal mit den Zeilen der Gruppe: ein DataFrame ohne die Schlüsselspalte.',
+	'step.explainGroupApplySeries':
+		'apply ruft die Funktion einmal pro Gruppe auf ({k} Aufrufe), jedes Mal mit den Werten der Gruppe als Series.',
+	'step.explainGroupApplyValue':
+		'Jeder Aufruf gibt einen Wert zurück, also hat das Ergebnis eine Zeile pro Gruppe, mit den Schlüsseln als Index.',
+	'step.explainGroupApplyColumns':
+		'Jeder Aufruf gibt eine Series mit denselben Labels zurück: Sie werden zu Spalten, eine Zeile pro Gruppe.',
+	'step.explainGroupApplyStack':
+		'Jeder Aufruf gibt Zeilen zurück. pandas stapelt sie Gruppe für Gruppe und setzt den Gruppenschlüssel vor das eigene Label jeder Zeile: ein MultiIndex ({n} Zeilen).',
+	'step.explainGroupApplyFlat':
+		'group_keys=False: Die Zeilen behalten ihre eigenen Labels, Gruppe für Gruppe gestapelt ({n} Zeilen).',
+	'step.explainGroupApplyRestore':
+		'group_keys=False, und jeder Aufruf hat die Zeilen seiner Gruppe in ihrer Reihenfolge zurückgegeben: pandas stellt die Reihenfolge der Tabelle wieder her ({n} Zeilen).',
 	'step.explainReadCsv': '{table}, wie pd.read_csv die Datei liest: {n} Zeilen und {c} Spalten.',
 	'step.explainParseDates':
 		'parse_dates liest {names} als Zeitpunkte (datetime64[us]) statt als Text.',

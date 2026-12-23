@@ -419,6 +419,17 @@ export const terms: GlossaryTerm[] = [
 		docs: [{ api: 'api.typing.DataFrameGroupBy.filter' }],
 		see: ['split-apply-combine', 'transform']
 	},
+	{
+		id: 'group-apply',
+		term: { en: 'groupby apply', de: 'groupby apply' },
+		definition: {
+			en: 'groupby(…).apply(func) calls func once per group with the group as a DataFrame (without the key columns) and combines what it returns: one value per group gives a Series, returned rows are stacked with the group key in front of their labels. It runs Python per group, so built-in aggregations are faster.',
+			de: 'groupby(…).apply(func) ruft func einmal pro Gruppe mit der Gruppe als DataFrame (ohne die Schlüsselspalten) auf und fügt zusammen, was zurückkommt: Ein Wert pro Gruppe ergibt eine Series, zurückgegebene Zeilen werden gestapelt, mit dem Gruppenschlüssel vor ihren Labels. Es führt Python pro Gruppe aus, eingebaute Aggregationen sind deshalb schneller.'
+		},
+		modules: ['groupby/apply'],
+		docs: [{ api: 'api.typing.DataFrameGroupBy.apply' }],
+		see: ['split-apply-combine', 'group-filter', 'vectorised']
+	},
 
 	// Combining
 	{

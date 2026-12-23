@@ -21,7 +21,7 @@ import {
 	type Grouping
 } from './groupby.ts';
 import { frameFromCsv, frameFromTable } from './load.ts';
-import { concat, merge, type How, type MergeSpec, type Validate } from './merge.ts';
+import { commonDtype, concat, merge, type How, type MergeSpec, type Validate } from './merge.ts';
 import { crosstab, melt, pivot, pivotTable, stack, unstack } from './reshape.ts';
 import {
 	astype,
@@ -79,7 +79,18 @@ import {
 	type Ewm,
 	type RollFunc
 } from './time.ts';
-import type { Column, Dtype, Frame, Label, PdValue, Scalar, Series, Span, Value } from './types.ts';
+import type {
+	Column,
+	Dtype,
+	Frame,
+	Label,
+	Level,
+	PdValue,
+	Scalar,
+	Series,
+	Span,
+	Value
+} from './types.ts';
 
 // --- steps ---
 
@@ -107,6 +118,7 @@ export type StepKind =
 	| 'aggregate'
 	| 'transform'
 	| 'groupfilter'
+	| 'apply'
 	| 'match'
 	| 'merge'
 	| 'concat'
@@ -179,6 +191,8 @@ export interface Step {
 	names?: string[];
 	/** group (resample): the number of time bins, empty ones included. */
 	bins?: number;
+	/** apply: for each row of the result, the group it came from. */
+	outGroups?: number[];
 	/** window: each row's window, [start, end) positions in the table. */
 	windows?: Bounds;
 	/** window (ewm): alpha, and per row the weight of every row in its mean (each sums to 1). */
@@ -233,6 +247,8 @@ interface GroupBy {
 	/** One column: a SeriesGroupBy. A list: a DataFrameGroupBy of those. null: every other column. */
 	selection: string | string[] | null;
 	asIndex: boolean;
+	/** `group_keys=False`: apply doesn't put the group keys in front of the rows' labels. */
+	noGroupKeys?: boolean;
 	/** `resample(rule)`: the groups are time bins (empty ones too). */
 	resample?: string;
 }
@@ -334,6 +350,52 @@ function takeRows<T extends Frame | Series>(v: T, positions: number[]): T {
 		columns: (v as Frame).columns.map((c) => ({ ...c, values: positions.map((p) => c.values[p]) }))
 	} as T;
 }
+
+type Lambda = Val & { kind: 'lambda' };
+/** agg's argument: a value, or a list, dict or tuple whose items may be lambdas. */
+type FuncSpec =
+	| Exclude<Val, { kind: 'list' | 'tuple' | 'dict' }>
+	| { kind: 'list' | 'tuple'; items: (Value | Lambda)[] }
+	| { kind: 'dict'; entries: [Scalar, Value | Lambda][] };
+/** A function in groupby's agg: a name pandas knows, or a lambda. */
+type GroupFunc = AggFunc | Lambda;
+
+/** A lambda that pandas calls with one argument (a group): any other arity is a TypeError. */
+function oneArg(f: Lambda): Lambda {
+	if (f.params.length === 0)
+		throw runtime('TypeError', '<lambda>() takes 0 positional arguments but 1 was given');
+	if (f.params.length > 1)
+		throw runtime(
+			'TypeError',
+			`<lambda>() missing ${f.params.length - 1} required positional argument${f.params.length > 2 ? 's' : ''}: ${f.params
+				.slice(1)
+				.map((p) => `'${p}'`)
+				.join(' and ')}`
+		);
+	return f;
+}
+
+/**
+ * The dtype of the values a Python function returned once per group: datetimes and timedeltas
+ * stay what they are; everything else is inferred as pandas infers a list of Python objects.
+ */
+function resultsDtype(rs: Scalar[]): Dtype {
+	const set = new Set(rs.filter((r) => r.value !== null).map((r) => r.dtype));
+	const only = set.size === 1 ? [...set][0] : null;
+	if (only === 'datetime64[us]' || only === 'timedelta64[us]') return only;
+	if (set.has('datetime64[us]') || set.has('timedelta64[us]') || set.has('category'))
+		throw new TeachError('unsupported', 'results of mixed time types');
+	return inferDtype(
+		rs.map((r) => r.value),
+		rs.map((r) => r.dtype === 'float64')
+	);
+}
+
+/** numpy's dtype for stacked arrays of numbers and bools. */
+const stackDtype = (a: Dtype, b: Dtype): Dtype =>
+	a === b ? a : a === 'float64' || b === 'float64' ? 'float64' : 'int64';
+const castTo = (v: Value, dtype: Dtype): Value =>
+	typeof v === 'boolean' && dtype !== 'bool' ? Number(v) : v;
 
 function getColumn(f: Frame, name: Label): Column {
 	const c = f.columns.find((x) => x.name === name);
@@ -2283,7 +2345,8 @@ class Runner {
 		const asIndex = args.bool('as_index', -1, true);
 		const sort = args.bool('sort', -1, true);
 		const dropna = args.bool('dropna', -1, true);
-		if (args.has('level') || args.has('axis') || args.has('group_keys') || args.has('observed'))
+		const groupKeys = args.bool('group_keys', -1, true);
+		if (args.has('level') || args.has('axis') || args.has('observed'))
 			throw new TeachError('unsupported', 'this groupby() argument');
 		args.done();
 		if (!by.length) throw runtime('ValueError', 'No group keys passed!');
@@ -2299,7 +2362,8 @@ class Runner {
 			frame: t,
 			g: makeGrouping(t, keys, sort, dropna),
 			selection: null,
-			asIndex
+			asIndex,
+			...(!groupKeys && { noGroupKeys: true })
 		};
 		this.step({
 			kind: 'group',
@@ -2397,10 +2461,8 @@ class Runner {
 		const { g } = gb;
 		const n = g.groupKeys.length;
 		const ids = Array.from({ length: n }, (_, i) => i);
-		const keyDtype = (c: Column, k: number) => {
-			const na = g.groupKeys.some((key) => key[k] === null);
-			return na && c.dtype === 'int64' ? 'float64' : na && c.dtype === 'bool' ? 'object' : c.dtype;
-		};
+		const levels = this.keyLevels(gb);
+		const keyDtype = (_: Column, k: number) => levels[k].dtype;
 		if (!gb.asIndex) {
 			const keyCols = g.keys.map((c, k) => ({
 				name: c.name,
@@ -2417,7 +2479,7 @@ class Runner {
 		const idx =
 			g.keys.length === 1
 				? { indexName: g.keys[0].name, indexDtype: keyDtype(g.keys[0], 0) }
-				: { levels: g.keys.map((c, k) => ({ name: c.name, dtype: keyDtype(c, k) })) };
+				: { levels };
 		if (asSeries !== false) {
 			const c = cols[0];
 			return {
@@ -2439,12 +2501,13 @@ class Runner {
 		const span = { start: attrE.nameSpan.start - 1, end: e.span.end };
 		const label = this.text(span);
 		if (name === 'filter') return this.groupFilter(e, gb, env, span, label);
+		if (name === 'apply') return this.groupApply(e, gb, env, span, label);
+		if (name === 'agg' || name === 'aggregate') return this.groupAgg(e, gb, env, span, label);
 		const args = new Args(this, e, env, name);
 		if (name === 'transform') return this.groupTransform(gb, args, span, label);
 		if (name === 'shift' || name === 'diff') return this.groupShift(gb, name, args, span, label);
 		if (name === 'cumsum' || name === 'cummax' || name === 'cummin')
 			return this.groupCumulative(gb, name, args, span, label);
-		if (name === 'agg' || name === 'aggregate') return this.groupAgg(e, gb, args, span, label);
 		return this.groupAggregate(gb, name as AggFunc, args, span, label);
 	}
 
@@ -2485,76 +2548,120 @@ class Runner {
 	/**
 	 * `agg("mean")`, `agg(["mean", "max"])` (one column per function), `agg({"kg": "sum"})`, and
 	 * named aggregation: `agg(total=("kg", "sum"))` (on a SeriesGroupBy: `agg(total="sum")`).
+	 * Each function can also be a lambda, called once per group with the group's values.
 	 */
 	private groupAgg(
 		e: Expr & { type: 'call' },
 		gb: GroupBy,
-		args: Args,
+		env: Env,
 		span: Span,
 		label: string
 	): Val {
 		const series = typeof gb.selection === 'string';
-		const func = args.val('func', 0);
-		const named = e.kwargs.filter((k) => k.name !== 'func').map((k) => k.name);
-		const fnOf = (v: Value): AggFunc => {
+		// The arguments are read here, not by Args: a list, dict or tuple in them may hold lambdas.
+		const funcE = e.args[0] ?? e.kwargs.find((k) => k.name === 'func')?.value;
+		if (e.args.length > 1 || (e.args.length && e.kwargs.some((k) => k.name === 'func')))
+			throw new TeachError('unsupported', 'agg() with more than one function argument');
+		const func = funcE && this.funcSpec(funcE, env);
+		const namedE = e.kwargs.filter((k) => k.name !== 'func');
+		const namedVals = new Map(namedE.map((k) => [k.name, this.funcSpec(k.value, env)]));
+		const named = namedE.map((k) => k.name);
+		const fnOf = (v: Value | Val): GroupFunc => {
+			if (typeof v === 'object' && v !== null) {
+				if (v.kind === 'lambda') return oneArg(v);
+				if (v.kind !== 'scalar') throw new TeachError('unsupported', `agg() with a ${typeName(v)}`);
+				v = v.value;
+			}
 			if (typeof v === 'string' && isAggFunc(v)) return v;
 			if (typeof v === 'string' && !GROUP_KNOWN.includes(v))
 				throw runtime('AttributeError', `'${groupTypeName(gb)}' object has no attribute '${v}'`);
 			throw new TeachError('unsupported', `agg(${pyRepr(v)})`);
 		};
 		// [output name, function, column]
-		let specs: [string, AggFunc, Column][];
+		let specs: [string, GroupFunc, Column][];
 		if (func && named.length)
 			throw new TeachError('unsupported', 'agg() with a function and names');
 		if (func?.kind === 'scalar') {
-			for (const n of named) args.val(n, -1);
-			args.done();
 			return this.groupAggregate(
 				gb,
-				fnOf(func.value),
+				fnOf(func.value) as AggFunc,
 				new Args(this, { ...e, args: [], kwargs: [] }, new Map(), 'agg'),
 				span,
 				label
 			);
 		}
+		if (func?.kind === 'lambda') {
+			// one call per group and column; the results keep the columns' names
+			const f = oneArg(func);
+			const cols = this.groupValueColumns(gb);
+			const results = cols.map((c) => ({ name: c.name, ...this.aggLambda(f, c, gb) }));
+			const out = this.groupResult(
+				gb,
+				results,
+				series && gb.asIndex ? (gb.selection as string) : false
+			);
+			this.step({
+				kind: 'aggregate',
+				span,
+				label,
+				op: 'lambda',
+				names: cols.map((c) => c.name),
+				view: this.groupedView(gb, cols),
+				out
+			});
+			return out;
+		}
 		if (func?.kind === 'list') {
-			args.done();
 			if (!series)
 				throw new TeachError(
 					'unsupported',
 					'a list of functions on a DataFrameGroupBy (gives a column MultiIndex)'
 				);
 			const col = this.groupValueColumns(gb)[0];
-			specs = func.items.map((v) => [String(v), fnOf(v), col]);
+			const items = func.items;
+			// pandas numbers the lambdas of a list with more than one function: <lambda_0>, …
+			let lambdas = 0;
+			specs = items.map((v) => {
+				const fn = fnOf(v);
+				const name =
+					typeof fn !== 'string'
+						? items.length > 1
+							? `<lambda_${lambdas++}>`
+							: '<lambda>'
+						: String(v);
+				return [name, fn, col];
+			});
 		} else if (func?.kind === 'dict') {
-			args.done();
 			if (series) throw new TeachError('unsupported', 'a dict in SeriesGroupBy.agg()');
 			specs = func.entries.map(([k, v]) => {
 				if (typeof k.value !== 'string')
 					throw new TeachError('unsupported', 'a column name that is not text');
 				const col = gb.frame.columns.find((c) => c.name === k.value);
 				if (!col) throw runtime('KeyError', `"Column(s) [${pyRepr(k.value)}] do not exist"`);
-				return [k.value, fnOf(v.value), col];
+				return [k.value, fnOf(v), col];
 			});
 		} else if (!func && named.length) {
 			specs = named.map((n) => {
-				const v = args.val(n, -1)!;
+				const v = namedVals.get(n)!;
 				if (series) {
-					if (v.kind !== 'scalar')
+					if (v.kind !== 'scalar' && v.kind !== 'lambda')
 						throw new TeachError('unsupported', `${n}= that is not a function name`);
-					return [n, fnOf(v.value), this.groupValueColumns(gb)[0]];
+					return [n, fnOf(v), this.groupValueColumns(gb)[0]];
 				}
-				if (v.kind !== 'tuple' || v.items.length !== 2 || typeof v.items[0] !== 'string')
+				const items = v.kind === 'tuple' ? v.items : [];
+				if (items.length !== 2 || typeof items[0] !== 'string')
 					throw runtime('TypeError', `Must provide 'func' or tuples of '(column, aggfunc).`);
-				const col = gb.frame.columns.find((c) => c.name === v.items[0]);
-				if (!col) throw runtime('KeyError', `"Column(s) [${pyRepr(v.items[0])}] do not exist"`);
-				return [n, fnOf(v.items[1]), col];
+				const col = gb.frame.columns.find((c) => c.name === items[0]);
+				if (!col) throw runtime('KeyError', `"Column(s) [${pyRepr(items[0])}] do not exist"`);
+				return [n, fnOf(items[1]), col];
 			});
-			args.done();
 		} else if (!func) {
 			throw runtime('TypeError', `Must provide 'func' or tuples of '(column, aggfunc).`);
-		} else throw new TeachError('unsupported', `agg() with a ${typeName(func)}`);
-		const results = specs.map(([name, fn, col]) => ({ name, ...aggregate(fn, col, gb.g.members) }));
+		} else throw new TeachError('unsupported', `agg() with a ${typeName(func as Val)}`);
+		const results = specs.map(([name, fn, col]) => ({
+			name,
+			...(typeof fn === 'string' ? aggregate(fn, col, gb.g.members) : this.aggLambda(fn, col, gb))
+		}));
 		const out = this.groupResult(gb, results, false);
 		const used = [...new Set(specs.map((x) => x[2]))];
 		this.step({
@@ -2567,6 +2674,236 @@ class Runner {
 			out
 		});
 		return out;
+	}
+
+	/** An argument of agg: a list, dict or tuple may hold lambdas next to function names. */
+	private funcSpec(e: Expr, env: Env): FuncSpec {
+		const item = (x: Expr): Value | Lambda => {
+			const v = this.eval(x, env, false);
+			if (v.kind === 'lambda') return v;
+			return this.literal(v, x);
+		};
+		if (e.type === 'list') return { kind: 'list', items: e.items.map(item) };
+		if (e.type === 'tuple') return { kind: 'tuple', items: e.items.map(item) };
+		if (e.type === 'dict')
+			return {
+				kind: 'dict',
+				entries: e.entries.map(({ key, value }) => {
+					const k = this.eval(key, env, false);
+					if (k.kind !== 'scalar')
+						throw new TeachError('unsupported', 'a dict of other than single values');
+					return [k, item(value)];
+				})
+			};
+		const v = this.eval(e, env, false);
+		if (v.kind === 'list' || v.kind === 'tuple' || v.kind === 'dict')
+			throw new TeachError('unsupported', `agg() with a ${typeName(v)} from a variable`);
+		return v;
+	}
+
+	/**
+	 * A lambda in agg: called once per group with the group's values of `col` (a Series), it must
+	 * return one value. The dtype is inferred from the results, as pandas does (not kept from `col`).
+	 */
+	private aggLambda(f: Lambda, col: Column, gb: GroupBy): { dtype: Dtype; values: Value[] } {
+		const s = columnSeries(gb.frame, col);
+		const results = gb.g.members.map((rows) => {
+			const r = this.callLambda(f, takeRows(s, rows));
+			if (r.kind === 'series' || r.kind === 'frame') {
+				if (r.index.length === 1)
+					throw new TeachError('unsupported', 'an agg function that returns one row');
+				throw runtime('ValueError', 'Must produce aggregated value');
+			}
+			if (r.kind !== 'scalar')
+				throw new TeachError('unsupported', `an agg function that returns a ${typeName(r)}`);
+			return r;
+		});
+		return { dtype: resultsDtype(results), values: results.map((r) => r.value) };
+	}
+
+	/**
+	 * `g.apply(lambda g: …)`: calls the function once per group with the group's rows (a DataFrame
+	 * without the key columns; on a SeriesGroupBy the column's values) and combines what it returns:
+	 * one value per group → a Series on the group keys; a Series with the same labels in every group
+	 * → a DataFrame with those labels as columns (DataFrameGroupBy); otherwise the returned tables
+	 * stacked, each row's label with its group key in front (`group_keys=False`: without; and if
+	 * every result kept its group's rows, back in the table's order).
+	 */
+	private groupApply(
+		e: Expr & { type: 'call' },
+		gb: GroupBy,
+		env: Env,
+		span: Span,
+		label: string
+	): Frame | Series {
+		const args = new Args(this, e, env, 'apply');
+		const func = args.val('func', 0);
+		if (args.optBool('include_groups', -1) === true)
+			throw runtime('ValueError', 'include_groups=True is no longer allowed.');
+		args.done();
+		if (!func) throw runtime('TypeError', `apply() missing 1 required positional argument: 'func'`);
+		if (func.kind !== 'lambda')
+			throw new TeachError('unsupported', 'apply() with other than a lambda');
+		if (!gb.asIndex) throw new TeachError('unsupported', 'apply() with as_index=False');
+		const f = oneArg(func);
+		const frame = gb.frame;
+		const keyNames = gb.g.keys.map((c) => c.name);
+		const target: Frame | Series =
+			typeof gb.selection === 'string'
+				? columnSeries(frame, getColumn(frame, gb.selection))
+				: gb.selection
+					? selectColumns(
+							frame,
+							gb.selection.filter((n) => !keyNames.includes(n))
+						)
+					: { ...frame, columns: frame.columns.filter((c) => !keyNames.includes(c.name)) };
+		const cols = target.kind === 'series' ? [getColumn(frame, target.name!)] : target.columns;
+		const groups = gb.g.members.map((rows) => takeRows(target, rows));
+		const results = groups.map((g) => this.callLambda(f, g));
+		const n = results.length;
+		const view = this.groupedView(gb, cols);
+		const finish = (out: Frame | Series, op: string, outGroups: number[]) => {
+			this.step({
+				kind: 'apply',
+				span,
+				label,
+				op,
+				view,
+				out,
+				outGroups,
+				...(target.kind === 'series' && { names: [target.name!] })
+			});
+			return out;
+		};
+		if (!n) throw new TeachError('unsupported', 'apply() on no groups');
+		const asSeries = typeof gb.selection === 'string' ? gb.selection : null;
+		// one value per group
+		if (results.every((r) => r.kind === 'scalar')) {
+			const rs = results as Scalar[];
+			const out = this.groupResult(
+				gb,
+				[{ name: asSeries ?? '', dtype: resultsDtype(rs), values: rs.map((r) => r.value) }],
+				asSeries
+			);
+			return finish(
+				out,
+				'value',
+				rs.map((_, i) => i)
+			);
+		}
+		const kinds = new Set(results.map((r) => r.kind));
+		if (kinds.size !== 1 || !(kinds.has('series') || kinds.has('frame')))
+			throw new TeachError(
+				'unsupported',
+				'an apply function that returns different kinds of results'
+			);
+		const parts = results as (Frame | Series)[];
+		if (parts.some((p) => p.levels))
+			throw new TeachError('unsupported', 'an apply function that returns a MultiIndex');
+		const sameLabels = (a: Label[], b: Label[]) =>
+			a.length === b.length && a.every((x, i) => x === b[i]);
+		// DataFrameGroupBy, every group a Series with the same labels: the labels become the columns
+		if (
+			kinds.has('series') &&
+			asSeries === null &&
+			parts.every((p) => sameLabels(p.index, parts[0].index))
+		) {
+			const ss = parts as Series[];
+			const labels = ss[0].index;
+			if (!labels.every((l) => typeof l === 'string'))
+				throw new TeachError('unsupported', 'columns that are not text');
+			// numpy stacks the values: numbers and bools share one dtype; anything else is object
+			const basic = ss.every((x) => isNumeric(x.dtype) || x.dtype === 'bool');
+			if (!basic)
+				throw new TeachError('unsupported', 'stacking Series of mixed types (an object row)');
+			const dtype = ss.map((x) => x.dtype).reduce(stackDtype);
+			const columns = labels.map((l, j) => ({
+				name: l as string,
+				dtype,
+				values: ss.map((x) => castTo(x.values[j], dtype))
+			}));
+			const out = this.groupResult(gb, columns, false) as Frame;
+			const names = new Set(ss.map((x) => x.name));
+			if (names.size === 1 && [...names][0] !== null) out.columnsName = [...names][0];
+			return finish(
+				out,
+				'columns',
+				ss.map((_, i) => i)
+			);
+		}
+		// stacked: the rows of every result, group after group
+		const outGroups = parts.flatMap((p, k) => p.index.map(() => k));
+		const index = parts.flatMap((p) => p.index);
+		const rowIds = parts.flatMap((p) => p.ids);
+		const ids = new Set(rowIds).size === rowIds.length ? rowIds : rowIds.map((_, i) => i);
+		const indexNames = new Set(parts.map((p) => p.indexName ?? null));
+		const innerName = indexNames.size === 1 ? [...indexNames][0] : null;
+		let labels: Label[] = index;
+		let shape: Pick<Frame, 'levels' | 'indexName' | 'indexDtype'> = {
+			...(innerName !== null && { indexName: innerName }),
+			...(parts[0].indexDtype && { indexDtype: parts[0].indexDtype })
+		};
+		let order = index.map((_, i) => i);
+		let op = 'stack';
+		if (!gb.noGroupKeys) {
+			// the group's key (one value per key) in front of each row's own label
+			const levels = this.keyLevels(gb);
+			const innerDtype =
+				parts[0].indexDtype ?? (index.every((l) => typeof l === 'string') ? 'str' : 'int64');
+			labels = index.map((l, i) => [...gb.g.groupKeys[outGroups[i]], l as Value]);
+			shape = { levels: [...levels, { name: innerName, dtype: innerDtype }] };
+		} else {
+			// group_keys=False: the rows' own labels; if every result kept its group's rows (same
+			// labels, same order), pandas puts the rows back in the table's order
+			op = 'flat';
+			const kept = parts.every((p, k) => sameLabels(p.index, groups[k].index));
+			if (kept) {
+				op = 'restore';
+				// result row `at` is row members[k][j] of the table
+				let at = 0;
+				order = gb.g.members
+					.flatMap((rows) => rows.map((r) => ({ r, at: at++ })))
+					.sort((a, b) => a.r - b.r)
+					.map((x) => x.at);
+			}
+		}
+		const pick = <T>(xs: T[]) => order.map((i) => xs[i]);
+		if (kinds.has('series')) {
+			const ss = parts as Series[];
+			const names = new Set(ss.map((x) => x.name));
+			const name = asSeries ?? (names.size === 1 ? [...names][0] : null);
+			const dtype = ss.map((x) => x.dtype).reduce(commonDtype);
+			const out: Series = {
+				kind: 'series',
+				name,
+				dtype,
+				index: pick(labels),
+				ids: pick(ids),
+				values: pick(ss.flatMap((x) => x.values)),
+				...shape
+			};
+			return finish(out, op, pick(outGroups));
+		}
+		const stacked = concat(parts as Frame[], true).frame;
+		const out: Frame = {
+			kind: 'frame',
+			index: pick(labels),
+			ids: pick(ids),
+			columns: stacked.columns.map((c) => ({ ...c, values: pick(c.values) })),
+			...shape
+		};
+		return finish(out, op, pick(outGroups));
+	}
+
+	/** The levels of a groupby result's index: one per key (an int key with NaN turns float). */
+	private keyLevels(gb: GroupBy): Level[] {
+		const { g } = gb;
+		return g.keys.map((c, k) => {
+			const na = g.groupKeys.some((key) => key[k] === null);
+			const dtype =
+				na && c.dtype === 'int64' ? 'float64' : na && c.dtype === 'bool' ? 'object' : c.dtype;
+			return { name: c.name, dtype };
+		});
 	}
 
 	/** `g["kg"].transform("mean")`: every row gets its group's value; the rows stay where they are. */
@@ -3794,6 +4131,7 @@ const GROUP_METHODS: string[] = [
 	'aggregate',
 	'transform',
 	'filter',
+	'apply',
 	'shift',
 	'diff',
 	'cumsum',
@@ -3804,7 +4142,6 @@ const GROUP_METHODS: string[] = [
 const RESAMPLE_METHODS: string[] = [...aggFuncs, 'agg', 'aggregate'];
 /** groupby methods pandas has that the engine doesn't model (unsupported, not an error). */
 const GROUP_KNOWN = [
-	'apply',
 	'std',
 	'var',
 	'describe',

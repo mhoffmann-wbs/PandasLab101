@@ -400,11 +400,26 @@ median against ARI's spike, `"3h"` over Kepler's gap); what was missing was `ewm
 - [x] Found on the way: CodeMirror hyphenated code in German panels at narrow width; `.cm-editor` now gets
       `hyphens: manual` like `code` and `pre`
 
-### Phase 16 – groupby with your own function
+### Phase 16 – groupby with your own function ✅ (2026-12-23)
 
-- [ ] Engine: `agg` with a lambda/def, `groupby().apply` returning a scalar, a Series or a DataFrame (the
-      index pandas builds for each), `include_groups=False`
-- [ ] Module `groupby/apply`: when `agg`/`transform` aren't enough, what `apply` returns, why it is slow
+- [x] Engine: `agg` with a lambda (alone, on every column of a DataFrameGroupBy, in a list as `<lambda>` or
+      `<lambda_0>`, `<lambda_1>`, in a dict, in named aggregation); the dtype is inferred from the returned values,
+      not kept from the column (`idxmax` on a float column gives int64), a returned Series raises "Must produce
+      aggregated value". `groupby().apply(lambda)`: one value per group → a Series on the keys; a Series with the
+      same labels in every group → those labels as columns (numpy's common dtype, `columns.name` from a common
+      Series name); rows → stacked with the key levels in front of each label; `group_keys=False` keeps the own
+      labels and, if every result kept its group's rows, the table's order. In pandas 3 the group never holds
+      the key columns and `include_groups=True` raises ValueError. A new `apply` step records the group of
+      every result row, so the result keeps the groups' colours. 55 corpus cases. A `def` stays panel-only (the
+      engine reads one expression), as do `apply` with `as_index=False` and stacked object rows (`g.iloc[0]`)
+- [x] Module `groupby/apply`: the spread per grade with `agg(lambda)` (also as `def`, list, named), the two
+      heaviest harvests per grade with `apply` (two-level index, `group_keys=False`), the three shapes `apply`
+      builds, why it is slow (`timeit` over 168 hours of `readings_week`; only the order is pinned) and the
+      built-ins that replace it; SQL pairs `MAX - MIN` and `ROW_NUMBER() OVER (PARTITION BY …)`; glossary term
+      `group-apply`
+- [x] Found on the way: the step player showed the code twice on its Result stage after a step with a
+      highlighted span (Svelte left the bare "before" text node behind when the `{#if}` switched); the parts
+      are spans now. SQLLab101's StepPlayer has the same markup
 
 ## Additional examples (backlog)
 

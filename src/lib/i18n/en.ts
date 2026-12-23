@@ -313,6 +313,24 @@ export default {
 	'step.explainTransformNaN': 'A row with a missing key (NaN) belongs to no group and gets NaN.',
 	'step.explainGroupFilter':
 		'The function runs once per group and decides for all its rows: the rows of groups where it is True stay, {k} of {n}.',
+	'step.explainAggLambda':
+		'The lambda runs once per group, with that group’s values as a Series, and returns one value: the group’s row of the result ({k} rows).',
+	'step.explainAggLambdaColumns':
+		'With {c} columns it runs once per group and column: {calls} calls.',
+	'step.explainGroupApply':
+		'apply calls the function once per group ({k} calls), each time with that group’s rows: a DataFrame without the key column.',
+	'step.explainGroupApplySeries':
+		'apply calls the function once per group ({k} calls), each time with that group’s values as a Series.',
+	'step.explainGroupApplyValue':
+		'Each call returns one value, so the result has one row per group, with the keys as the index.',
+	'step.explainGroupApplyColumns':
+		'Each call returns a Series with the same labels: they become the columns, one row per group.',
+	'step.explainGroupApplyStack':
+		'Each call returns rows. pandas stacks them group after group and puts the group key in front of each row’s own label: a MultiIndex ({n} rows).',
+	'step.explainGroupApplyFlat':
+		'group_keys=False: the rows keep their own labels, stacked group after group ({n} rows).',
+	'step.explainGroupApplyRestore':
+		'group_keys=False, and every call returned its group’s rows in their order: pandas puts them back in the table’s order ({n} rows).',
 	'step.explainReadCsv': '{table} as pd.read_csv reads it: {n} rows and {c} columns.',
 	'step.explainParseDates':
 		'parse_dates reads {names} as datetimes (datetime64[us]) instead of text.',
