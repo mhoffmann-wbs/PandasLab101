@@ -24,7 +24,7 @@ Geh es Schritt für Schritt durch. Das ist die ganze Tabelle, und darin steckt e
 
 <StepPlayer code={frames.whole} />
 
-Sieh dir die erste COP-Zeile an. Ihre "Zeile davor" ist die letzte TYC-Messung, also ein anderes
+Sieh dir die erste COP-Zeile an. Ihre „Zeile davor“ ist die letzte TYC-Messung, also ein anderes
 Modul, und das Ergebnis 2.4 ist keine Änderung von irgendetwas. Dasselbe passiert bei der ersten
 KEP-, ARI- und PLA-Zeile. Die Lösung: nur innerhalb eines Moduls vergleichen, also erst gruppieren und
 dann die Differenz bilden. Die erste Zeile jedes Moduls hat keine Vorgängerin und wird `NaN`, und das
@@ -37,7 +37,7 @@ readings.groupby("module_id")["temp_c"].diff()
 <StepPlayer code={frames.grouped} start="transform" />
 
 Wie `transform` liefert auch das gruppierte `diff` ein Ergebnis für jede Zeile, in der ursprünglichen
-Reihenfolge, es kann also direkt in eine neue Spalte. (<DocLink api="api.typing.SeriesGroupBy.diff" />
+Reihenfolge, es kann also direkt in eine neue Spalte gehen. (<DocLink api="api.typing.SeriesGroupBy.diff" />
 gibt es am Gruppenobjekt, `shift` ebenso.)
 
 Jetzt in echtem pandas. Die Ausgabe zeigt die drei Zeilen rund um die Grenze zwischen TYC und COP,
@@ -50,8 +50,8 @@ Das kannst du ablesen:
 - Zeile 6, die erste COP-Messung, zeigt in `whole` den Wert `2.4` (24.6 minus TYCs 22.2) und in
   `per_module` ein `NaN`. Überall sonst innerhalb eines Moduls sind beide Spalten gleich.
 - Die Version über die ganze Tabelle erfindet an jeder Grenze eine Änderung: 2.4 für COP, -4.8 für KEP,
-  6.1 für ARI und -10.6 für PLA, und nur die allererste Zeile der Tabelle ist `NaN`. Die gruppierte
-  Version hat am Anfang aller fünf Module ein `NaN`.
+  6.1 für ARI und -10.6 für PLA, und von den Grenzen ist nur die allererste Zeile der Tabelle `NaN`. Die
+  gruppierte Version hat am Anfang aller fünf Module ein `NaN`.
 - Platos fehlende Messung um 06:20 kostet zwei Differenzen: die Zeile selbst (nichts zu subtrahieren)
   und die Zeile danach (nichts, wovon man subtrahieren könnte). Darum hat das gruppierte Ergebnis 7
   `NaN` und nicht 5.
@@ -87,7 +87,7 @@ findet.
 
 `LAG(temp_c)` ist `shift()`: der Wert der vorigen Zeile innerhalb des Fensters. `PARTITION BY module_id`
 ist das `groupby`, die erste Zeile jedes Moduls bekommt also `NULL`, wie `NaN`, und `ORDER BY taken_at`
-legt fest, was "vorher" heißt. SQL hat keine eigene Zeilenreihenfolge, du musst sie immer angeben.
+legt fest, was „vorher“ heißt. SQL hat keine eigene Zeilenreihenfolge, du musst sie immer angeben.
 pandas nimmt die Reihenfolge der Tabelle.
 
 </SqlCompare>

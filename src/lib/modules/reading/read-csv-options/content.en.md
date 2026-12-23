@@ -28,8 +28,8 @@ whole point is in the printed dtypes:
   shouldn't be something you could add up by accident.
 - `dtype`, second entry: `co2_ppm` is `Int64`, with a capital I. This is pandas' nullable integer
   type: it keeps whole numbers _and_ allows a gap. The missing value prints as `<NA>`, and the
-  values print as `832` instead of `832.0`. The last print selects the gap with
-  <DocLink api="Series.isna" />: reading 17, Kepler at 06:40.
+  values print as `832` instead of `832.0`. The last print selects the gap
+  with <DocLink api="Series.isna" />: reading 17, Kepler at 06:40.
 
 The fourth parameter, `na_values`, matters when a file writes "missing" in its own way. Mission
 Control's `earth_manifest.csv` has `unknown` in its `Qty` column. pandas doesn't know that word, so

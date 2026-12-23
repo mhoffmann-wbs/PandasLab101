@@ -349,6 +349,42 @@ the mission eyebrow instead of a chapter link.
       per module) and its CSV text (chapters 7, 9, 11)
 - [x] Missions page section, mission eyebrow, i18n; claims pinned in `missions.test.ts`; a11y audit
 
+### Phase 13 – Review pass ✅ (2026-12-23)
+
+The app grew by a third in Phases 10–12; Phase 12 audited only the pages it changed.
+
+- [x] a11y: axe audit of every page in light, dark and with `SQL=on`, back to zero violations
+- [x] Content: all 59 modules in both languages against the content rules (addressing, no target audience,
+      structure, EN/DE saying the same, German quality, mdsvex pitfalls), and every claim about pandas output
+      checked for a pin in the module test. Language fixes from Sonnet reviewers; pandas claims judged here
+- [x] Glossary and missions: definitions, stories and success texts read the same way
+- [x] Fixes committed, `check`/`lint`/`test` green
+- [x] Found: 50 lines in 25 content files started with `<DocLink` inside a list item or a wrapped sentence, so
+      mdsvex dropped markdown there (raw backticks on the page); `registry.test.ts` now checks indented and
+      list lines too. Wrong or too broad: the `value_counts` tie order (stable in pandas 3), `shift-diff`'s
+      NaN count, "only UTC has no gaps", a machine-dependent speed ratio, the ARI log time in `where`.
+      German conventions settled and written into CLAUDE.md
+
+### Phase 14 – Window functions
+
+- [ ] Engine: `rolling(…, center=True)`, time-based windows (`rolling("6h")` on a `DatetimeIndex`, uneven
+      spacing), `ewm(span=/alpha=).mean()`; corpus cases for each
+- [ ] Module `time-series/windows` (or sections in `rolling`): a centred window vs a trailing one, `"6h"` over
+      Kepler's gap (the window holds fewer rows, not fewer hours), `ewm` against ARI's heater spike
+
+### Phase 15 – More file formats
+
+- [ ] Data: a JSON file (e.g. nested sensor export from a logger) and an Excel workbook (Mission Control's
+      supply sheet with two sheets) in the Selene story, generated from `src/lib/data/`
+- [ ] Module `reading/json-excel`: `read_json` (orient, `json_normalize` for the nested part), `read_excel`
+      (`sheet_name`, `skiprows`); check what Pyodide can load (openpyxl) before planning panels
+
+### Phase 16 – groupby with your own function
+
+- [ ] Engine: `agg` with a lambda/def, `groupby().apply` returning a scalar, a Series or a DataFrame (the
+      index pandas builds for each), `include_groups=False`
+- [ ] Module `groupby/apply`: when `agg`/`transform` aren't enough, what `apply` returns, why it is slow
+
 ## Additional examples (backlog)
 
 _(Ideas for further examples inside existing modules go here. Empty: everything from the first backlog is done or

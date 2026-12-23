@@ -171,7 +171,7 @@ export const terms: GlossaryTerm[] = [
 		term: { en: 'CSV file', de: 'CSV-Datei' },
 		definition: {
 			en: 'Plain text with one row per line and commas between the values. It stores no types, so read_csv guesses a dtype for every column; parse_dates, dtype and na_values correct the guesses.',
-			de: 'Reiner Text mit einer Zeile pro Zeile und Kommas zwischen den Werten. Er speichert keine Typen, deshalb rät read_csv für jede Spalte einen dtype; parse_dates, dtype und na_values korrigieren das.'
+			de: 'Reiner Text mit einem Datensatz pro Zeile und Kommas zwischen den Werten. Er speichert keine Typen, deshalb rät read_csv für jede Spalte einen dtype; parse_dates, dtype und na_values korrigieren das.'
 		},
 		modules: ['reading/read-csv', 'reading/read-csv-options', 'output/to-csv-json'],
 		docs: [{ api: 'read_csv' }, { api: 'DataFrame.to_csv' }, { guide: 'io' }],
@@ -228,7 +228,7 @@ export const terms: GlossaryTerm[] = [
 		term: { en: 'loc and iloc', de: 'loc und iloc' },
 		definition: {
 			en: 'loc selects by label (index values and column names), iloc by position (0, 1, 2, …). A loc slice includes its end, an iloc slice excludes it, like a Python slice.',
-			de: 'loc wählt über Labels (Indexwerte und Spaltennamen), iloc über Positionen (0, 1, 2, …). Ein loc-Slice schließt sein Ende ein, ein iloc-Slice nicht, wie ein Python-Slice.'
+			de: 'loc wählt über Labels (Index-Labels und Spaltennamen), iloc über Positionen (0, 1, 2, …). Ein loc-Slice schließt sein Ende ein, ein iloc-Slice nicht, wie ein Python-Slice.'
 		},
 		modules: ['selecting/loc-iloc'],
 		docs: [{ api: 'DataFrame.loc' }, { api: 'DataFrame.iloc' }],
@@ -307,7 +307,7 @@ export const terms: GlossaryTerm[] = [
 		term: { en: 'Quantile', de: 'Quantil' },
 		definition: {
 			en: 'The value below which a given share of the data lies. The median is the 0.5 quantile; describe shows the quartiles 25 %, 50 % and 75 %.',
-			de: 'Der Wert, unter dem ein bestimmter Anteil der Daten liegt. Der Median ist das 0,5-Quantil; describe zeigt die Quartile 25 %, 50 % und 75 %.'
+			de: 'Der Wert, unter dem ein bestimmter Anteil der Daten liegt. Der Median ist das 0.5-Quantil; describe zeigt die Quartile 25 %, 50 % und 75 %.'
 		},
 		modules: ['reading/inspect', 'columns/binning'],
 		docs: [{ api: 'qcut' }],
@@ -518,7 +518,7 @@ export const terms: GlossaryTerm[] = [
 		term: { en: 'Timedelta', de: 'Timedelta' },
 		definition: {
 			en: 'A duration, such as 10 minutes or 3 days. Subtracting two datetimes gives one, and adding one to a datetime moves it.',
-			de: 'Eine Zeitdauer, etwa 10 Minuten oder 3 Tage. Die Differenz zweier Zeitpunkte ist eine, und addiert zu einem Zeitpunkt verschiebt sie ihn.'
+			de: 'Eine Zeitdauer, etwa 10 Minuten oder 3 Tage. Die Differenz zweier Zeitpunkte ist eine, und addierst du eine zu einem Zeitpunkt, verschiebt sie ihn.'
 		},
 		modules: ['time-series/to-datetime', 'time-series/shift-diff'],
 		docs: [{ api: 'Timedelta' }],

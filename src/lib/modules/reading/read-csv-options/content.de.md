@@ -13,7 +13,7 @@ hinterher zu reparieren. Vier davon decken die meisten Dateien ab (siehe auch <D
 - `usecols` nennt die Spalten, die gelesen werden. Die übrigen werden übersprungen.
 - `parse_dates` nennt die Spalten, die zu echten Zeitstempeln werden.
 - `dtype` ordnet einem Spaltennamen den Typ zu, den die Spalte haben soll, statt des geratenen.
-- `na_values` nennt zusätzliche Zeichenketten, die "fehlt" bedeuten und zu `NaN` werden.
+- `na_values` nennt zusätzliche Zeichenketten, die „fehlt“ bedeuten und zu `NaN` werden.
 
 Das Beispiel nutzt die ersten drei am Sensorprotokoll. Hier gibt es nichts durchzuspielen, der Kern
 steckt in den ausgegebenen Dtypes:
@@ -31,7 +31,7 @@ steckt in den ausgegebenen Dtypes:
   erscheint als `<NA>`, und die Werte stehen als `832` da statt als `832.0`. Die letzte Ausgabe
   wählt die Lücke mit <DocLink api="Series.isna" /> aus: Messung 17, Kepler um 06:40.
 
-Der vierte Parameter, `na_values`, zählt, wenn eine Datei "fehlt" auf eigene Art schreibt. Die
+Der vierte Parameter, `na_values`, ist wichtig, wenn eine Datei „fehlt“ auf eigene Art schreibt. Die
 `earth_manifest.csv` der Missionskontrolle hat `unknown` in der Spalte `Qty`. Das Wort kennt pandas
 nicht, es bleibt also Text. Sag es ihm: `pd.read_csv("earth_manifest.csv", na_values=["unknown"])`.
 Standardmäßig behandelt pandas schon das leere Feld, `NA`, `n/a` und ein paar weitere Schreibweisen
@@ -73,5 +73,5 @@ begrenzen, was <DocLink api="read_csv" /> liest: `nrows` hört nach so vielen Da
 
 **Fazit:** Sag `read_csv`, was du erwartest: `usecols` für die Spalten, `parse_dates` für
 Zeitstempel, `dtype` für Kennungen und für ganze Zahlen mit Lücken (`"Int64"`) und `na_values` für
-selbstgemachte "fehlt"-Wörter. Mit `nrows` und `skiprows` wirfst du einen Blick in eine Datei, bevor du sie ganz liest,
+selbstgemachte „fehlt“-Wörter. Mit `nrows` und `skiprows` wirfst du einen Blick in eine Datei, bevor du sie ganz liest,
 aber `skiprows=10` überspringt auch die Kopfzeile. Prüfe danach wie immer die `dtypes`.

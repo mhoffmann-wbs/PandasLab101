@@ -9,7 +9,7 @@
 	import sql from './sql.ts';
 </script>
 
-Die beiden Module der Südzone, Aristarchus (ARI) und Kepler (KEP), schicken ihre Sensorlogs als
+Die beiden Module der Südzone, Aristarchus (ARI) und Kepler (KEP), schicken ihre Sensorprotokolle als
 getrennte Dateien. Beide haben dieselben Spalten, also bedeutet "in eine Tabelle bringen" nur
 eines: eine auf die andere stapeln. Genau das macht <DocLink api="concat" />. Es ist kein
 Abgleich über einen Schlüssel (das ist `merge`, das nächste Modul): `concat` stapelt, `merge`
@@ -72,7 +72,7 @@ auch die neuen ganzen Zahlen als Floats gespeichert.
 
 Beim Stapeln geht verloren, woher eine Zeile kam, außer eine Spalte sagt es.
 Übergib <DocLink api="concat" /> statt einer Liste ein **Dict** von Tabellen, dann werden die Schlüssel zu einer
-zusätzlichen Index-Ebene. `names=` benennt die Ebenen:
+zusätzlichen Indexebene. `names=` benennt die Ebenen:
 
 <PythonPanel code={examples.keys} />
 

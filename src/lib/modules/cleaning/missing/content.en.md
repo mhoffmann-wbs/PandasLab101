@@ -32,11 +32,11 @@ What the output shows:
 - `None` in a list becomes NaN in a float Series, so `pd.Series([1.0, None, 3.0])` has a NaN in the
   middle.
 - `s == np.nan` is `False` everywhere, even for the gap. NaN is not equal to anything, not even to
-  itself. So never test for missing with `==`; use `isna()` (the Series version is
-  <DocLink api="Series.isna" />). Its opposite is `notna()`.
+  itself. So never test for missing with `==`; use `isna()` (the Series version
+  is <DocLink api="Series.isna" />). Its opposite is `notna()`.
 - The last table shows `<NA>`, not `NaN`. `astype("Int64")` gives a **nullable** integer column
-  that keeps the whole numbers as integers and marks the gap with <DocLink api="NA" />. The
-  <DocLink guide="missing_data" /> guide explains when pandas uses which marker.
+  that keeps the whole numbers as integers and marks the gap with <DocLink api="NA" />.
+  The <DocLink guide="missing_data" /> guide explains when pandas uses which marker.
 
 <TryThis>
 

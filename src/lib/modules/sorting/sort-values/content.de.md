@@ -10,16 +10,16 @@
 </script>
 
 Das Erntelog listet die Ernten in der Reihenfolge, in der sie eingetragen wurden. Die Küche will sie
-nach Qualität: die beste Güteklasse zuerst, und innerhalb einer Klasse die größte Ernte zuerst. Das
+nach Qualität: die beste Güteklasse zuerst, und innerhalb einer Güteklasse die größte Ernte zuerst. Das
 sind zwei Sortierschlüssel, und <DocLink api="DataFrame.sort_values" /> nimmt sie als Liste.
 
 ```python
 harvests.sort_values(["grade", "kg"], ascending=[True, False])
 ```
 
-Der erste Schlüssel, `grade`, bestimmt die Reihenfolge. Erst wenn zwei Zeilen dieselbe Klasse haben,
+Der erste Schlüssel, `grade`, bestimmt die Reihenfolge. Erst wenn zwei Zeilen dieselbe Güteklasse haben,
 darf der zweite Schlüssel, `kg`, mitreden. Jeder Schlüssel hat seine eigene Richtung:
-`ascending=[True, False]` heißt Klasse A bis C, aber kg von groß nach klein. Gibst du nur ein
+`ascending=[True, False]` heißt Güteklasse A bis C, aber kg von groß nach klein. Gibst du nur ein
 einzelnes `True` oder `False` an, gilt es für alle Schlüssel.
 
 Geh es Schritt für Schritt durch: die Tabelle, dann die Sortierung mit den markierten Schlüsseln.
@@ -28,17 +28,17 @@ Geh es Schritt für Schritt durch: die Tabelle, dann die Sortierung mit den mark
 
 Das fällt in der sortierten Tabelle auf:
 
-- Der Index wandert mit seinen Zeilen. Zeile 9 (Ernte 10, die größte der Klasse A) steht jetzt oben
+- Der Index wandert mit seinen Zeilen. Zeile 9 (Ernte 10, die größte der Güteklasse A) steht jetzt oben
   und heißt immer noch 9. Sortieren nummeriert nie neu.
-- Ernte 14 hat noch keine Klasse, `grade` ist also `NaN`. Fehlende Werte landen am **Ende**, egal in
+- Ernte 14 hat noch keine Güteklasse, `grade` ist also `NaN`. Fehlende Werte landen am **Ende**, egal in
   welche Richtung. Mit `na_position="first"` stehen sie stattdessen oben.
 
 Jetzt in echtem pandas:
 
 <PythonPanel code={examples.byGrade} />
 
-Du bekommst alle 15 Zeilen: sieben der Klasse A, fünf der Klasse B, zwei der Klasse C und ganz unten
-die Ernte ohne Klasse. Innerhalb jeder Klasse fällt `kg` von oben nach unten.
+Du bekommst alle 15 Zeilen: sieben der Güteklasse A, fünf der Güteklasse B, zwei der Güteklasse C und ganz unten
+die Ernte ohne Güteklasse. Innerhalb jeder Güteklasse fällt `kg` von oben nach unten.
 
 Noch etwas zu Gleichständen. Bei einem einzelnen Schlüssel wie `kg` liegen die beiden Ernten mit
 8.4 kg (4 und 11) gleichauf. Der Standardalgorithmus von pandas ist nicht stabil, er darf gleiche
@@ -50,7 +50,7 @@ ursprüngliche Reihenfolge behalten, gib `kind="stable"` an.
 
 - Ergänze `na_position="first"`. Welche Zeile steht jetzt oben?
 - Gib `ascending=False` einmal ohne Liste an. Welche Ernte kommt zuerst, und wo landet die Ernte ohne
-  Klasse?
+  Güteklasse?
 - Sortiere nur nach `kg` mit `ascending=False, kind="stable"`. Welche der beiden Ernten mit 8.4 kg,
   4 oder 11, kommt zuerst? Warum?
 
@@ -65,7 +65,7 @@ sortieren soll. Hier das letzte Wort jedes Namens, mit <DocLink api="Series.str.
 
 <PythonPanel code={examples.bySurname} />
 
-Die ids kommen in der Reihenfolge 5, 1, 3, 4, 6, 2: Becker, Demir, Ferreira, Kamau, Nair, Watanabe.
+Die IDs kommen in der Reihenfolge 5, 1, 3, 4, 6, 2: Becker, Demir, Ferreira, Kamau, Nair, Watanabe.
 Die Spalte `name` enthält weiter die vollen Namen; der Schlüssel bestimmt nur die Reihenfolge und wird
 danach verworfen. Die Funktion muss eine Series zurückgeben, die so lang ist wie die Spalte, die sie
 bekommen hat. Bei einer Liste von Schlüsseln wird sie für jede Schlüsselspalte einzeln aufgerufen.

@@ -106,4 +106,16 @@ print(harvests["kg"].agg(["count", "mean", "min", "max"]).round(2).tolist())`);
 		expect(Number(q)).toBe(6.2);
 		await expect(sqlRows('sqlite', 'SELECT STDDEV_SAMP(kg) FROM harvests')).rejects.toThrow();
 	});
+
+	it('info() returns None, head() shows 5 rows, describe has 8 numbers, the highest temp_c is ARI', () => {
+		expect(
+			runSnippet(
+				examples.look +
+					'\nimport contextlib, io\nwith contextlib.redirect_stdout(io.StringIO()):\n    r = readings.info()\nprint(r is None, len(readings.head()), len(readings.describe()), readings.loc[readings["temp_c"].idxmax(), "module_id"])'
+			)
+				.trim()
+				.split('\n')
+				.at(-1)
+		).toBe('True 5 8 ARI');
+	});
 });

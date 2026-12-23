@@ -9,7 +9,7 @@
 	import sql from './sql.ts';
 </script>
 
-Jede Ernte in Selene bekommt eine Güteklasse: A, B oder C. Wie viele Ernten gibt es pro Klasse? Du
+Jede Ernte in Selene bekommt eine Güteklasse: A, B oder C. Wie viele Ernten gibt es pro Güteklasse? Du
 könntest dreimal filtern und die Zeilen zählen, oder du fragst pandas einmal:
 die Methode <DocLink api="Series.value_counts" /> zählt, wie oft jeder verschiedene Wert einer Spalte vorkommt,
 und sortiert das Ergebnis, den häufigsten zuerst.
@@ -37,19 +37,19 @@ erklärt.
 - Ergänze `normalize=True`. Du bekommst Anteile statt Anzahlen: `A` ist 0.5, denn 7 der 14
   bewerteten Ernten haben ein A. Die Series heißt jetzt `proportion`. Kombinierst du es mit
   `dropna=False`, zählt die Lücke mit: `A` sinkt auf 0.466667 (7 von 15).
-- Ergänze `ascending=True`, um mit der seltensten Klasse zu beginnen. `C` steht dann vorn.
+- Ergänze `ascending=True`, um mit der seltensten Güteklasse zu beginnen. `C` steht dann vorn.
 - Probiere `value_counts()` auf `plantings["module_id"]`. Drei Module haben die Anzahl 2 (`ARI`,
   `KEP`, `PLA`). Sie stehen in der Reihenfolge ihrer ersten Zeile in der Tabelle, nicht
   alphabetisch.
-- <DocLink api="Series.nunique" /> und <DocLink api="Series.unique" /> beantworten kleinere Fragen.
-  `harvests["grade"].nunique()` ist 3, die Zahl der verschiedenen Klassen (wieder ohne den
+- Die Methoden <DocLink api="Series.nunique" /> und <DocLink api="Series.unique" /> beantworten kleinere Fragen.
+  `harvests["grade"].nunique()` ist 3, die Zahl der verschiedenen Güteklassen (wieder ohne den
   fehlenden Wert). `harvests["grade"].unique()` listet sie in der Reihenfolge des Auftretens auf,
   inklusive `nan`.
 - Lies `crew.csv` ein und führe `crew["role"].value_counts()` aus. Vier Rollen für sechs Personen:
   `botanist` und `engineer` haben je 2, `commander` und `nutritionist` je 1. Zwei Zählwerte gehören
-  also je zwei Werten, und pandas verspricht nicht, welcher von beiden bei einem Gleichstand zuerst
-  kommt, verlass dich also nicht auf diese Reihenfolge. Brauchst du eine feste, sortiere das Ergebnis
-  zusätzlich nach dem Index.
+  also je zwei Werten, und jeder Gleichstand behält die Reihenfolge, in der die Rollen zuerst in
+  `crew` auftauchen. Diese Reihenfolge kommt aus den Daten, nicht aus den Rollen: Willst du einen
+  Gleichstand alphabetisch, sortiere das Ergebnis zusätzlich nach dem Index.
 
 </TryThis>
 

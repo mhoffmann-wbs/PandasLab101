@@ -9,7 +9,7 @@ Im wöchentlichen Sensorprotokoll enthält `module_id` fünf Namen, die sich 837
 `str`-Spalte speichert jeden dieser Texte einzeln. Der Dtype `category` speichert jeden
 verschiedenen Wert nur einmal, in einer Liste von _Kategorien_, und hält pro Zeile nur einen
 kleinen Integer-_Code_, der auf diese Liste zeigt. Er passt für jede Spalte mit wenigen
-verschiedenen Werten: Module, Noten, Statuswörter. Er spart Speicher und kann eine Reihenfolge
+verschiedenen Werten: Module, Güteklassen, Statuswörter. Er spart Speicher und kann eine Reihenfolge
 tragen, die du selbst festlegst (siehe
 den <DocLink guide="categorical" label="Leitfaden zu Categorical data" />).
 
@@ -31,17 +31,17 @@ vorher und nachher:
 
 ## Eine Reihenfolge, die du festlegst
 
-Normaler Text sortiert alphabetisch, was bei einer Note selten gemeint ist. Eine _geordnete_
+Normaler Text sortiert alphabetisch, was bei einer Güteklasse selten gemeint ist. Eine _geordnete_
 Kategorie hat die Reihenfolge, die du ihr gibst, über <DocLink api="CategoricalDtype" />. Hier steht
-die schlechteste Note zuerst, also ist `C` kleiner als `B` und `B` kleiner als `A`:
+die schlechteste Güteklasse zuerst, also ist `C` kleiner als `B` und `B` kleiner als `A`:
 
 <PythonPanel code={examples.ordered} />
 
 - `sort_values("grade")` (<DocLink api="DataFrame.sort_values" />) folgt jetzt `C, B, A`, und die
   noch nicht bewertete Ernte 14 steht zuletzt, wie bei `NaN` immer.
 - `harvests["grade"] >= "B"` funktioniert, weil die Kategorien geordnet sind: 12 Ernten haben `B`
-  oder besser. Eine Ernte ohne Note ergibt dort `False`, sie ist weder besser noch schlechter.
-- Die fehlende Note bleibt in einer Categorical-Spalte `NaN`. Sie hat keinen eigenen Code, in
+  oder besser. Eine Ernte ohne Güteklasse ergibt dort `False`, sie ist weder besser noch schlechter.
+- Die fehlende Güteklasse bleibt in einer Categorical-Spalte `NaN`. Sie hat keinen eigenen Code, in
   `.cat.codes` steht für sie `-1`.
 
 ## Die Falle: Kategorien überleben ihre Zeilen

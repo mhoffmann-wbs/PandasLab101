@@ -19,7 +19,7 @@ laufende Summe dem Kalender.
 
 <StepPlayer code={frames.total} start="compute" />
 
-Die erste Zeile ist nur ihre eigenen 9.6 kg; jede spätere Zeile ist die Zeile darüber plus ihr
+Die erste Zeile besteht nur aus ihren eigenen 9.6 kg; jede spätere Zeile ist die Zeile darüber plus ihr
 eigener Wert. Ein `NaN` bliebe `NaN` und würde übersprungen, die Summe danach liefe also weiter. Für
 eine laufende Summe nach Datum müssen die Zeilen zuerst nach Datum sortiert sein: `cumsum` addiert
 in der Reihenfolge, die die Zeilen haben.
@@ -32,7 +32,7 @@ des größten Werts. In einer True/False-Spalte ist der größte Wert `True`, un
 **erste** Zeile zurück, die ihn hat: Label 9, geerntet am 2041-03-11.
 
 Der Trick hat eine Falle: Ist kein Wert `True`, ist der größte Wert `False`, und `idxmax` gibt die
-erste Zeile zurück, Label 0, ohne jede Warnung. Prüf vorher `over.any()`, bevor du ihm traust.
+erste Zeile zurück, Label 0, ohne jede Warnung. Prüf `over.any()`, bevor du dem Ergebnis traust.
 
 <TryThis>
 

@@ -4,7 +4,7 @@ export default {
 	order: 30,
 	title: {
 		en: 'Rank values: who is first, who ties',
-		de: 'Werte ranken: wer ist Erster, wer teilt sich den Platz'
+		de: 'Plätze vergeben: wer ist Erster, wer teilt sich den Platz'
 	},
 	summary: {
 		en: 'rank gives every value its place as a float; the method decides what tied values get.',

@@ -9,7 +9,7 @@
 	import sql from './sql.ts';
 </script>
 
-Wie viele Kilogramm hat jedes Anbaumodul geerntet? Das Erntelog kennt die `kg`, aber von jeder Ernte nur
+Wie viele Kilogramm hat jedes Anbaumodul geerntet? Das Ernteprotokoll kennt die `kg`, aber von jeder Ernte nur
 die `planting_id`, nicht das Modul. Das Modul steht in `plantings`. Die Antwort ist auf zwei Tabellen
 verteilt, und beide haben eine gemeinsame Spalte: `planting_id`.
 
@@ -32,7 +32,7 @@ Das fällt auf:
 - Die Spalten sind die der linken Tabelle, danach die übrigen Spalten der rechten: `crop_id`,
   `module_id`, `sown`, `plants`. Der Schlüssel `planting_id` steht nur einmal da.
 - Der Index ist neu, 0 bis 14. Der Index der Eingaben überlebt einen Merge nicht.
-- Pflanzung 9 und 10 haben noch keine Ernten und kommen in keiner Ergebniszeile vor. Standardmäßig
+- Die Pflanzungen 9 und 10 haben noch keine Ernten und kommen in keiner Ergebniszeile vor. Standardmäßig
   behält `merge` nur Schlüssel, die auf beiden Seiten vorkommen. Wie sich das ändern lässt, zeigt das
   nächste Modul.
 
@@ -46,9 +46,9 @@ Plato nur 16.3 kg.
 
 <TryThis>
 
-- <DocLink api="merge" /> als Funktion macht dasselbe: `pd.merge(harvests, plantings, on="planting_id")`.
+- Als Funktion macht <DocLink api="merge" /> dasselbe: `pd.merge(harvests, plantings, on="planting_id")`.
 - Lass `on=` weg. pandas nimmt dann die Spalten, die beide Tabellen gemeinsam haben, hier nur
-  `planting_id`, und das Ergebnis ist identisch. Ausdrücklich ist sicherer: Eine neue gemeinsame Spalte
+  `planting_id`, und das Ergebnis ist identisch. Explizit ist sicherer: Eine neue gemeinsame Spalte
   würde den Join unbemerkt verändern.
 - Häng einen zweiten Merge an, um die Art zu bekommen: Lade `crops` mit `pd.read_csv("crops.csv")` und
   verbinde über `crop_id`. Das Ergebnis hat weiterhin 15 Zeilen. Welche Art hat die meisten kg gebracht?
@@ -57,7 +57,7 @@ Plato nur 16.3 kg.
 
 ## Schlüssel mit unterschiedlichen Namen
 
-Oft heißt die Schlüsselspalte auf beiden Seiten anders. Das Crew-Log speichert den Autor als Text
+Oft heißt die Schlüsselspalte auf beiden Seiten anders. Das Crew-Protokoll speichert den Autor als Text
 (`author`), `crew` nennt denselben Text `name`. Sag es <DocLink api="DataFrame.merge" /> mit `left_on` und
 `right_on`:
 
@@ -65,8 +65,8 @@ Oft heißt die Schlüsselspalte auf beiden Seiten anders. Das Crew-Log speichert
 
 Das fällt auf:
 
-- Das Log hat 6 Einträge und jeder Autor steht in `crew`, das Ergebnis hat also 6 Zeilen, in der
-  Reihenfolge des Logs.
+- Das Protokoll hat 6 Einträge und jeder Autor steht in `crew`, das Ergebnis hat also 6 Zeilen, in der
+  Reihenfolge des Protokolls.
 - Beide Schlüsselspalten bleiben: `author` und `name` enthalten denselben Text. Nur mit `on=` fasst pandas
   sie zu einer Spalte zusammen. Wirf eine davon weg, wenn du nicht beide brauchst.
 - Priya Nair hat zwei Einträge geschrieben, und beide bekommen ihre Zeile aus `crew`: der Many-to-one-Fall

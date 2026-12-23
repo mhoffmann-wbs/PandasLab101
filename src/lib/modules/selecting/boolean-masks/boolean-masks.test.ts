@@ -85,4 +85,14 @@ describe.skipIf(!hasVenvPython())('selecting/boolean-masks', () => {
 	it('TryThis: Plato has six readings', () => {
 		expect(run('print(len(readings[readings["module_id"] == "PLA"]))').trim()).toBe('6');
 	});
+
+	it('NaN fails every comparison except !=; rows 12 to 17 are Kepler, the coolest module', () => {
+		expect(
+			run(
+				'n = readings.loc[readings["temp_c"].isna(), "temp_c"]\nprint([bool((op(n, 22)).all()) for op in (lambda a, b: a > b, lambda a, b: a < b, lambda a, b: a == b, lambda a, b: a >= b, lambda a, b: a <= b, lambda a, b: a != b)])\nprint(readings.loc[12:17, "module_id"].unique().tolist(), readings.groupby("module_id")["temp_c"].mean().idxmin())'
+			)
+				.trim()
+				.split('\n')
+		).toEqual(['[False, False, False, False, False, True]', "['KEP'] KEP"]);
+	});
 });

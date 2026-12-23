@@ -35,7 +35,7 @@ Four things to notice:
 The keys are now index levels, not columns. Often you want them back as ordinary columns, to
 filter, merge or export the result. There are two ways to get a flat table:
 
-- <DocLink api="Series.reset_index" /> moves every index level back into a column and numbers the
+- Then <DocLink api="Series.reset_index" /> moves every index level back into a column and numbers the
   rows 0, 1, 2, and so on. The Series becomes a DataFrame.
 - `as_index=False` in <DocLink api="DataFrame.groupby" /> does the same while grouping.
 

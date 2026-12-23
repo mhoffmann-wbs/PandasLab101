@@ -70,7 +70,7 @@ behalten hat, die erste in der Tabelle.
 
 `drop_duplicates` auf den gewählten Spalten ist `SELECT DISTINCT`: Die 15 Ernten stammen aus 8
 Pflanzungen. Der Unterschied: `drop_duplicates` behält ganze Zeilen und ihren Index (mit `keep`
-wählst du, welche der Dubletten), `DISTINCT` behält nur die Spalten, die du auswählst.
+wählst du, welche der Duplikate), `DISTINCT` behält nur die Spalten, die du auswählst.
 
 </SqlCompare>
 

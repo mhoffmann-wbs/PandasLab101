@@ -54,7 +54,9 @@ describe.skipIf(!hasVenvPython())('selecting/combining-masks', () => {
 	});
 
 	it('without brackets: TypeError; and / or / not: ValueError about the truth value', () => {
-		expect(err('readings["temp_c"] > 22 & readings["humidity_pct"] < 70')).toMatch(/^TypeError/);
+		expect(err('readings["temp_c"] > 22 & readings["humidity_pct"] < 70')).toMatch(
+			/^TypeError .*float64/
+		);
 		for (const e of [
 			'readings["temp_c"] > 22 and readings["humidity_pct"] < 70',
 			'readings["temp_c"] > 22 or readings["humidity_pct"] < 70',

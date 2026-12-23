@@ -26,7 +26,7 @@ gruppiert, `kg` wird pro Paar summiert, und die zweite Indexebene `grade` wander
 Das fällt auf:
 
 - Pflanzung 3 hat jetzt `18.0` unter `A`: Die zwei A-Ernten mit 9.6 und 8.4 kg wurden addiert.
-  Das Standard-`aggfunc` ist `"mean"`; ohne `aggfunc="sum"` stünde in derselben Zelle `9.0`.
+  Der Standardwert von `aggfunc` ist `"mean"`; ohne `aggfunc="sum"` stünde in derselben Zelle `9.0`.
   Sag also, was du meinst.
 - Paare, die nie vorkamen, sind `NaN`: Pflanzung 1 hat keine C-Ernte. Wegen der `NaN` sind alle
   Spalten `float64`.
@@ -57,7 +57,7 @@ Paar nie vorkam. Auch hier fehlt die Ernte ohne Güteklasse. Lies die Tabellen z
 
 <TryThis>
 
-- Entferne `aggfunc="sum"` und sieh dir Pflanzung 3, Klasse A an: Der Mittelwert ist `9.0`.
+- Entferne `aggfunc="sum"` und sieh dir Pflanzung 3, Güteklasse A an: Der Mittelwert ist `9.0`.
 - Zähle statt zu summieren: `values="harvest_id", aggfunc="count", fill_value=0` ergibt dieselbe
   Tabelle wie `crosstab`, wieder `int64`.
 - Pro Modul statt pro Pflanzung:
@@ -80,7 +80,7 @@ Das fällt auf:
   die Wertspalte `kg`. Eine Liste mehrerer Funktionen fügt die Funktion immer als Ebene hinzu.
 - `stats["count"]` wählt eine Funktion und gibt eine Tabelle mit der Spalte `kg` zurück;
   `stats[("sum", "kg")]` wählt eine einzelne Spalte als Series.
-- Ohne `columns="grade"` fällt die Ernte ohne Note nicht heraus: Die fünf Summen ergeben 146.6 kg, die ganze
+- Ohne `columns="grade"` fällt die Ernte ohne Güteklasse nicht heraus: Die fünf Summen ergeben 146.6 kg, die ganze
   Ernte, und `count` zählt 15 Ernten.
 
 <TryThis>
@@ -107,6 +107,6 @@ Güteklassen im Voraus kennen, während `pivot_table` sie in den Daten findet.
 </SqlCompare>
 
 **Fazit:** `pivot_table` ist `pivot` plus eine Aggregation, doppelte Paare sind also kein Problem.
-Nenne das `aggfunc` (Standard ist `"mean"`), rechne mit `NaN` für Paare, die nie vorkamen, und
+Gib `aggfunc` an (Standard ist `"mean"`), rechne mit `NaN` für Paare, die nie vorkamen, und
 setze `fill_value`, wenn null die richtige Antwort ist. Zeilen mit einem `NaN`-Schlüssel fallen
 weg. Für reine Paarzählungen ist `crosstab` die Abkürzung.

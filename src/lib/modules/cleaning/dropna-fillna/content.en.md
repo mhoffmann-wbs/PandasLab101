@@ -35,8 +35,8 @@ the other options:
 - `readings.dropna()` with no arguments drops 2 rows (30 → 28), because it counts a gap in any
   column. With `subset=["temp_c"]` only 1 row goes (30 → 29). Add `how="all"` to drop only rows where
   every column is empty.
-- `ffill` fills row 26 with 20.8. The mean of the whole column (via
-  <DocLink api="Series.mean" />) would put 23.0 there, a value that fits Plato's cool module much
+- `ffill` fills row 26 with 20.8. The mean of the whole column
+  (via <DocLink api="Series.mean" />) would put 23.0 there, a value that fits Plato's cool module much
   worse than its own neighbours. Forward fill only makes sense when the order means something, as it
   does in a time series. It would be nonsense on a table of unrelated harvests.
 - `fillna` with a dict fills per column: after filling `temp_c` and `humidity_pct`, only the `co2_ppm`

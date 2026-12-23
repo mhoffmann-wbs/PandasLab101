@@ -76,8 +76,8 @@ es sortiert, hier `reading_id`.
 <SqlCompare pair={sql.stats}>
 
 Ein Teil von `describe` ist einfache Aggregation: `count`, `mean`, `min` und `max` sind `COUNT`,
-`AVG`, `MIN` und `MAX`. Für die Ernten sind das 15 Werte, ein Mittelwert von 9,77 kg, 1,2 kg und
-41,0 kg. Wie `describe` zählt `COUNT(kg)` nur die Werte, die da sind. Der Rest hat keine gemeinsame
+`AVG`, `MIN` und `MAX`. Für die Ernten sind das 15 Werte, ein Mittelwert von 9.77 kg, 1.2 kg und
+41.0 kg. Wie `describe` zählt `COUNT(kg)` nur die Werte, die da sind. Der Rest hat keine gemeinsame
 Schreibweise: Die Standardabweichung heißt in PostgreSQL `STDDEV_SAMP` und fehlt in SQLite, die
 Quartile brauchen in PostgreSQL `percentile_cont`. `describe` liefert dir alle acht Zahlen für jede
 numerische Spalte in einem Aufruf.

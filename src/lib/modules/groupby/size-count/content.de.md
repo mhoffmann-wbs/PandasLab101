@@ -54,14 +54,13 @@ zählt nur diese eine Spalte.
   `harvests.groupby("grade", dropna=False).size()` (lade die Tabelle mit
   `pd.read_csv("harvests.csv")`). Die unbewertete Ernte 14 bildet eine eigene `NaN`-Gruppe mit
   1 Zeile.
-
 - Vergleiche `harvests["grade"].value_counts()` mit `harvests.groupby("grade").size()`. Beide geben 7,
   5 und 2. `value_counts` sortiert nach Anzahl, die größte zuerst, und nennt das Ergebnis `count`;
   `size()` sortiert nach Schlüssel und hat keinen Namen. (Bei dieser Spalte stimmen die beiden
   Reihenfolgen zufällig überein.)
 - Zähle die verschiedenen Werte pro Gruppe: `harvests.groupby("planting_id")["grade"].nunique()`
   (<DocLink api="api.typing.SeriesGroupBy.nunique" />). Pflanzung 8 bekommt 1: Ihre Ernte ohne
-  Klasse zählt nicht mit. Mit `dropna=False` bei `nunique` wird daraus 2.
+  Güteklasse zählt nicht mit. Mit `dropna=False` bei `nunique` wird daraus 2.
 
 </TryThis>
 

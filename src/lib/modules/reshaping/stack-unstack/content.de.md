@@ -77,8 +77,8 @@ Reihenfolge.
   `NaN` sind sie gleich, weil `sum` `NaN` überspringt.
 - Zähle statt zu summieren: `harvests.groupby(["planting_id", "grade"]).size().unstack(fill_value=0)`.
   Pflanzung 3 hat 2 A-Ernten.
-- `unstack` funktioniert auch bei einem DataFrame mit MultiIndex, siehe
-  <DocLink api="DataFrame.unstack" />: Es fügt die Ebene als neue innere Ebene der Spaltenbeschriftungen
+- `unstack` funktioniert auch bei einem DataFrame mit MultiIndex,
+  siehe <DocLink api="DataFrame.unstack" />: Es fügt die Ebene als neue innere Ebene der Spaltenbeschriftungen
   hinzu, die Spalten werden also zu einem MultiIndex.
 - Unstack braucht eindeutige Labels: `harvests.set_index(["planting_id", "grade"])["kg"].unstack()` löst
   `ValueError: Index contains duplicate entries, cannot reshape` aus, weil Pflanzung 3 zwei A-Ernten hat. Nach
@@ -91,7 +91,7 @@ Reihenfolge.
 
 ## Eine flache Tabelle für den Bericht
 
-Die entstapelte Tabelle hat `planting_id` noch als Index und den Namen `grade` am Spaltenindex. Um sie als
+Die aufgelöste Tabelle hat `planting_id` noch als Index und den Namen `grade` am Spaltenindex. Um sie als
 einfache Tabelle weiterzugeben, mit `planting_id` als Spalte, rufst du <DocLink api="DataFrame.reset_index" />
 auf. Der Name `grade` bleibt an den Spalten hängen und steht in der Kopfzeile. Entferne ihn
 mit <DocLink api="DataFrame.rename_axis" /> und `columns=None`:

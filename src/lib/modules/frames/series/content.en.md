@@ -32,10 +32,10 @@ The column comes out of the table with square brackets, `readings["temp_c"]`. Th
 asks the Series for its parts:
 
 - the first six rows, via <DocLink api="Series.head" />,
-- <DocLink api="Series.index" />: `RangeIndex(start=0, stop=30, step=1)`, the labels 0 to 29, stored
+- the index, <DocLink api="Series.index" />: `RangeIndex(start=0, stop=30, step=1)`, the labels 0 to 29, stored
   as a start, a stop and a step rather than as 30 numbers,
-- <DocLink api="Series.dtype" /> and <DocLink api="Series.name" />: `float64` and `temp_c`,
-- <DocLink api="Series.values" />: the values alone, without labels (the first three),
+- the dtype and name, <DocLink api="Series.dtype" /> and <DocLink api="Series.name" />: `float64` and `temp_c`,
+- the values, <DocLink api="Series.values" />: the values alone, without labels (the first three),
 - a single value looked up by its label with <DocLink api="Series.loc" />: label `3` is the fourth
   reading of Tycho, 22.2 °C. Label and position happen to be the same here, but they are two
   different things; chapter 2 comes back to that.

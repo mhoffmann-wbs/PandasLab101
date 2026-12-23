@@ -58,7 +58,7 @@ als Spalte. Die zweite sind die verbundenen Pflanzungen. Die Pflanzungen 4 und 8
   `modules.set_index("module_id").join(plantings.set_index("module_id"), validate="1:1")`, und du bekommst
   einen `MergeError`, weil ein Modul mehrere Pflanzungen hat.
 - Behalte nur einige Pflanzungen, zum Beispiel `plantings[plantings["plants"] > 40]`, und verbinde
-  erneut. Das Ergebnis behält die ursprünglichen Indexwerte dieser Zeilen. Mit `merge` beginnt der
+  erneut. Das Ergebnis behält die ursprünglichen Index-Labels dieser Zeilen. Mit `merge` beginnt der
   Index dagegen bei 0.
 
 </TryThis>

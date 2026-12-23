@@ -24,7 +24,7 @@ filtert die Tabelle.
 <StepPlayer code={frames.both} start="compute" />
 
 Eine Zeile kommt nur durch, wenn beide Masken `True` sagen. Messung 8 (Copernicus um 06:10) ist
-warm, aber mit 71,4 % zu feucht, die zweite Maske hält sie auf. Und der Index springt wieder: Die
+warm, aber mit 71.4 % zu feucht, die zweite Maske hält sie auf. Und der Index springt wieder: Die
 Zeilenlabels sind die der ursprünglichen Tabelle.
 
 Dieselbe Idee in echtem pandas, mit jeder Maske in einer Variablen:
@@ -74,8 +74,8 @@ sind.
 
 <PythonPanel code={examples.glitch} />
 
-Die erste Tabelle hat genau eine Zeile: Aristarchus um 06:50 mit 31,8 °C, Label 23, nach fünf
-Messungen zwischen 25,6 und 26,8 °C. Die zweite Ausgabe zeigt drei Zahlen: 21 Zeilen für `^`, 8 für
+Die erste Tabelle hat genau eine Zeile: Aristarchus um 06:50 mit 31.8 °C, Label 23, nach fünf
+Messungen zwischen 25.6 und 26.8 °C. Die zweite Ausgabe zeigt drei Zahlen: 21 Zeilen für `^`, 8 für
 `&` und 29 für `|`. Die Zahlen gehen auf, denn `|` ist „genau eine“ plus „beide“: 21 + 8 = 29.
 
 Die letzte Zeile ist die Falle von oben, mit den Masken in Variablen.

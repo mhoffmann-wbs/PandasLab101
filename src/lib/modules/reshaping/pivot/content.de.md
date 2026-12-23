@@ -59,7 +59,7 @@ harvests.dropna().pivot(index="planting_id", columns="grade", values="kg")
 <StepPlayer code={examples.duplicates} start="reshape" />
 
 pandas wirft `ValueError: Index contains duplicate entries, cannot reshape`. Es weigert sich, zwischen
-9,6 und 8,4 kg zu wählen. Entweder entfernst du die Duplikate vorher, oder du sagst, wie sie
+9.6 und 8.4 kg zu wählen. Entweder entfernst du die Duplikate vorher, oder du sagst, wie sie
 zusammengefasst werden sollen, und dafür ist <DocLink api="DataFrame.pivot_table" /> da, das nächste
 Modul.
 
@@ -70,7 +70,7 @@ Wochentag. Schmilz ihn zu einer langen Tabelle, wirf die freien Tage weg und piv
 
 <StepPlayer code={frames.roundtrip} start="reshape" />
 
-Du bekommst die Tabelle der Module pro Crewmitglied und Tag, aber die Tagesspalten kommen
+Du bekommst die Tabelle der Module pro Crew-Mitglied und Tag, aber die Tagesspalten kommen
 **alphabetisch sortiert** zurück: `fri`, `mon`, `sat`, `sun`, `thu`, `tue`, `wed`. Die ursprüngliche
 Reihenfolge `mon` bis `sun` ist weg, weil `pivot` die Beschriftungen sortiert. Wähle die Spalten in
 der gewünschten Reihenfolge aus: `wide[["mon", "tue", "wed", "thu", "fri", "sat", "sun"]]`.
@@ -103,7 +103,7 @@ Das fällt auf:
 - Die 3 leeren Zellen sind die Logger-Lücke. Kepler war am 11. März von 13:00 bis 15:00 offline: Für diese
   Stunden gibt es keine Zeilen, und `pivot` macht aus jedem fehlenden Paar `NaN`. In der langen Tabelle ist die
   Lücke unsichtbar, im Raster fällt sie auf.
-- Die Stunden sind Text (`"00"` bis `"23"`), sie sortieren also richtig und `"12":"16"` schneidet einen
+- Die Stunden sind Text (`"00"` bis `"23"`), sie sortieren also richtig und `"11":"16"` schneidet einen
   Spaltenbereich heraus.
 
 <TryThis>

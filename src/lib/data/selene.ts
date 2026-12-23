@@ -97,7 +97,7 @@ export const selene: TableDef[] = [
 		name: 'crops',
 		description: {
 			en: 'The crops the greenhouse can grow, with their ideal temperature range.',
-			de: 'Die Pflanzen, die das Gewächshaus anbauen kann, mit ihrem idealen Temperaturbereich.'
+			de: 'Die Kulturen, die das Gewächshaus anbauen kann, mit ihrem idealen Temperaturbereich.'
 		},
 		primaryKey: ['crop_id'],
 		columns: [
@@ -123,7 +123,7 @@ export const selene: TableDef[] = [
 		name: 'plantings',
 		description: {
 			en: 'Which crop was sown in which module, when, and how many plants.',
-			de: 'Welche Pflanze wann in welchem Modul gesät wurde, und wie viele Pflanzen.'
+			de: 'Welche Kultur wann in welchem Modul gesät wurde, und wie viele Pflanzen.'
 		},
 		primaryKey: ['planting_id'],
 		columns: [

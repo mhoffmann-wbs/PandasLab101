@@ -67,7 +67,7 @@ describe('module registry', () => {
 
 	it('never starts a content line with an inline DocLink (mdsvex would break the paragraph there)', () => {
 		for (const [path, text] of Object.entries(contentSources)) {
-			const bad = text.split('\n').filter((line) => line.startsWith('<DocLink'));
+			const bad = text.split('\n').filter((line) => /^\s*(?:[-*] |\d+\. )?<DocLink/.test(line));
 			expect(bad, path).toEqual([]);
 		}
 	});

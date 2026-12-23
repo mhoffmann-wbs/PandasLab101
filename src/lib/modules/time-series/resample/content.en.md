@@ -73,7 +73,7 @@ heater spike. `unstack("module_id")` turns the modules into columns. Put the `Gr
 of the index levels flips. For a single module the numbers are the same as with `resample("D")`.
 
 One difference from `resample`: there, empty bins appear. Here, in a `groupby` with another key, they
-do not: KEP's hourly groups number 165, the rows that exist, where `resample("h")` gave 168.
+do not: KEP has 165 hourly groups, one per existing row, where `resample("h")` gave 168.
 
 <SqlCompare pair={sql.daily}>
 

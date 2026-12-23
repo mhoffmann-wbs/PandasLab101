@@ -27,14 +27,14 @@ bekommt die aktuelle Tabelle als `d`.
 <StepPlayer code={frames.chain} start="assign" />
 
 Das zweite `assign` benutzt `d["span_c"]`, eine Spalte, die in `crops` selbst gar nicht existiert.
-Nur die Lambda sieht sie, weil sie das Ergebnis des ersten `assign` bekommt.
+Nur das Lambda sieht sie, weil es das Ergebnis des ersten `assign` bekommt.
 
 Lass alle drei Varianten in echtem pandas laufen:
 
 <PythonPanel code={examples.assign} />
 
 Die erste Zeile gibt `False` aus: Nach `crops.assign(…)` hat das Original kein `span_c`. Die Tabelle
-`wide` hat es, mit 6.0, 6.0 und 7.0 für die ersten drei Pflanzen. Nach der einfachen Zuweisung gibt
+`wide` hat es, mit 6.0, 6.0 und 7.0 für die ersten drei Kulturen. Nach der einfachen Zuweisung gibt
 die Prüfung `True` aus: Jetzt hat sich `crops` selbst verändert. Die Kette endet mit zwei neuen
 Spalten, und nur Bloomsdale und Tycho Early, beide mit einer Spanne von 8.0, sind `wide`.
 

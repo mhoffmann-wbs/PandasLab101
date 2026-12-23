@@ -88,7 +88,7 @@ nur die beiden Zahlen darüber.
 <SqlCompare pair={sql.hotDry}>
 
 Der String, den du `query` gibst, liest sich fast wie eine `WHERE`-Klausel: Spaltennamen ohne
-`readings[...]` und `and` statt `&`. Beide liefern die zwei Kopernikus-Messungen von 06:30 und
+`readings[...]` und `and` statt `&`. Beide liefern die zwei Copernicus-Messungen von 06:30 und
 06:40. Ein Unterschied beim Schreiben: SQL vergleicht mit einem einfachen `=`, `query` mit `==`, wie
 in Python.
 

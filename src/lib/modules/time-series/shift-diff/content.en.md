@@ -49,8 +49,8 @@ Some things to read off:
 - Row 6, the first COP reading, shows `2.4` in `whole` (24.6 minus TYC's 22.2) and `NaN` in
   `per_module`. Everywhere else inside a module the two columns agree.
 - The whole-table version invents a change at every boundary, 2.4 for COP, -4.8 for KEP, 6.1 for ARI
-  and -10.6 for PLA, and only the very first row of the table is `NaN`. The grouped version has a
-  `NaN` at the start of all five modules.
+  and -10.6 for PLA: at the boundaries only the very first row of the table is `NaN`. The grouped
+  version has a `NaN` at the start of all five modules.
 - Plato's missing reading at 06:20 costs two differences: the row itself (nothing to subtract) and the row after
   it (nothing to subtract from). That is why the grouped result has 7 `NaN`, not 5.
 - `shift` and `diff` turn an integer column into `float64`: `reading_id` is `int64`, `reading_id.shift()`

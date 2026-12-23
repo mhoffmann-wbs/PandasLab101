@@ -39,13 +39,14 @@ with `dropna=False`, adds a row `NaN` with a count of 1. So the 15 rows are acco
 - Add `ascending=True` to start with the rarest grade. `C` comes first.
 - Try `value_counts()` on `plantings["module_id"]`. Three modules share a count of 2 (`ARI`, `KEP`,
   `PLA`). They come in the order of their first row in the table, not alphabetically.
-- <DocLink api="Series.nunique" /> and <DocLink api="Series.unique" /> answer smaller questions.
+- The methods <DocLink api="Series.nunique" /> and <DocLink api="Series.unique" /> answer smaller questions.
   `harvests["grade"].nunique()` is 3, the number of distinct grades (again without the missing one).
   `harvests["grade"].unique()` lists them in order of appearance, `nan` included.
 - Read `crew.csv` and run `crew["role"].value_counts()`. Four roles for six people: `botanist` and
   `engineer` have 2 each, `commander` and `nutritionist` 1 each. Two counts are shared by two
-  values each, and pandas doesn't promise which of a tie comes first, so don't build on that order.
-  If you need a fixed one, sort the result by index too.
+  values each, and each tie keeps the order in which the roles first appear in `crew`. That order
+  comes from the data, not from the roles: to list a tie alphabetically, sort the result by index
+  too.
 
 </TryThis>
 

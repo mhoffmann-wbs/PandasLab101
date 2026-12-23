@@ -5,7 +5,7 @@ export default {
 	title: { en: 'Filter rows with a boolean mask', de: 'Zeilen mit einer booleschen Maske filtern' },
 	summary: {
 		en: 'A comparison gives a True/False per row; df[mask] keeps the rows where it is True.',
-		de: 'Ein Vergleich liefert ein True/False pro Zeile; df[maske] behält die Zeilen mit True.'
+		de: 'Ein Vergleich liefert ein True/False pro Zeile; df[mask] behält die Zeilen mit True.'
 	},
 	docs: [
 		{ guide: 'indexing' },

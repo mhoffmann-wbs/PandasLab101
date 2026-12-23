@@ -31,13 +31,13 @@ table is about. So that is where to start.
 
 Four levers, from safest to most lossy:
 
-- **Right type for dates.** `taken_at` as text costs tens of kilobytes. After
-  <DocLink api="to_datetime" /> it is `datetime64` at 8 bytes per row: 6696 bytes.
+- **Right type for dates.** `taken_at` as text costs tens of kilobytes.
+  After <DocLink api="to_datetime" /> it is `datetime64` at 8 bytes per row: 6696 bytes.
 - **`category` for repeated text.** `module_id` has five different values in 837 rows.
   A categorical stores each value once plus a small integer code per row (the module on
   categories explains how).
-- **`float32` for floats.** Half the bytes, but a float32 has only about 7 significant digits.
-  <DocLink api="DataFrame.astype" /> changes the values too, as you can see in the last line of the
+- **`float32` for floats.** Half the bytes, but a float32 has only about 7 significant
+  digits. <DocLink api="DataFrame.astype" /> changes the values too, as you can see in the last line of the
   output below. Use it where the precision is fine, such as sensor readings that were never that
   exact.
 - **Smaller integers.** See the next panel.
@@ -84,6 +84,6 @@ need all columns, `dtype` still saves memory.
 </TryThis>
 
 **Takeaway:** check `memory_usage(deep=True)` (or `info(memory_usage="deep")`), because without
-`deep` text is under-counted. Float64 costs 8 bytes per row; text costs much more. Parse dates,
+`deep` text is under-counted. `float64` costs 8 bytes per row; text costs much more. Parse dates,
 use `category` for repeated text, `downcast="integer"` for whole numbers and `float32` only where
 the precision is fine. Best of all: skip columns with `usecols` and set types in `read_csv`.

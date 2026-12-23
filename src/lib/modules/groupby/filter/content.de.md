@@ -9,13 +9,13 @@
 	import sql from './sql.ts';
 </script>
 
-Die Küche will das Erntelog nur der ergiebigen Pflanzungen: derjenigen, die insgesamt mehr als
+Die Küche will das Ernteprotokoll nur der ergiebigen Pflanzungen: derjenigen, die insgesamt mehr als
 15 kg geliefert haben. Eine Zeilenmaske kann das nicht entscheiden. Eine einzelne Ernte mit 9.6 kg
 weiß nicht, was der Rest ihrer Pflanzung gebracht hat. Die Entscheidung gehört zur ganzen Gruppe und
 gilt für alle ihre Zeilen auf einmal.
 
 Dafür ist <DocLink api="api.typing.DataFrameGroupBy.filter" /> da. Du gibst eine Funktion mit;
-pandas ruft sie einmal pro Gruppe auf und übergibt ihr die Gruppe als kleines DataFrame. Liefert die
+pandas ruft sie einmal pro Gruppe auf und übergibt ihr die Gruppe als kleinen DataFrame. Liefert die
 Funktion `True`, bleiben die Zeilen der Gruppe. Liefert sie `False`, verschwinden alle.
 
 ```python
@@ -34,7 +34,7 @@ Das fällt auf:
 - Sie muss genau ein `True` oder `False` zurückgeben. Alles andere, etwa `len(g)`, löst einen
   `TypeError` aus.
 - Das Ergebnis ist nicht eine Zeile pro Gruppe. Es sind die ursprünglichen Zeilen mit allen Spalten,
-  ihren ursprünglichen Indexlabels und in ursprünglicher Reihenfolge. Hier bleiben 7 von 15 Zeilen,
+  ihren ursprünglichen Index-Labels und in ursprünglicher Reihenfolge. Hier bleiben 7 von 15 Zeilen,
   aus den Pflanzungen 1, 3, 5 und 6.
 - Die Zeilen einer Pflanzung bleiben oder gehen gemeinsam. Ernte 1 (9.6 kg) bleibt, weil Pflanzung 3
   zusammen 26.4 kg bringt. Ernte 5 (5.5 kg) geht, weil Pflanzung 2 nur 10.4 kg erreicht.
@@ -60,9 +60,9 @@ Schritt; die Maske ist praktisch, wenn du die Summe auch als Spalte brauchst.
 - Schreibe die Transform-Maske von oben und vergleiche das Ergebnis mit `big`: `.equals(big)` ist
   `True`.
 - Gib statt eines Bools eine Zahl zurück, `lambda g: len(g)`, und lies den `TypeError`.
-- Finde die Pflanzungen, die noch eine Ernte ohne Klasse haben: `lambda g: g["grade"].isna().any()`.
+- Finde die Pflanzungen, die noch eine Ernte ohne Güteklasse haben: `lambda g: g["grade"].isna().any()`.
   Du bekommst die Ernten 8 und 14, beide von Pflanzung 8: Der Filter liefert alle Zeilen einer
-  Pflanzung, mit und ohne Klasse.
+  Pflanzung, mit und ohne Güteklasse.
 - Filtere auf den Gruppenmittelwert statt auf die Summe: `lambda g: g["kg"].mean() > 12`. Nur die
   Pflanzungen 1, 5 und 6 bestehen (4 Zeilen). Pflanzung 3 hat insgesamt 26.4 kg, aber nur einen
   Mittelwert von 8.8.
@@ -71,7 +71,7 @@ Schritt; die Maske ist praktisch, wenn du die Summe auch als Spalte brauchst.
 
 <SqlCompare pair={sql.big}>
 
-In SQL ist der Gruppentest `HAVING`, aber `HAVING` allein lieferte eine Zeile pro Pflanzung. Um die
+In SQL ist der Gruppentest `HAVING`, aber `HAVING` allein liefert eine Zeile pro Pflanzung. Um die
 Ernte-Zeilen zurückzubekommen, findet die Unterabfrage die bestehenden Pflanzungen (`GROUP BY
 planting_id HAVING SUM(kg) > 15`), und die äußere Abfrage wählt mit `IN` jede Ernte dieser
 Pflanzungen aus. pandas erledigt beides in einem Aufruf; `ORDER BY harvest_id` passt nur zur

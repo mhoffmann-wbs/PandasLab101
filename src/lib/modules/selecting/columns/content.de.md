@@ -70,6 +70,6 @@ neben den gewählten Spalten, SQL liefert nur, was du nennst.
 
 </SqlCompare>
 
-**Fazit:** `df["spalte"]` liefert eine Series, `df[["a", "b"]]` einen DataFrame mit den Spalten in
-der Reihenfolge deiner Liste. Nimm Klammern statt `df.spalte`: Sie funktionieren für jeden Namen und
+**Fazit:** `df["col"]` liefert eine Series, `df[["a", "b"]]` einen DataFrame mit den Spalten in
+der Reihenfolge deiner Liste. Nimm Klammern statt `df.col`: Sie funktionieren für jeden Namen und
 kollidieren nie mit einer Methode.

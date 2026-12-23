@@ -5,7 +5,7 @@ export default {
 	title: { en: 'Pick columns', de: 'Spalten auswählen' },
 	summary: {
 		en: 'df["col"] gives a Series, df[["a", "b"]] a DataFrame; brackets are safer than df.col.',
-		de: 'df["spalte"] liefert eine Series, df[["a", "b"]] einen DataFrame; Klammern sind sicherer als df.spalte.'
+		de: 'df["col"] liefert eine Series, df[["a", "b"]] einen DataFrame; Klammern sind sicherer als df.col.'
 	},
 	docs: [
 		{ guide: 'indexing' },

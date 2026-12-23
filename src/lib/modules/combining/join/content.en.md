@@ -71,7 +71,7 @@ Things to notice:
 
 - One call, three tables: the result has 5 rows (one per module) and the columns `name`, `zone`, `kg`,
   `plantings`. The left index, `module_id`, stays.
-- A list is only possible index on index. For a lookup on a column, as in the first example, use `on=`
+- A list only works index on index. For a lookup on a column, as in the first example, use `on=`
   with one table at a time.
 - The list uses the same `how=` for every join. With the default `"left"`, all modules stay.
 

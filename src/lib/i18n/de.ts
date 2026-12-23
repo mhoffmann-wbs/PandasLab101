@@ -116,20 +116,20 @@ export default {
 	'missions.feedbackNoResult':
 		'Dein Code hat kein Ergebnis, das sich prüfen lässt. Beende ihn mit einem Ausdruck (etwa `warm`) oder weise das Ergebnis einer Variablen zu.',
 	'missions.feedbackScalar':
-		'Nächstes Ziel: „{goal}“. Es verlangt einen einzelnen Wert; dein Ergebnis ist eine Tabelle.',
+		'Ähnlichstes Ziel: „{goal}“. Es verlangt einen einzelnen Wert; dein Ergebnis ist eine Tabelle.',
 	'missions.feedbackTable':
-		'Nächstes Ziel: „{goal}“. Es verlangt eine Tabelle; dein Ergebnis ist ein einzelner Wert.',
+		'Ähnlichstes Ziel: „{goal}“. Es verlangt eine Tabelle; dein Ergebnis ist ein einzelner Wert.',
 	'missions.feedbackColumns':
-		'Nächstes Ziel: „{goal}“. Es braucht {expected} Spalten (ein benannter Index zählt mit); dein Ergebnis hat {actual}.',
-	'missions.feedbackNames': 'Nächstes Ziel: „{goal}“. Es braucht die Spalten {names}.',
+		'Ähnlichstes Ziel: „{goal}“. Es braucht {expected} Spalten (ein benannter Index zählt mit); dein Ergebnis hat {actual}.',
+	'missions.feedbackNames': 'Ähnlichstes Ziel: „{goal}“. Es braucht die Spalten {names}.',
 	'missions.feedbackRowCount':
-		'Nächstes Ziel: „{goal}“. Es braucht {expected} Zeilen; dein Ergebnis hat {actual}.',
+		'Ähnlichstes Ziel: „{goal}“. Es braucht {expected} Zeilen; dein Ergebnis hat {actual}.',
 	'missions.feedbackOrder':
-		'Nächstes Ziel: „{goal}“. Die Zeilen stimmen, aber nicht in der Reihenfolge, die das Ziel verlangt.',
+		'Ähnlichstes Ziel: „{goal}“. Die Zeilen stimmen, aber nicht in der Reihenfolge, die das Ziel verlangt.',
 	'missions.feedbackDtypes':
-		'Nächstes Ziel: „{goal}“. Die Spalte {column} sollte {expected} sein; deine ist {actual}.',
+		'Ähnlichstes Ziel: „{goal}“. Die Spalte {column} sollte {expected} sein; deine ist {actual}.',
 	'missions.feedbackRows':
-		'Nächstes Ziel: „{goal}“. Die Form passt, aber einige Werte weichen ab. Prüf deine Bedingungen.',
+		'Ähnlichstes Ziel: „{goal}“. Die Form passt, aber einige Werte weichen ab. Prüf deine Bedingungen.',
 	'missions.feedbackNone': 'Dieses Ergebnis passt zu keinem offenen Ziel.',
 	'capstone.title': 'Abschlussprojekt: der erste Erntebericht',
 	'capstone.intro':
@@ -221,7 +221,7 @@ export default {
 	'step.explainSortTies':
 		'Manche Zeilen haben gleiche Sortierschlüssel. pandas\' Standard-Sortierung kann sie anders anordnen als hier gezeigt; kind="stable" behält ihre ursprüngliche Reihenfolge.',
 	'step.explainAssign':
-		'Fügt {names} hinzu und gibt ein neues DataFrame zurück. Das ursprüngliche DataFrame bleibt unverändert.',
+		'Fügt {names} hinzu und gibt einen neuen DataFrame zurück. Der ursprüngliche DataFrame bleibt unverändert.',
 	'step.explainAssignReplace': 'Eine Spalte, die es schon gibt, wird ersetzt.',
 	'step.explainReduce':
 		'.{op}() fasst die Spalte zu einem Wert zusammen: {v}. Fehlende Werte (NaN) werden übersprungen.',

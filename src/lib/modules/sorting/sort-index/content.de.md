@@ -50,7 +50,7 @@ Ausgabe listet die Rollen alphabetisch: botanist 2, commander 1, engineer 2, nut
   zurück? Vergleiche mit `harvests`.
 - Ergänze `ascending=False` bei `sort_index()` auf den Rollen-Zählungen. Welche Rolle steht vorn?
 - Gib `harvests.sort_values("kg").head(3).reset_index(drop=True).index.tolist()` aus.
-- Eine Vorschau aufs nächste Kapitel: `harvests.groupby("grade")["kg"].sum()` hat die Klassen als
+- Eine Vorschau aufs nächste Kapitel: `harvests.groupby("grade")["kg"].sum()` hat die Güteklassen als
   Index. Hänge `.reset_index()` an: Wie viele Spalten hat das Ergebnis, und wie heißen sie?
 
 </TryThis>

@@ -32,7 +32,7 @@ attribute <DocLink api="DataFrame.dtypes" label="dtypes" /> shows the type panda
 column:
 
 - `reading_id` holds whole numbers only: `int64`.
-- `module_id` and `taken_at` are text: `str`. The time stamps are **not** dates yet. pandas only
+- `module_id` and `taken_at` are text: `str`. The timestamps are **not** dates yet. pandas only
   parses dates when you ask it to (chapter 9).
 - `co2_ppm` holds whole numbers, yet pandas made it `float64`, and `head()` shows `832.0`. One
   reading has no CO₂ value, and the missing value `NaN` is a float. A column with a gap can't stay

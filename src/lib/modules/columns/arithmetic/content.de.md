@@ -10,10 +10,10 @@
 </script>
 
 Die Missionskontrolle auf der Erde liest den Gewächshausbericht in Fahrenheit. Die Umrechnung ist
-`°C × 1,8 + 32`. Du könntest über die 30 Messungen laufen und sie einzeln umrechnen. In pandas
+`°C × 1.8 + 32`. Du könntest über die 30 Messungen laufen und sie einzeln umrechnen. In pandas
 schreibst du die Formel einmal hin, mit der Spalte darin, und sie gilt für jede Zeile.
 
-`readings["temp_c"] * 1.8 + 32` multipliziert jeden Wert mit 1,8 und addiert dann 32 zu jedem
+`readings["temp_c"] * 1.8 + 32` multipliziert jeden Wert mit 1.8 und addiert dann 32 zu jedem
 Ergebnis. Heraus kommt eine neue Series mit demselben Index wie die Tabelle. An `readings` ändert
 sich nichts.
 
@@ -24,7 +24,7 @@ Fehlender Wert rein heißt fehlender Wert raus: `NaN * 1.8 + 32` ist wieder `NaN
 bricht weder ab noch überspringt sie die Zeile.
 
 Zwei Spalten werden **zeilenweise** verrechnet, zugeordnet über den Index. Die Temperaturspanne, die
-eine Pflanze mag, ist `crops["temp_max_c"] - crops["temp_min_c"]`: pro Zeile das Maximum minus das
+eine Kultur mag, ist `crops["temp_max_c"] - crops["temp_min_c"]`: pro Zeile das Maximum minus das
 Minimum derselben Zeile.
 
 <StepPlayer code={frames.span} start="compute" />
@@ -34,7 +34,7 @@ Jetzt in echtem pandas:
 <PythonPanel code={examples.fahrenheit} />
 
 Der erste Block zeigt die Fahrenheit-Werte der ersten vier Zeilen, danach den von Zeile 26: `nan`.
-Der zweite Block ist die Spanne pro Pflanze: 6.0, 6.0, 7.0, 8.0 und der dtype `float64`.
+Der zweite Block ist die Spanne pro Kultur: 6.0, 6.0, 7.0, 8.0 und der dtype `float64`.
 
 Der Operator `/` liefert immer `float64`, auch wenn die Division aufgeht. `plantings["plants"]` ist
 `int64`, aber durch 2 geteilt kommen Floats heraus: 12.0, 15.0, 30.0. Willst du ganze Zahlen, nimm

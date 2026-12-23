@@ -24,7 +24,8 @@ toggle let you practise. The app is deployed as a static site to GitHub Pages.
 
 Content rules: the text addresses the reader as "you"/"du" and never names a target audience (no "students",
 "bootcamp" etc.). Python basics are assumed. Every module ships with both `en` and `de` content. Identifiers, code
-and data stay English in both languages. Module text structure: short intuition → visual step-through → Python
+and data stay English in both languages. German conventions: decimal numbers keep the point, as pandas prints them (`41.0 kg`, also
+in prose); `grade` is "Güteklasse", a crop "Kultur", "der DataFrame", "Index-Label", "Protokoll" for a log. Module text structure: short intuition → visual step-through → Python
 panel → `<TryThis>` tasks → (SQL comparison) → short takeaway. Ship a module with **one** example first and put
 further example ideas in the "Additional examples" backlog in PLAN.md. Every claim the text makes about pandas output
 is pinned in a module test against real pandas (see `reading/read-csv/read-csv.test.ts`).
@@ -68,7 +69,7 @@ strings are smaller there, so state memory sizes of text only as ranges or ratio
   `requestAnimationFrame`) must run in `$effect`/`onMount` or event handlers, never at component top level.
 - mdsvex: a bare `<` or `>` in markdown prose breaks the compile; write `&lt;` / `&gt;`. Bare braces are Svelte
   expressions, so code inside content goes in JS strings (`String.raw` in `examples.ts`) passed as props. A source
-  line that **starts** with a component (`<DocLink …`) ends the paragraph and turns off markdown in that line, so
+  line that **starts** with a component (`<DocLink …`, also after indentation or a list marker) ends the paragraph and turns off markdown in that line, so
   inside a paragraph put at least one word before it on the line (a test checks `<DocLink`).
 - Keep `package-lock.json` in step with the siblings' versions; a fresh lock pulls a newer Svelte that deprecates
   `class:` and `{@const}`, which the shared components use.

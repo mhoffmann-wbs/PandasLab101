@@ -65,9 +65,9 @@ Stunden. In der Stundentabelle sind `count` 0, `mean` `NaN` und `sum` 0.0 für 1
 
 ## Ein Zeitfach und ein weiterer Schlüssel
 
-`resample` arbeitet auf einer Tabelle auf einmal. Willst du das Tagesmaximum **pro Modul**, könntest du
+`resample` arbeitet immer nur auf einer Tabelle. Willst du das Tagesmaximum **pro Modul**, könntest du
 jedes Modul einzeln resamplen. <DocLink api="Grouper" /> erledigt das in einem `groupby`: Es steht in der
-Liste der Schlüssel und sagt "fasse diese Spalte nach Zeit zusammen", neben einem normalen Schlüssel:
+Liste der Schlüssel und sagt „fasse diese Spalte nach Zeit zusammen“, neben einem normalen Schlüssel:
 
 <PythonPanel code={examples.grouper} />
 
@@ -78,7 +78,7 @@ Stelle, vertauschen sich die Ebenen des Index. Für ein einzelnes Modul sind die
 `resample("D")`.
 
 Ein Unterschied zu `resample`: Dort entstehen leere Fächer. Hier, in einem `groupby` mit einem weiteren
-Schlüssel, nicht: KEPs Stundengruppen sind 165, die Zeilen, die es gibt, wo `resample("h")` 168 ergab.
+Schlüssel, nicht: KEP hat 165 Stundengruppen, eine pro vorhandener Zeile, wo `resample("h")` 168 ergab.
 
 <SqlCompare pair={sql.daily}>
 

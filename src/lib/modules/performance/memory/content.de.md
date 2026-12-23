@@ -31,8 +31,8 @@ geht. Dort fängst du also an.
 
 Vier Hebel, vom sichersten zum verlustreichsten:
 
-- **Der richtige Typ für Zeitstempel.** `taken_at` als Text kostet einige zehn Kilobyte. Nach
-  <DocLink api="to_datetime" /> ist es `datetime64` mit 8 Bytes pro Zeile: 6696 Bytes.
+- **Der richtige Typ für Zeitstempel.** `taken_at` als Text kostet einige zehn Kilobyte.
+  Nach <DocLink api="to_datetime" /> ist es `datetime64` mit 8 Bytes pro Zeile: 6696 Bytes.
 - **`category` für wiederholten Text.** `module_id` hat fünf verschiedene Werte in 837 Zeilen. Eine
   Kategorie speichert jeden Wert einmal plus einen kleinen Ganzzahl-Code pro Zeile (das Modul zu
   Kategorien erklärt, wie).
@@ -56,7 +56,7 @@ Eine Spalte mit ganzen Zahlen lässt sich ohne Verlust verkleinern. <DocLink api
 
 <PythonPanel code={examples.downcast} />
 
-`int16` fasst -32.768 bis 32.767, genug für CO2 in ppm, bei einem Viertel der Bytes. Mit einer
+`int16` fasst -32768 bis 32767, genug für CO2 in ppm, bei einem Viertel der Bytes. Mit einer
 Lücke muss die Spalte ein Float bleiben (oder das nullbare `Int64` werden, das nicht so gut
 schrumpft).
 
@@ -84,7 +84,7 @@ nötig. Brauchst du alle Spalten, spart `dtype` trotzdem Speicher.
 </TryThis>
 
 **Fazit:** Prüfe `memory_usage(deep=True)` (oder `info(memory_usage="deep")`), denn ohne `deep` wird
-Text unterzählt. Float64 kostet 8 Bytes pro Zeile, Text viel mehr. Parse Zeitstempel, nimm
+Text unterzählt. `float64` kostet 8 Bytes pro Zeile, Text viel mehr. Parse Zeitstempel, nimm
 `category` für wiederholten Text, `downcast="integer"` für ganze Zahlen und `float32` nur, wo die
 Genauigkeit reicht. Am besten: Spalten mit `usecols` überspringen und die Typen schon in `read_csv`
 setzen.

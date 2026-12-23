@@ -62,7 +62,7 @@ readings`
 	],
 	success: {
 		en: 'Aristarchus is the warm one at about 27.3 °C, Kepler the cool and dry one. Notice that `temp_diff` is NaN where the sensor dropped out: the module mean skips the gap, but a missing reading has no distance to it.',
-		de: 'Aristarchus ist mit etwa 27,3 °C das warme Modul, Kepler das kühle und trockene. `temp_diff` ist NaN, wo der Sensor ausgefallen ist: Der Modulmittelwert überspringt die Lücke, aber eine fehlende Messung hat keinen Abstand dazu.'
+		de: 'Aristarchus ist mit etwa 27.3 °C das warme Modul, Kepler das kühle und trockene. `temp_diff` ist NaN, wo der Sensor ausgefallen ist: Der Modulmittelwert überspringt die Lücke, aber eine fehlende Messung hat keinen Abstand dazu.'
 	}
 };
 

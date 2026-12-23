@@ -13,8 +13,8 @@ A boolean mask picks rows by a condition. Sometimes you know _where_ the rows ar
 rows labelled 5 to 11", "the first three rows", "the temperature of row 3". pandas has two
 indexers for that, and they differ in one question: what does the number in the brackets mean?
 
-- <DocLink api="DataFrame.loc" /> works by **label**: the values of the index.
-- <DocLink api="DataFrame.iloc" /> works by **position**: 0 for the first row, 1 for the second,
+- Indexing with <DocLink api="DataFrame.loc" /> works by **label**: the values of the index.
+- Indexing with <DocLink api="DataFrame.iloc" /> works by **position**: 0 for the first row, 1 for the second,
   like a Python list.
 
 On a fresh table the two look the same, because the labels are 0, 1, 2, … and match the positions.

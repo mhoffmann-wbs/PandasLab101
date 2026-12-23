@@ -16,7 +16,7 @@ jeder Zeile eine Ja/Nein-Frage und behalte die Zeilen, die mit Ja antworten.
 Die Frage ist ein Vergleich: `readings["temp_c"] > 22`. pandas vergleicht jeden Wert der Spalte auf
 einmal mit 22 und liefert eine Series aus `True` und `False`, eine pro Zeile, mit demselben Index wie
 die Tabelle. So eine Series heißt **boolesche Maske**. Schreib sie in eckige Klammern,
-`readings[maske]`, und pandas behält genau die Zeilen, in denen die Maske `True` ist.
+`readings[mask]`, und pandas behält genau die Zeilen, in denen die Maske `True` ist.
 
 Geh es Schritt für Schritt durch: die Tabelle, der Vergleich, der Filter.
 
@@ -80,6 +80,6 @@ Zeilen. Einen Index gibt es in SQL nicht: `reading_id` ist eine gewöhnliche Spa
 
 </SqlCompare>
 
-**Fazit:** Ein Vergleich auf einer Spalte liefert eine boolesche Maske, und `df[maske]` behält die
+**Fazit:** Ein Vergleich auf einer Spalte liefert eine boolesche Maske, und `df[mask]` behält die
 Zeilen, in denen sie `True` ist. Der Index bleibt, wie er war, und eine Zeile mit `NaN` fällt bei jedem
 Vergleich durch, außer bei `!=`.

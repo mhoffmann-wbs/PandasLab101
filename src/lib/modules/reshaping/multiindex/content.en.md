@@ -19,8 +19,8 @@ Three selections, and what each one gives back:
   selected on is gone, and the inner level `grade` is now the index: A 18.1, B 14.8, C 4.9.
 - **A tuple, one row per level.** `kg.loc[("ARI", "A")]` names a row completely and returns a single
   number, 18.1. `kg.loc["ARI", "A"]` (without the parentheses) is the same selection.
-- **The inner level: `xs`.** <DocLink api="Series.xs" /> (cross-section, also
-  <DocLink api="DataFrame.xs" /> for frames) selects on a level you name, here
+- **The inner level: `xs`.** <DocLink api="Series.xs" /> (cross-section,
+  also <DocLink api="DataFrame.xs" /> for frames) selects on a level you name, here
   `kg.xs("A", level="grade")`. It returns the A harvest of every module that has one, indexed by
   `module_id`: ARI 18.1, COP 1.2, KEP 18.0, PLA 8.2. TYC delivered no A and is not in the result.
 

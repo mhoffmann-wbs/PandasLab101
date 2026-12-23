@@ -13,7 +13,7 @@ const seedOrder: Mission = {
 First put the grams into a Series, with the crop names as its index. Then build the whole order as a table with one row per crop.`,
 		de: `Priya hat die nächste Saatgut-Bestellung für die Erde von Hand aufgeschrieben: 120 g Salatsamen, 80 g Spinat und 40 g Basilikum. Der Salat kommt in 2 Packungen, der Spinat in 1 und das Basilikum in 3. Bevor jemand das ins Bestellformular tippt, will sie es als pandas-Objekte haben.
 
-Pack zuerst die Gramm in eine Series, mit den Pflanzennamen als Index. Baue dann die ganze Bestellung als Tabelle mit einer Zeile pro Pflanze.`
+Pack zuerst die Gramm in eine Series, mit den Kulturnamen als Index. Baue dann die ganze Bestellung als Tabelle mit einer Zeile pro Kultur.`
 	},
 	setup,
 	start: `${setup}\n\n# lettuce: 120 g, 2 packs; spinach: 80 g, 1 pack; basil: 40 g, 3 packs\npd.Series({"lettuce": 120})\n`,
@@ -21,8 +21,8 @@ Pack zuerst die Gramm in eine Series, mit den Pflanzennamen als Index. Baue dann
 		{
 			id: 'grams',
 			label: {
-				en: 'A Series with the grams per seed pack: 120, 80 and 40, with the crop names `lettuce`, `spinach` and `basil` as the index',
-				de: 'Eine Series mit den Gramm pro Saatgut-Packung: 120, 80 und 40, mit den Pflanzennamen `lettuce`, `spinach` und `basil` als Index'
+				en: 'A Series with the grams of seeds per crop: 120, 80 and 40, with the crop names `lettuce`, `spinach` and `basil` as the index',
+				de: 'Eine Series mit den Gramm Saatgut pro Kultur: 120, 80 und 40, mit den Kulturnamen `lettuce`, `spinach` und `basil` als Index'
 			},
 			solution: `pd.Series({"lettuce": 120, "spinach": 80, "basil": 40})`,
 			index: true
@@ -31,7 +31,7 @@ Pack zuerst die Gramm in eine Series, mit den Pflanzennamen als Index. Baue dann
 			id: 'order',
 			label: {
 				en: 'A DataFrame with the columns `crop`, `grams` and `packs` and one row per crop (lettuce, spinach, basil); `grams` and `packs` are whole numbers (int64)',
-				de: 'Ein DataFrame mit den Spalten `crop`, `grams` und `packs` und einer Zeile pro Pflanze (lettuce, spinach, basil); `grams` und `packs` sind ganze Zahlen (int64)'
+				de: 'Ein DataFrame mit den Spalten `crop`, `grams` und `packs` und einer Zeile pro Kultur (lettuce, spinach, basil); `grams` und `packs` sind ganze Zahlen (int64)'
 			},
 			solution: `pd.DataFrame({"crop": ["lettuce", "spinach", "basil"], "grams": [120, 80, 40], "packs": [2, 1, 3]})`,
 			dtypes: true
@@ -57,7 +57,7 @@ Pack zuerst die Gramm in eine Series, mit den Pflanzennamen als Index. Baue dann
 	],
 	success: {
 		en: 'The order is in pandas now. The same three numbers appear twice: as a Series, where the crops are the index, and as a DataFrame, where they are an ordinary column and the index is just 0, 1, 2.',
-		de: 'Die Bestellung steckt jetzt in pandas. Dieselben drei Zahlen erscheinen zweimal: als Series, in der die Pflanzen der Index sind, und als DataFrame, in dem sie eine gewöhnliche Spalte sind und der Index nur 0, 1, 2 ist.'
+		de: 'Die Bestellung steckt jetzt in pandas. Dieselben drei Zahlen erscheinen zweimal: als Series, in der die Kulturen der Index sind, und als DataFrame, in dem sie eine gewöhnliche Spalte sind und der Index nur 0, 1, 2 ist.'
 	}
 };
 
@@ -130,7 +130,7 @@ tank_litres[tank_litres < 30]`,
 	],
 	success: {
 		en: 'Tank D is in the table with a `NaN` in `ph`: the two dicts were joined by their keys, and a key missing on one side leaves a gap. The litres are `float64` although two of them were whole numbers, because 25.5 forces the whole column to float. Only B (25.5) and C (12.0) are below 30 litres.',
-		de: 'Tank D steht mit einem `NaN` in `ph` in der Tabelle: Die beiden Dicts wurden über ihre Schlüssel zusammengeführt, und ein Schlüssel, der auf einer Seite fehlt, hinterlässt eine Lücke. Die Liter sind `float64`, obwohl zwei davon ganze Zahlen waren, weil 25,5 die ganze Spalte zu Float macht. Nur B (25,5) und C (12,0) liegen unter 30 Litern.'
+		de: 'Tank D steht mit einem `NaN` in `ph` in der Tabelle: Die beiden Dicts wurden über ihre Schlüssel zusammengeführt, und ein Schlüssel, der auf einer Seite fehlt, hinterlässt eine Lücke. Die Liter sind `float64`, obwohl zwei davon ganze Zahlen waren, weil 25.5 die ganze Spalte zu Float macht. Nur B (25.5) und C (12.0) liegen unter 30 Litern.'
 	}
 };
 export default [seedOrder, nutrientTanks];

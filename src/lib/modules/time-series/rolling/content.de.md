@@ -67,7 +67,7 @@ Fenster die letzten drei Stunden abdecken, egal wie viele Zeilen darin liegen. K
 <PythonPanel code={examples.gap} />
 
 Um 16:00 reicht das 3-Zeilen-Fenster über die Lücke hinweg bis 11:00 und 12:00 zurück, der
-"3-Stunden-Mittelwert" mittelt also stillschweigend über fünf Stunden: 19.9. Das `"3h"`-Fenster um
+„3-Stunden-Mittelwert“ mittelt also stillschweigend über fünf Stunden: 19.9. Das `"3h"`-Fenster um
 16:00 enthält nur die Messung von 16:00 selbst (`n_in_3h` ist 1.0) und ergibt 19.6. Wo ein Fenster
 zu wenige Zeilen hat, siehst du das mit <DocLink api="api.typing.Rolling.count" />. Ein Zeitfenster
 braucht einen sortierten `DatetimeIndex` (oder `on="taken_at"`).

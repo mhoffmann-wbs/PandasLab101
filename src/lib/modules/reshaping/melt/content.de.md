@@ -66,7 +66,7 @@ bekommt 6 Schichten, Tycho, Aristarchus und Plato je 5 und Copernicus 4.
 
 - Entferne `var_name` und `value_name` und sieh dir die Spaltennamen an. Sie lauten `variable` und
   `value`.
-- Welcher Tag ist am vollsten? `shifts.groupby("day").size()` liefert an fünf Tagen 4 Schichten,
+- Welcher Tag ist am stärksten besetzt? `shifts.groupby("day").size()` liefert an fünf Tagen 4 Schichten,
   am Samstag 3 und am Sonntag 2.
 - Behalte die alten Labels: `rota.melt(..., ignore_index=False)` wiederholt den Index 0 bis 4 siebenmal,
   jede Crew-Zeile steht also einmal pro Tag unter ihrem eigenen Label. `long.loc[0]` gibt dann die ganze

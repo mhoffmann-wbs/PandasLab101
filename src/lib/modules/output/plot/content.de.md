@@ -8,7 +8,7 @@
 Bevor du einen Bericht schreibst, willst du die Daten sehen. pandas hat dafür ein Diagramm in einer
 Zeile eingebaut: <DocLink api="DataFrame.plot" /> zeichnet einen DataFrame oder eine Series mit
 matplotlib. Es ist für einen schnellen Blick gedacht, nicht für eine fertige Abbildung (den Rest
-deckt der <DocLink guide="visualization" label="Visualisierungs-Guide" /> ab). Zwei Regeln reichen
+deckt der <DocLink guide="visualization" label="Visualisierungs-Leitfaden" /> ab). Zwei Regeln reichen
 weit:
 
 - **Der Index wird zur x-Achse und jede Spalte zu einer Datenreihe.** Du formst also zuerst um und
@@ -31,7 +31,7 @@ sie:
 <PythonPanel code={examples.line} />
 
 Zwei Dinge fallen im Diagramm auf, beide stehen in den Daten. ARI ist das wärmste Modul (Mittelwert
-26,2 °C gegenüber 19,5 °C bei KEP), und seine Linie hat eine einzelne Spitze auf 33,1 °C: den
+26.2 °C gegenüber 19.5 °C bei KEP), und seine Linie hat eine einzelne Spitze auf 33.1 °C: den
 Heizungsfehler am 2041-03-12 um 03:00. Die Linie von KEP bricht kurz ab: Der Logger war drei
 Stunden offline, also sind drei Werte `NaN`, und ein Liniendiagramm verbindet über `NaN` hinweg
 nicht. PLA hat ebenfalls zwei einzelne fehlende Stunden, zu kurz, um sie in einer Woche als Lücke zu
@@ -57,7 +57,7 @@ Behälter (Bin) fallen. <DocLink api="Series.plot.hist" /> nimmt die Anzahl der 
 <PythonPanel code={examples.hist} />
 
 Die meisten der 835 Temperaturen liegen zwischen 19 und 26 °C, in einigen Hügeln mit einer Senke
-dazwischen. Die Heizungsspitze von 33,1 °C ist der einsame Balken weit rechts, mit leeren Bins
+dazwischen. Die Heizungsspitze von 33.1 °C ist der einsame Balken weit rechts, mit leeren Bins
 zwischen ihm und dem Rest.
 
 <TryThis>

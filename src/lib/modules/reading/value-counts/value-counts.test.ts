@@ -48,6 +48,11 @@ describe.skipIf(!hasVenvPython())('reading/value-counts', () => {
 		).split('\n');
 		expect(o[0]).toBe("[('botanist', 2), ('commander', 1), ('engineer', 2), ('nutritionist', 1)]");
 		expect(o[1]).toBe('6 4');
+		// Each tie keeps the order of first appearance (value_counts sorts with kind="stable").
+		const order = run(
+			'crew = pd.read_csv("crew.csv")\nvc = crew["role"].value_counts()\nfirst = crew["role"].drop_duplicates().tolist()\nprint([r for r in first if vc[r] == 2] + [r for r in first if vc[r] == 1] == vc.index.tolist())'
+		).trim();
+		expect(order).toBe('True');
 	});
 
 	it('shipments: 8 rows, 5 counted by default; dropna=False puts NaN 3 on top; normalize 0.375', () => {

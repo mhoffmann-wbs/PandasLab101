@@ -64,10 +64,10 @@ finden: mit `indicator=True` mergen und dann nach `_merge` filtern.
 
 <TryThis>
 
-- Ändere `how="left"` zu `"right"`. Jede Ernte hat eine Pflanzung, du bekommst also 15 Zeilen und
+- Ändere `how="left"` auf `"right"`. Jede Ernte hat eine Pflanzung, du bekommst also 15 Zeilen und
   kein `NaN` in den Pflanzungs-Spalten.
 - Behalte alle: `crew.merge(rota, on="crew_id", how="outer", indicator=True)` (lade `crew` und
-  `rota` mit `pd.read_csv`). Das Besatzungsmitglied mit crew_id 1 (der Kommandant) hat keine Zeile im
+  `rota` mit `pd.read_csv`). Das Besatzungsmitglied mit crew_id 1 (die Kommandantin) hat keine Zeile im
   Dienstplan, diese Zeile ist deshalb `left_only`.
 - Tausche die Tabellen: `rota.merge(crew, on="crew_id", how="right")` hat dieselben Zeilen wie
   `crew.merge(rota, on="crew_id", how="left")`; nur die Spaltenreihenfolge ist anders (erst die Rota-Spalten).
@@ -79,7 +79,7 @@ finden: mit `indicator=True` mergen und dann nach `_merge` filtern.
 ## Ein Dienstplan ohne Lücken
 
 Wer arbeitet diese Woche wo? `crew` listet alle, `rota` nur die Leute mit Schichten. Ein Left-Merge behält
-die ganze Crew. Der Commander hat keine Zeile in `rota`, also sind alle ihre Rota-Spalten `NaN`, genau wie
+die ganze Crew. Die Kommandantin hat keine Zeile in `rota`, also sind alle ihre Rota-Spalten `NaN`, genau wie
 die freien Tage, die in `rota` leer sind. <DocLink api="DataFrame.fillna" /> macht aus beiden dasselbe Wort:
 
 <PythonPanel code={examples.rota} />
@@ -88,7 +88,7 @@ Das fällt auf:
 
 - Das Ergebnis hat 6 Zeilen, eine pro Crew-Mitglied. Die linke Tabelle entscheidet, wer dabei ist; `rota`
   hat nur 5 Zeilen.
-- Vor `fillna` stand `NaN` für zwei Dinge: "gar keine Rota-Zeile" (der Commander) und "freier Tag" (eine Lücke
+- Vor `fillna` stand `NaN` für zwei Dinge: "gar keine Rota-Zeile" (die Kommandantin) und "freier Tag" (eine Lücke
   in einer vorhandenen Zeile). Danach steht beides als `off` da. Willst du die beiden unterscheiden, tu es
   vor dem Auffüllen, zum Beispiel mit `indicator=True`.
 - `fillna("off")` hat jede Spalte gefüllt, auch `shift`. Um nur die Wochentage zu füllen, übergib ein Dict mit den

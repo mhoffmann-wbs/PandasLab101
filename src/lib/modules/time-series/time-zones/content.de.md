@@ -11,9 +11,9 @@ nicht: Ein `taken_at` von `2041-03-08 00:00:00` sind nur Ziffern, und pandas lie
 der Erde die Woche auf seiner eigenen Uhr sehen will. Dann sagst du zuerst, was die Zahlen bedeuten,
 und konvertierst erst danach.
 
-- <DocLink api="Series.dt.tz_localize" /> hängt einer naiven Zeit eine Zone an, ohne die Ziffern zu
-  ändern: "das ist UTC". Der Dtype wird `datetime64[us, UTC]`.
-- <DocLink api="Series.dt.tz_convert" /> behält den Zeitpunkt und ändert die Uhr, auf der er gezeigt
+- Die Methode <DocLink api="Series.dt.tz_localize" /> hängt einer naiven Zeit eine Zone an, ohne die Ziffern zu
+  ändern: „das ist UTC“. Der Dtype wird `datetime64[us, UTC]`.
+- Die Methode <DocLink api="Series.dt.tz_convert" /> behält den Zeitpunkt und ändert die Uhr, auf der er gezeigt
   wird: von UTC nach `"America/Chicago"` oder `"Europe/Berlin"`. Das geht nur bei Zeiten, die schon
   eine Zone haben.
 
@@ -70,11 +70,11 @@ liegen 532 der 837 Messungen nach diesem Zeitpunkt.
 
 - Konvertiere nach `"Europe/Berlin"` und gib `.dt.hour` der ersten Messung aus. Es ist 1, nicht 0.
 - Lokalisiere stattdessen mit `"America/Chicago"` statt `"UTC"`. pandas löst einen `ValueError` aus:
-  2041-03-10 02:00 ist dort eine nicht existierende Zeit. Lokalisieren heißt zu behaupten, "diese
-  Ziffern sind Chicagoer Wanduhrzeit", und die Ziffern der Woche enthalten die Stunde, die Chicago
-  überspringt. Nur UTC hat keine Lücken.
+  2041-03-10 02:00 ist dort eine nicht existierende Zeit. Lokalisieren heißt zu behaupten, „diese
+  Ziffern sind Chicagoer Wanduhrzeit“, und die Ziffern der Woche enthalten die Stunde, die Chicago
+  überspringt. UTC hat, wie jede Zone ohne Sommerzeit, keine Lücken.
 - Zähle die Chicagoer Stunden vom 2041-03-10 und vom 2041-03-09. Welcher Tag hat 23?
-- Konvertiere nach `"Asia/Kolkata"` (Versatz 5,5 Stunden, keine Sommerzeit) und prüfe, dass er sich
+- Konvertiere nach `"Asia/Kolkata"` (Versatz 5.5 Stunden, keine Sommerzeit) und prüfe, dass er sich
   in der Woche nie ändert.
 
 </TryThis>

@@ -8,11 +8,11 @@
 Selene's loggers write lunar base time, and lunar base time is UTC. The CSV does not say so: a
 `taken_at` of `2041-03-08 00:00:00` is just digits, and pandas reads it as a **naive** timestamp,
 dtype `datetime64[us]`, with no zone. That is fine until the Earth-side operations team wants to see
-the week in its own clock. Then you first say what the numbers mean, and only then convert.
+the week on its own clock. Then you first say what the numbers mean, and only then convert.
 
-- <DocLink api="Series.dt.tz_localize" /> attaches a zone to naive times without changing the digits:
+- The method <DocLink api="Series.dt.tz_localize" /> attaches a zone to naive times without changing the digits:
   "these are UTC". The dtype becomes `datetime64[us, UTC]`.
-- <DocLink api="Series.dt.tz_convert" /> keeps the moment and changes the clock it is shown on:
+- The method <DocLink api="Series.dt.tz_convert" /> keeps the moment and changes the clock it is shown on:
   UTC to `"America/Chicago"` or `"Europe/Berlin"`. It only works on times that already have a zone.
 
 Use IANA zone names such as `America/Chicago`, not abbreviations such as `CST`. On a column you go
@@ -67,7 +67,7 @@ Then 532 of the 837 readings are later than that moment.
 - Convert to `"Europe/Berlin"` and print `.dt.hour` of the first reading. It is 1, not 0.
 - Localize to `"America/Chicago"` instead of `"UTC"`. pandas raises a `ValueError`: 2041-03-10 02:00
   is a nonexistent time there. Localizing means claiming "these digits are Chicago wall-clock time",
-  and the digits of the week contain the hour Chicago skips. Only UTC has no gaps.
+  and the digits of the week contain the hour Chicago skips. UTC, like every zone without daylight saving time, has no gaps.
 - Count the Chicago hours of 2041-03-10 and of 2041-03-09. Which one has 23?
 - Convert to `"Asia/Kolkata"` (an offset of 5.5 hours, no daylight saving) and check that it never
   changes during the week.

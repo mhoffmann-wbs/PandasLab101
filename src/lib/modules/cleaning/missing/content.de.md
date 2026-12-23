@@ -37,8 +37,8 @@ Was die Ausgabe zeigt:
   selbst. Teste deshalb nie mit `==` auf fehlende Werte, sondern mit `isna()` (die Series-Variante
   ist <DocLink api="Series.isna" />). Das Gegenstück ist `notna()`.
 - Die letzte Tabelle zeigt `<NA>` statt `NaN`. `astype("Int64")` liefert eine **nullable**
-  Integer-Spalte, die die ganzen Zahlen als Integer behält und die Lücke mit
-  <DocLink api="NA" /> markiert. Der Leitfaden <DocLink guide="missing_data" /> erklärt, wann pandas
+  Integer-Spalte, die die ganzen Zahlen als Integer behält und die Lücke
+  mit <DocLink api="NA" /> markiert. Der Leitfaden <DocLink guide="missing_data" /> erklärt, wann pandas
   welche Markierung benutzt.
 
 <TryThis>

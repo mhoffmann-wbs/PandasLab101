@@ -51,7 +51,6 @@ Selecting a column first gives the Series flavour: <DocLink api="api.typing.Seri
 - Missing keys: compare `harvests.groupby("grade").size()` with
   `harvests.groupby("grade", dropna=False).size()` (load the table with
   `pd.read_csv("harvests.csv")`). The ungraded harvest 14 forms its own `NaN` group with 1 row.
-
 - Compare `harvests["grade"].value_counts()` with `harvests.groupby("grade").size()`. Both give 7, 5
   and 2. `value_counts` sorts by count, largest first, and names the result `count`; `size()` sorts
   by key and has no name. (The two orders happen to agree on this column.)

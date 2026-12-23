@@ -5,7 +5,7 @@ export default {
 	title: { en: 'Quick charts with .plot', de: 'Schnelle Diagramme mit .plot' },
 	summary: {
 		en: 'df.plot() draws lines, bars and histograms straight from a DataFrame: reshape first, then plot.',
-		de: 'df.plot() zeichnet Linien, Balken und Histogramme direkt aus einem DataFrame: erst umformen, dann plotten.'
+		de: 'df.plot() zeichnet Linien, Balken und Histogramme direkt aus einem DataFrame: erst umformen, dann zeichnen.'
 	},
 	docs: [
 		{ guide: 'visualization' },

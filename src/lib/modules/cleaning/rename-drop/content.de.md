@@ -29,12 +29,12 @@ Zeilen ändern sich nicht. In pandas:
 - `rename` ändert nur die Namen im Dict (die übrigen Spalten, `Shipped` und `Notes`, behalten ihre
   Namen). Ein Name, den es nicht gibt, wird **stillschweigend ignoriert**: `Colour` umzubenennen
   ändert nichts und löst keinen Fehler aus. Prüfe das Ergebnis, wenn ein Rename nichts zu tun
-  scheint, meist ist es ein Tippfehler oder ein verirrtes Leerzeichen im alten Namen.
+  scheint: Meist ist es ein Tippfehler oder ein verirrtes Leerzeichen im alten Namen.
 - Um alle Namen auf einmal zu bereinigen, arbeitest du direkt mit <DocLink api="DataFrame.columns" />:
   `manifest.columns.str.lower().str.replace(" ", "_")` macht jeden Namen klein und ersetzt
   Leerzeichen durch Unterstriche. Weise das Ergebnis wieder `manifest.columns` zu.
-- `drop(columns=["notes"])` liefert einen Frame ohne `notes`, hier mit `head(3)` angezeigt (siehe
-  <DocLink api="DataFrame.head" />). Das Original behält seine fünf Spalten: Wie `rename` gibt
+- `drop(columns=["notes"])` liefert einen Frame ohne `notes`, hier mit `head(3)` angezeigt
+  (siehe <DocLink api="DataFrame.head" />). Das Original behält seine fünf Spalten: Wie `rename` gibt
   `drop` einen neuen Frame zurück und lässt deinen in Ruhe, bis du das Ergebnis zuweist.
 
 <TryThis>

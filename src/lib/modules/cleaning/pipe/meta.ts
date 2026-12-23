@@ -4,11 +4,11 @@ export default {
 	order: 60,
 	title: {
 		en: 'A cleaning pipeline: chaining and pipe',
-		de: 'Eine Putz-Pipeline: Verkettung und pipe'
+		de: 'Eine Aufräum-Pipeline: Verkettung und pipe'
 	},
 	summary: {
 		en: 'Write the cleaning steps as one chain, with lambdas that see the frame so far and pipe for steps of your own.',
-		de: 'Schreib die Putzschritte als eine Kette, mit Lambdas, die den bisherigen Frame sehen, und pipe für eigene Schritte.'
+		de: 'Schreib die Aufräumschritte als eine Kette, mit Lambdas, die den bisherigen Frame sehen, und pipe für eigene Schritte.'
 	},
 	docs: [
 		{ api: 'DataFrame.pipe' },

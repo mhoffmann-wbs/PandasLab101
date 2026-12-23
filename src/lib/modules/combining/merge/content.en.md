@@ -39,13 +39,13 @@ Now the question, in real pandas:
 
 <PythonPanel code={examples.per_module} />
 
-With `module_id` next to `kg`, <DocLink api="DataFrame.groupby" /> and
-followed by <DocLink api="api.typing.SeriesGroupBy.sum" /> answer it: Tycho's potatoes bring in 41.0 kg, Aristarchus
+With `module_id` next to `kg`, <DocLink api="DataFrame.groupby" />
+followed by <DocLink api="api.typing.SeriesGroupBy.sum" /> answers it: Tycho's potatoes bring in 41.0 kg, Aristarchus
 37.8 kg, Plato only 16.3 kg.
 
 <TryThis>
 
-- <DocLink api="merge" /> as a function does the same: `pd.merge(harvests, plantings, on="planting_id")`.
+- As a function, <DocLink api="merge" /> does the same: `pd.merge(harvests, plantings, on="planting_id")`.
 - Leave out `on=`. pandas then uses the columns both tables share, here only `planting_id`, and the
   result is identical. Explicit is safer: a new shared column would silently change the join.
 - Chain a second merge to get the species: load `crops` with `pd.read_csv("crops.csv")` and merge on

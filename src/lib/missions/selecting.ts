@@ -67,7 +67,7 @@ readings[south & off_band]`
 	],
 	success: {
 		en: 'Five warm readings, all from ARI, and the 31.8 °C spike stands out. Notice that the PLA reading at 06:20 is missing from the warm list even though nobody knows its temperature: NaN > 26 is False.',
-		de: 'Fünf warme Messungen, alle aus ARI, und der Ausreißer mit 31,8 °C sticht heraus. Die PLA-Messung um 06:20 fehlt in der warmen Liste, obwohl niemand ihre Temperatur kennt: NaN > 26 ist False.'
+		de: 'Fünf warme Messungen, alle aus ARI, und der Ausreißer mit 31.8 °C sticht heraus. Die PLA-Messung um 06:20 fehlt in der warmen Liste, obwohl niemand ihre Temperatur kennt: NaN > 26 ist False.'
 	}
 };
 
@@ -203,7 +203,7 @@ Zuerst die Zeilen von Aristarchus, die die Labels 18 bis 23 tragen. Dann die ers
 	],
 	success: {
 		en: 'The labels 18 to 23 are all Aristarchus, ending with the heater spike of 31.8 °C at 06:50, and the first three warm rows carry the labels 3, 4 and 5. Because the extracts kept their labels, Kenji finds each row in `readings` under the same number.',
-		de: 'Die Labels 18 bis 23 gehören alle zu Aristarchus und enden mit dem Heizungsausschlag von 31,8 °C um 06:50, und die ersten drei warmen Zeilen tragen die Labels 3, 4 und 5. Weil die Auszüge ihre Labels behalten haben, findet Kenji jede Zeile in `readings` unter derselben Nummer.'
+		de: 'Die Labels 18 bis 23 gehören alle zu Aristarchus und enden mit dem Heizungsausschlag von 31.8 °C um 06:50, und die ersten drei warmen Zeilen tragen die Labels 3, 4 und 5. Weil die Auszüge ihre Labels behalten haben, findet Kenji jede Zeile in `readings` unter derselben Nummer.'
 	}
 };
 

@@ -11,7 +11,7 @@ const lighterLog: Mission = {
 	title: { en: 'A lighter log', de: 'Ein leichteres Logbuch' },
 	story: {
 		en: 'The base computer sends `readings` to Earth every week, and bandwidth is scarce. `module_id` repeats the same five codes in hundreds of rows. Store it so that each code is kept only once.\n\nEarth also wants every temperature in Fahrenheit (°F = °C × 1.8 + 32). Compute that for the whole column at once, without a loop. Last, count how many readings were warmer than 24 °C.',
-		de: 'Der Basisrechner schickt `readings` jede Woche zur Erde, und die Bandbreite ist knapp. `module_id` wiederholt dieselben fünf Kürzel in Hunderten von Zeilen. Speichere die Spalte so, dass jedes Kürzel nur einmal abgelegt wird.\n\nDie Erde will außerdem jede Temperatur in Fahrenheit (°F = °C × 1,8 + 32). Berechne das für die ganze Spalte auf einmal, ohne Schleife. Zuletzt: Zähle, wie viele Messungen wärmer als 24 °C waren.'
+		de: 'Der Basisrechner schickt `readings` jede Woche zur Erde, und die Bandbreite ist knapp. `module_id` wiederholt dieselben fünf Kürzel in Hunderten von Zeilen. Speichere die Spalte so, dass jedes Kürzel nur einmal abgelegt wird.\n\nDie Erde will außerdem jede Temperatur in Fahrenheit (°F = °C × 1.8 + 32). Berechne das für die ganze Spalte auf einmal, ohne Schleife. Zuletzt: Zähle, wie viele Messungen wärmer als 24 °C waren.'
 	},
 	setup,
 	start: `${setup}\n\nreadings.dtypes\n`,
@@ -77,10 +77,10 @@ const recalibration: Mission = {
 	chapter: 'performance',
 	title: { en: 'Recalibration', de: 'Neukalibrierung' },
 	story: {
-		en: `Wanjiru found that the temperature sensor of Aristarchus (ARI) reads 1.5 °C too high. Correct it **in \`readings\` itself**: subtract 1.5 from \`temp_c\` in the ARI rows only, and leave every other row alone.
+		en: `Wanjiru found that the temperature sensor of Aristarchus (ARI) reads 1.5 °C too high. Correct it in \`readings\` **itself**: subtract 1.5 from \`temp_c\` in the ARI rows only, and leave every other row alone.
 
 Then she wants a dry-air flag for every reading, without a loop: \`"dry"\` where \`humidity_pct\` is below 58, \`"ok"\` everywhere else. Last, Earth asks for \`humidity_pct\` in half the bytes: as \`float32\`, in a **separate** variable, so that \`readings\` keeps its \`float64\`.`,
-		de: `Wanjiru hat festgestellt, dass der Temperatursensor von Aristarchus (ARI) 1,5 °C zu hoch misst. Korrigiere das **in \`readings\` selbst**: Ziehe nur in den ARI-Zeilen 1,5 von \`temp_c\` ab und lass jede andere Zeile in Ruhe.
+		de: `Wanjiru hat festgestellt, dass der Temperatursensor von Aristarchus (ARI) 1.5 °C zu hoch misst. Korrigiere das in \`readings\` **selbst**: Ziehe nur in den ARI-Zeilen 1.5 von \`temp_c\` ab und lass jede andere Zeile in Ruhe.
 
 Dann will sie ein Trockenluft-Flag für jede Messung, ohne Schleife: \`"dry"\`, wo \`humidity_pct\` unter 58 liegt, und \`"ok"\` überall sonst. Zuletzt will die Erde \`humidity_pct\` in der Hälfte der Bytes: als \`float32\`, in einer **eigenen** Variable, damit \`readings\` sein \`float64\` behält.`
 	},
@@ -91,7 +91,7 @@ Dann will sie ein Trockenluft-Flag für jede Messung, ohne Schleife: \`"dry"\`, 
 			id: 'fix',
 			label: {
 				en: '`readings` after the correction: `temp_c` is 1.5 lower in the ARI rows and unchanged in all others',
-				de: '`readings` nach der Korrektur: `temp_c` ist in den ARI-Zeilen um 1,5 niedriger und in allen anderen unverändert'
+				de: '`readings` nach der Korrektur: `temp_c` ist in den ARI-Zeilen um 1.5 niedriger und in allen anderen unverändert'
 			},
 			solution: `readings.loc[readings["module_id"] == "ARI", "temp_c"] -= 1.5
 readings`
@@ -134,7 +134,7 @@ readings`
 	],
 	success: {
 		en: 'The six ARI readings dropped by 1.5 °C, the heater spike of 31.8 °C became 30.3 °C, and no other module moved. Four readings are dry; the PLA reading without a humidity is flagged `"ok"`, because `NaN < 58` is `False`. A `float32` stores `63.6` as 63.599998…, which is fine for a humidity sensor but is no longer equal to the `float64` value.',
-		de: 'Die sechs ARI-Messungen sind um 1,5 °C gesunken, der Heizungsausschlag von 31,8 °C wurde zu 30,3 °C, und kein anderes Modul hat sich bewegt. Vier Messungen sind trocken; die PLA-Messung ohne Luftfeuchte bekommt `"ok"`, weil `NaN < 58` `False` ist. Ein `float32` speichert `63.6` als 63,599998…, das reicht für einen Feuchtesensor, ist aber nicht mehr gleich dem `float64`-Wert.'
+		de: 'Die sechs ARI-Messungen sind um 1.5 °C gesunken, der Heizungsausschlag von 31.8 °C wurde zu 30.3 °C, und kein anderes Modul hat sich bewegt. Vier Messungen sind trocken; die PLA-Messung ohne Luftfeuchte bekommt `"ok"`, weil `NaN < 58` `False` ist. Ein `float32` speichert `63.6` als 63.599998…, das reicht für einen Feuchtesensor, ist aber nicht mehr gleich dem `float64`-Wert.'
 	}
 };
 export default [lighterLog, recalibration];

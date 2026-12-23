@@ -61,7 +61,7 @@ const reportToEarth: Mission = {
 	],
 	success: {
 		en: 'Planting 5 leads with 41.0 kg. Notice that `totals.to_csv()` and `totals.reset_index().to_csv(index=False)` give the same text: either way `planting_id` ends up as the first column. JSON has no index, so there you have to make it a column yourself.',
-		de: 'Pflanzung 5 liegt mit 41,0 kg vorn. `totals.to_csv()` und `totals.reset_index().to_csv(index=False)` ergeben übrigens denselben Text: So oder so landet `planting_id` als erste Spalte. JSON kennt keinen Index, dort musst du ihn selbst zur Spalte machen.'
+		de: 'Pflanzung 5 liegt mit 41.0 kg vorn. `totals.to_csv()` und `totals.reset_index().to_csv(index=False)` ergeben übrigens denselben Text: So oder so landet `planting_id` als erste Spalte. JSON kennt keinen Index, dort musst du ihn selbst zur Spalte machen.'
 	}
 };
 

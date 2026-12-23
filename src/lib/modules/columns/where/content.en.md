@@ -9,7 +9,7 @@
 	import sql from './sql.ts';
 </script>
 
-At 06:50 the log says "ARI heater spiked to 31.8 C; reset". The reading is a false value: the
+At 06:50 ARI reads 31.8 °C, and two minutes later the log says "ARI heater spiked to 31.8 C; reset". The reading is a false value: the
 heater glitched, the module was never that warm. You don't want to delete the row, only to blank out
 this one temperature.
 

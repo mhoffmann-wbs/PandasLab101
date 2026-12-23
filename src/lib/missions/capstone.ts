@@ -161,7 +161,7 @@ yield_table.sort_values("kg_per_m2", ascending=False)`
 	],
 	success: {
 		en: 'Tycho brought in the most, 41.0 kg, but per m² Aristarchus leads with 1.24 kg, and Copernicus comes last with 0.66. The whole greenhouse made 0.95 kg per m². Dividing by `full["area_m2"].sum()` gives 0.34, because every harvest adds its module’s area once more. The mean of the five `kg_per_m2` values, 0.97, is off too: it weighs little Plato as much as big Tycho.',
-		de: 'Tycho hat am meisten eingebracht, 41,0 kg, aber pro m² führt Aristarchus mit 1,24 kg, und Copernicus ist mit 0,66 Letzter. Das ganze Gewächshaus kam auf 0,95 kg pro m². Teilst du durch `full["area_m2"].sum()`, kommt 0,34 heraus, weil jede Ernte die Fläche ihres Moduls noch einmal addiert. Auch der Mittelwert der fünf `kg_per_m2`-Werte, 0,97, liegt daneben: Er gewichtet das kleine Plato so stark wie das große Tycho.'
+		de: 'Tycho hat am meisten eingebracht, 41.0 kg, aber pro m² führt Aristarchus mit 1.24 kg, und Copernicus ist mit 0.66 Letzter. Das ganze Gewächshaus kam auf 0.95 kg pro m². Teilst du durch `full["area_m2"].sum()`, kommt 0.34 heraus, weil jede Ernte die Fläche ihres Moduls noch einmal addiert. Auch der Mittelwert der fünf `kg_per_m2`-Werte, 0,97, liegt daneben: Er gewichtet das kleine Plato so stark wie das große Tycho.'
 	}
 };
 
@@ -175,7 +175,7 @@ const onSchedule: Mission = {
 		en: `The seed catalogue in \`crops\` promises a harvest after \`days_to_harvest\` days. Mission Control wants to know if the crops keep that promise on the Moon.
 
 Only the **first** harvest of a planting counts here: lettuce and tomatoes are picked several times. Find the date of each planting's first harvest. Then work out, per planting, how many days later than promised that first harvest came (a negative number means early). Last, list only the plantings that were not on time.`,
-		de: `Der Saatgutkatalog in \`crops\` verspricht eine Ernte nach \`days_to_harvest\` Tagen. Die Missionskontrolle will wissen, ob die Pflanzen das Versprechen auf dem Mond halten.
+		de: `Der Saatgutkatalog in \`crops\` verspricht eine Ernte nach \`days_to_harvest\` Tagen. Die Missionskontrolle will wissen, ob die Kulturen das Versprechen auf dem Mond halten.
 
 Hier zählt nur die **erste** Ernte einer Pflanzung: Salat und Tomaten werden mehrmals gepflückt. Finde das Datum der ersten Ernte jeder Pflanzung. Rechne dann pro Pflanzung aus, wie viele Tage später als versprochen diese erste Ernte kam (eine negative Zahl heißt: früher). Zuletzt liste nur die Pflanzungen auf, die nicht pünktlich waren.`
 	},
@@ -250,7 +250,7 @@ const climateStep: Mission = {
 		en: `The report also has to say whether the modules suit their crops. \`readings_week\` holds one reading per module and hour for the last week. Every crop in \`crops\` has an ideal range from \`temp_min_c\` to \`temp_max_c\`.
 
 First count, per module, the hours that have a temperature at all: a logger can be offline, a sensor can drop out. Then work out, for each planting, the share of those hours in which its module stayed inside the range of its crop. Last, Ayla wants the plantings that were in range less than 90 % of the time.`,
-		de: `Der Bericht muss auch sagen, ob die Module zu ihren Pflanzen passen. \`readings_week\` enthält eine Messung pro Modul und Stunde für die letzte Woche. Jede Kultur in \`crops\` hat einen idealen Bereich von \`temp_min_c\` bis \`temp_max_c\`.
+		de: `Der Bericht muss auch sagen, ob die Module zu ihren Kulturen passen. \`readings_week\` enthält eine Messung pro Modul und Stunde für die letzte Woche. Jede Kultur in \`crops\` hat einen idealen Bereich von \`temp_min_c\` bis \`temp_max_c\`.
 
 Zähle zuerst pro Modul die Stunden, die überhaupt eine Temperatur haben: Ein Logger kann ausfallen, ein Sensor kann aussetzen. Rechne dann für jede Pflanzung aus, in welchem Anteil dieser Stunden ihr Modul im Bereich ihrer Kultur blieb. Zuletzt will Ayla die Pflanzungen, die weniger als 90 % der Zeit im Bereich waren.`
 	},
@@ -278,7 +278,7 @@ m.groupby("planting_id")["in_range"].mean()`
 			id: 'below',
 			label: {
 				en: 'Only the plantings with a share below 0.9, with their share',
-				de: 'Nur die Pflanzungen mit einem Anteil unter 0,9, mit ihrem Anteil'
+				de: 'Nur die Pflanzungen mit einem Anteil unter 0.9, mit ihrem Anteil'
 			},
 			solution: `${inRangeLines}
 share = m.groupby("planting_id")["in_range"].mean()
@@ -305,7 +305,7 @@ share[share < 0.9]`
 	],
 	success: {
 		en: 'Kepler has 165 hours (its logger was offline for 3), Plato 166 (two sensor dropouts), the others all 168. The dwarf tomatoes in Aristarchus were in range only a third of the time: ARI runs at 26 °C on average, and Micro Tom wants 26 at most. The potatoes in Tycho (0.5) and the lettuce in Plato (0.6) get too warm while the lights are on. Without `dropna`, Plato’s two missing hours count as out of range: its lettuce drops to 0.595 and its strawberries from 1.0 to 0.988.',
-		de: 'Kepler hat 165 Stunden (sein Logger war 3 Stunden aus), Plato 166 (zwei Sensoraussetzer), die anderen je 168. Die Zwergtomaten in Aristarchus waren nur ein Drittel der Zeit im Bereich: ARI läuft im Schnitt bei 26 °C, und Micro Tom will höchstens 26. Die Kartoffeln in Tycho (0,5) und der Salat in Plato (0,6) werden zu warm, solange das Licht an ist. Ohne `dropna` zählen Platos zwei fehlende Stunden als außerhalb: Sein Salat fällt auf 0,595 und seine Erdbeeren von 1,0 auf 0,988.'
+		de: 'Kepler hat 165 Stunden (sein Logger war 3 Stunden aus), Plato 166 (zwei Sensoraussetzer), die anderen je 168. Die Zwergtomaten in Aristarchus waren nur ein Drittel der Zeit im Bereich: ARI läuft im Schnitt bei 26 °C, und Micro Tom will höchstens 26. Die Kartoffeln in Tycho (0.5) und der Salat in Plato (0.6) werden zu warm, solange das Licht an ist. Ohne `dropna` zählen Platos zwei fehlende Stunden als außerhalb: Sein Salat fällt auf 0.595 und seine Erdbeeren von 1.0 auf 0.988.'
 	}
 };
 
@@ -390,7 +390,7 @@ report.sort_values("kg_per_m2", ascending=False).to_csv(index=False)`
 	],
 	success: {
 		en: 'The report is on its way: 146.6 kg in the first season, 79.7 of them in the week to 10 March. The last week ends on Sunday 17 March, three days after the data stops, so its 56.1 kg are only part of a week. And the table holds the headline: Aristarchus has the best yield per m² but the worst climate for one of its crops (0.333). Its Lunar Red tomatoes are fine; the dwarf ones would do better in a cooler module.',
-		de: 'Der Bericht ist unterwegs: 146,6 kg in der ersten Saison, 79,7 davon in der Woche bis zum 10. März. Die letzte Woche endet am Sonntag, dem 17. März, drei Tage nach dem Ende der Daten, ihre 56,1 kg sind also nur ein Teil einer Woche. Und die Tabelle enthält die Schlagzeile: Aristarchus hat den besten Ertrag pro m², aber das schlechteste Klima für eine seiner Kulturen (0,333). Seinen Lunar-Red-Tomaten geht es gut; die Zwergtomaten wären in einem kühleren Modul besser aufgehoben.'
+		de: 'Der Bericht ist unterwegs: 146.6 kg in der ersten Saison, 79.7 davon in der Woche bis zum 10. März. Die letzte Woche endet am Sonntag, dem 17. März, drei Tage nach dem Ende der Daten, ihre 56.1 kg sind also nur ein Teil einer Woche. Und die Tabelle enthält die Schlagzeile: Aristarchus hat den besten Ertrag pro m², aber das schlechteste Klima für eine seiner Kulturen (0.333). Seinen Lunar-Red-Tomaten geht es gut; die Zwergtomaten wären in einem kühleren Modul besser aufgehoben.'
 	}
 };
 

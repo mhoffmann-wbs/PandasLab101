@@ -12,7 +12,7 @@ const rotaBoard: Mission = {
 	title: { en: 'Rota board', de: 'Dienstplantafel' },
 	story: {
 		en: 'Ayla, the commander, likes the rota as a grid, one column per weekday. For the duty log she needs it long instead: one row per crew member and working day, with the day and the module, and no rows for days off.\n\nFrom that long rota she wants a check table: how many crew members tend each module on each day, one row per module and one column per day. Last, Lucía wants the harvest kg per planting and grade as a table, with 0 where a planting has no harvest of that grade.',
-		de: 'Ayla, die Kommandantin, mag den Dienstplan als Raster, eine Spalte pro Wochentag. Fürs Dienstbuch braucht sie ihn aber lang: eine Zeile pro Crewmitglied und Arbeitstag, mit Tag und Modul, und keine Zeilen für freie Tage.\n\nAus dem langen Dienstplan will sie eine Kontrolltabelle: wie viele Crewmitglieder jedes Modul an jedem Tag betreuen, eine Zeile pro Modul und eine Spalte pro Tag. Zuletzt will Lucía die Ernte-kg pro Pflanzung und Güteklasse als Tabelle, mit 0, wo eine Pflanzung keine Ernte dieser Klasse hat.'
+		de: 'Ayla, die Kommandantin, mag den Dienstplan als Raster, eine Spalte pro Wochentag. Fürs Dienstbuch braucht sie ihn aber lang: eine Zeile pro Crewmitglied und Arbeitstag, mit Tag und Modul, und keine Zeilen für freie Tage.\n\nAus dem langen Dienstplan will sie eine Kontrolltabelle: wie viele Crewmitglieder jedes Modul an jedem Tag betreuen, eine Zeile pro Modul und eine Spalte pro Tag. Zuletzt will Lucía die Ernte-kg pro Pflanzung und Güteklasse als Tabelle, mit 0, wo eine Pflanzung keine Ernte dieser Güteklasse hat.'
 	},
 	setup,
 	start: `${setup}\n\nrota\n`,
@@ -83,7 +83,7 @@ const climateGrid: Mission = {
 Then she wants the typical day: the mean \`temp_c\` for each hour of the day (rows) and each module (columns). Each hour of the day occurs seven times in the week, so that is more than one value per cell. Last, Priya lists the crops' temperature limits: turn \`crops\` into one row per species and limit (\`temp_min_c\` and \`temp_max_c\`), with the limit's name in \`limit\` and its value in \`temp_c\`.`,
 		de: `Für ein Diagramm braucht Wanjiru die Temperaturen der Woche als Raster: eine Zeile pro Stunde und eine Spalte pro Modul. Das Protokoll \`readings\` hat eine Zeile pro Modul und Stunde (und eine Hilfsspalte \`hour\`, die Stunde des Tages).
 
-Dann will sie den typischen Tag: die mittlere \`temp_c\` für jede Stunde des Tages (Zeilen) und jedes Modul (Spalten). Jede Stunde des Tages kommt in der Woche siebenmal vor, es gibt also mehr als einen Wert pro Zelle. Zuletzt listet Priya die Temperaturgrenzen der Pflanzen: Forme \`crops\` um in eine Zeile pro Art und Grenze (\`temp_min_c\` und \`temp_max_c\`), mit dem Namen der Grenze in \`limit\` und ihrem Wert in \`temp_c\`.`
+Dann will sie den typischen Tag: die mittlere \`temp_c\` für jede Stunde des Tages (Zeilen) und jedes Modul (Spalten). Jede Stunde des Tages kommt in der Woche siebenmal vor, es gibt also mehr als einen Wert pro Zelle. Zuletzt listet Priya die Temperaturgrenzen der Kulturen: Forme \`crops\` um in eine Zeile pro Art und Grenze (\`temp_min_c\` und \`temp_max_c\`), mit dem Namen der Grenze in \`limit\` und ihrem Wert in \`temp_c\`.`
 	},
 	setup: climateSetup,
 	start: `${climateSetup}\n\nreadings.head()\n`,
@@ -133,7 +133,7 @@ Dann will sie den typischen Tag: die mittlere \`temp_c\` für jede Stunde des Ta
 	],
 	success: {
 		en: 'The grid has 168 rows, and the gaps of the log show up as `NaN`: 3 in KEP (its offline hours) and 2 in PLA. In the typical day, ARI is the warmest module (about 26.4 °C at 03:00) and KEP the coolest (19.1 °C). `pivot` only rearranges, `pivot_table` also calculates, and that is why only the second one accepts repeated pairs.',
-		de: 'Das Raster hat 168 Zeilen, und die Lücken des Protokolls erscheinen als `NaN`: 3 bei KEP (seine Offline-Stunden) und 2 bei PLA. Am typischen Tag ist ARI das wärmste Modul (um 03:00 etwa 26,4 °C) und KEP das kühlste (19,1 °C). `pivot` ordnet nur um, `pivot_table` rechnet auch, und deshalb akzeptiert nur Letzteres wiederholte Paare.'
+		de: 'Das Raster hat 168 Zeilen, und die Lücken des Protokolls erscheinen als `NaN`: 3 bei KEP (seine Offline-Stunden) und 2 bei PLA. Am typischen Tag ist ARI das wärmste Modul (um 03:00 etwa 26.4 °C) und KEP das kühlste (19.1 °C). `pivot` ordnet nur um, `pivot_table` rechnet auch, und deshalb akzeptiert nur Letzteres wiederholte Paare.'
 	}
 };
 export default [rotaBoard, climateGrid];

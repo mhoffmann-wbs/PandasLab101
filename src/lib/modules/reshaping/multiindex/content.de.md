@@ -6,7 +6,7 @@
 </script>
 
 Ein <DocLink api="MultiIndex" /> hat mehrere Labels pro Zeile, und `loc` liest sie von außen nach innen.
-Hier ist das Erntegewicht pro Modul und Güteklasse: `harvests` mit `plantings` gemerged, um das Modul zu
+Hier ist das Erntegewicht pro Modul und Güteklasse: `harvests` mit `plantings` verbunden, um das Modul zu
 bekommen, dann `groupby(["module_id", "grade"])["kg"].sum()`. Das Ergebnis ist eine Series mit 10 Zeilen und
 zwei Indexebenen, `module_id` (außen) und `grade` (innen). Das vorige Modul hat die innere Ebene in die
 Spalten verschoben; hier lässt du sie im Index und wählst daraus aus.
@@ -19,8 +19,8 @@ Drei Auswahlen, und was jede zurückgibt:
   der du ausgewählt hast, ist weg, und die innere Ebene `grade` ist jetzt der Index: A 18.1, B 14.8, C 4.9.
 - **Ein Tupel, ein Label pro Ebene.** `kg.loc[("ARI", "A")]` benennt eine Zeile vollständig und gibt eine
   einzelne Zahl zurück, 18.1. `kg.loc["ARI", "A"]` (ohne die Klammern) ist dieselbe Auswahl.
-- **Die innere Ebene: `xs`.** <DocLink api="Series.xs" /> (Querschnitt, für Frames auch
-  <DocLink api="DataFrame.xs" />) wählt nach einer Ebene, die du benennst, hier
+- **Die innere Ebene: `xs`.** <DocLink api="Series.xs" /> (Querschnitt, für Frames
+  auch <DocLink api="DataFrame.xs" />) wählt nach einer Ebene, die du benennst, hier
   `kg.xs("A", level="grade")`. Es gibt die A-Ernte jedes Moduls zurück, das eine hat, mit `module_id` als
   Index: ARI 18.1, COP 1.2, KEP 18.0, PLA 8.2. TYC hat kein A geliefert und fehlt im Ergebnis.
 

@@ -29,7 +29,7 @@ sortiert (<DocLink api="DataFrame.sort_values" />), und der As-of-Join folgt:
 Alle 15 Ernten sind noch da. Die Messungen reichen von 2041-03-08 bis 2041-03-14, und die 10 Ernten
 innerhalb dieser Woche haben eine Messung ihres eigenen Moduls gefunden. `harvested` ist ein Datum und
 bedeutet damit Mitternacht; der Treffer ist die 00:00-Messung dieses Tages: Ein exakter Treffer zählt
-als "zu oder vor". Die 5 Ernten vor der Woche (Ernte 1 bis 5) haben gar keine frühere Messung, darum
+als „zu oder vor“. Die 5 Ernten vor der Woche (Ernte 1 bis 5) haben gar keine frühere Messung, darum
 ist `taken_at` `NaT` und `temp_c` `NaN`. Wie jeder Left Join behält auch der As-of-Join Zeilen ohne Partner.
 
 Ohne `by` käme der Treffer von dem Modul, das in diesem Moment zuletzt geloggt hat: Alle fünf Module
@@ -42,7 +42,7 @@ erlaubt und keine Grenze für den Abstand. Drei Optionen ändern das, hier an de
 
 <PythonPanel code={examples.options} />
 
-`allow_exact_matches=False` macht "vor" streng: Ernte 6 (TYC, um 00:00 des ersten Tages) hat jetzt keine
+`allow_exact_matches=False` macht „vor“ streng: Ernte 6 (TYC, um 00:00 des ersten Tages) hat jetzt keine
 frühere Messung mehr, und Ernte 7 bekommt 23:00 des Vortags. `direction="forward"` nimmt die erste Messung
 zu oder nach der Ernte, und `tolerance=pd.Timedelta("2h")` (siehe <DocLink api="Timedelta" />) lehnt
 Partner ab, die mehr als zwei Stunden entfernt sind. Die Ernten 1 und 5 würden sonst vorwärts mit der ersten

@@ -8,7 +8,7 @@ export default {
 	},
 	summary: {
 		en: 'rolling(n) gives every row a statistic over a window of rows; a window like "3h" counts time instead of rows, which matters when the logger has gaps.',
-		de: 'rolling(n) gibt jeder Zeile eine Kennzahl über ein Fenster von Zeilen; ein Fenster wie "3h" zählt Zeit statt Zeilen, was bei Lücken im Logger wichtig ist.'
+		de: 'rolling(n) gibt jeder Zeile eine Kennzahl über ein Fenster von Zeilen; ein Fenster wie „3h“ zählt Zeit statt Zeilen, was bei Lücken im Logger wichtig ist.'
 	},
 	docs: [
 		{ guide: 'window' },

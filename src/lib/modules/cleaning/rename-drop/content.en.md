@@ -27,13 +27,13 @@ don't change. Run it in pandas:
 
 - `rename` changes only the names in the dict (the other columns, `Shipped` and `Notes`, keep their
   names). A name that doesn't exist is **ignored silently**: renaming `Colour` changes nothing and
-  raises no error. Check the result if a rename seems to do nothing, it is usually a typo or a stray
+  raises no error. Check the result if a rename seems to do nothing: it is usually a typo or a stray
   space in the old name.
 - To clean all names at once, work on <DocLink api="DataFrame.columns" /> directly:
   `manifest.columns.str.lower().str.replace(" ", "_")` lowercases every name and swaps spaces for
   underscores. Assign the result back to `manifest.columns`.
-- `drop(columns=["notes"])` gives back a frame without `notes`, shown here with `head(3)` (see
-  <DocLink api="DataFrame.head" />). The original keeps its five columns: like `rename`, `drop`
+- `drop(columns=["notes"])` gives back a frame without `notes`, shown here with `head(3)`
+  (see <DocLink api="DataFrame.head" />). The original keeps its five columns: like `rename`, `drop`
   returns a new frame and leaves yours alone until you assign the result.
 
 <TryThis>

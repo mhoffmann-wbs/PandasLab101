@@ -49,7 +49,7 @@ objects, one per row, which is what most JavaScript code expects:
 - `orient="records"` drops the index, so reset it first if it holds data. Other orients keep it:
   the default `"columns"` nests the values under each column name and index label, `"split"` and
   `"index"` and `"table"` arrange them differently.
-- <DocLink api="read_json" /> reads it back. JSON has numbers and text only, so `last_harvest`
+- Its counterpart <DocLink api="read_json" /> reads it back. JSON has numbers and text only, so `last_harvest`
   returns as `str` and `grade` as `str`, the same loss as with CSV (`read_json` can convert date
   columns, but only for column names it recognises, and `last_harvest` is not one of them).
 

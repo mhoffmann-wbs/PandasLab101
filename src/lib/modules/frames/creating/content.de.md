@@ -54,6 +54,7 @@ Label und nichts zum Aufaddieren. <DocLink api="DataFrame.astype" /> nimmt ein D
 dtype und gibt eine neue Tabelle zurück; danach ist `tray_id` `str`, die anderen Spalten bleiben
 gleich. Eine Spalte mit Lücken ist beim Ziel wählerisch: `trays["germ_rate"].astype("int64")` löst
 einen `IntCastingNaNError` aus, weil `NaN` keine ganzzahlige Form hat.
-`pd.Series(liste, index=…, name=…)` und `pd.DataFrame({"col": liste, …})` bauen die beiden
+
+**Fazit:** `pd.Series(list, index=…, name=…)` und `pd.DataFrame({"col": list, …})` bauen die beiden
 Strukturen. pandas leitet pro Spalte einen dtype ab: Ganze Zahlen bleiben `int64`, ein Float oder ein
 `None` unter ganzen Zahlen ergibt `float64`, Text ist `str`.

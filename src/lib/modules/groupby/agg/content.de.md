@@ -53,7 +53,7 @@ braucht.
   Funktionen.
 - Führe `by_module.agg({"temp_c": "mean", "co2_ppm": "max"})` aus. Eine Funktion pro Spalte, und die
   Spalten behalten die Namen `temp_c` und `co2_ppm`. Für ARI ist der höchste CO2-Wert 1026.0 ppm.
-- Ändere in `readings=` `"count"` zu `"size"`. PLA zeigt jetzt 6: `size` zählt Zeilen, auch die mit
+- Ändere in `readings=` `"count"` auf `"size"`. PLA zeigt jetzt 6: `size` zählt Zeilen, auch die mit
   der fehlenden Temperatur (siehe nächstes Modul).
 - Richte ein Schlüsselwort auf eine Spalte, die es nicht gibt, etwa `("nope", "mean")`. pandas wirft
   einen `KeyError`.
@@ -71,14 +71,14 @@ ausschlagen:
 
 pandas ruft die Funktion einmal pro Gruppe auf und übergibt ihr `temp_c` dieser Gruppe als Series;
 `s.max() - s.min()` ist also die Spannweite eines Moduls. Aristarchus sticht mit 6.2 °C heraus, wegen
-des Heizungs-Glitchs; jedes andere Modul bleibt bei höchstens 1.1 °C. Für einen Einzeiler nimmst du
+der Heizungsstörung; jedes andere Modul bleibt bei höchstens 1.1 °C. Für einen Einzeiler nimmst du
 ein `lambda`, für einen Namen oder mehr Zeilen eine `def`-Funktion.
 
 <TryThis>
 
-- Gruppiere die Ernten nach Klasse:
+- Gruppiere die Ernten nach Güteklasse:
   `harvests.groupby("grade").agg(total=("kg", "sum"), n=("kg", "size"), biggest=("kg", "max"))`
-  (lade sie mit `pd.read_csv("harvests.csv")`). Klasse A hat 7 Ernten und 45.5 kg insgesamt, B hat
+  (lade sie mit `pd.read_csv("harvests.csv")`). Güteklasse A hat 7 Ernten und 45.5 kg insgesamt, B hat
   5 und 85.9, C hat 2 und 13.3.
 - Aggregiere zwei Spalten mit zwei Funktionen: `by_module[["temp_c", "humidity_pct"]].agg(["mean", "std"])`.
   Die Spalten sind jetzt ein zweistufiger Index, `("temp_c", "mean")` und so weiter: 4 Spalten.

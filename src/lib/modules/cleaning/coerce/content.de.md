@@ -53,8 +53,8 @@ subtrahieren und gruppieren kannst.
 <TryThis>
 
 - Entferne die Einheit allgemeiner:
-  `pd.to_numeric(manifest["Qty"].str.extract(r"([\d.]+)", expand=False))` holt mit
-  <DocLink api="Series.str.extract" /> die führende Zahl heraus. Wie viele Lücken bleiben? Stimmt das
+  `pd.to_numeric(manifest["Qty"].str.extract(r"([\d.]+)", expand=False))` holt
+  mit <DocLink api="Series.str.extract" /> die führende Zahl heraus. Wie viele Lücken bleiben? Stimmt das
   Ergebnis für `80g` (das sind Gramm, nicht kg)?
 - Kombiniere `format="mixed"` mit `errors="coerce"`. Ändert sich das Ergebnis für diese Datei? Wann
   würde es das?

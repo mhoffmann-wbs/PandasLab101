@@ -52,7 +52,7 @@ Platz als Anteil der Zeilen (0 bis 1, das Perzentil) statt als Zahl.
 
 - Entferne `method="min"` und gib die beiden Zeilen mit 8.4 aus. Welchen Platz bekommen sie?
 - Probiere `method="dense"` und `method="first"`. Welche Plätze haben die Ernten 4 und 11?
-- Ranke die Textspalte: `harvests["grade"].rank()`. Was bekommt Ernte 14, und was bei
+- Vergib Plätze in der Textspalte: `harvests["grade"].rank()`. Was bekommt Ernte 14, und was bei
   `na_option="top"`?
 - Nimm `kg.rank(pct=True)` und sieh dir die größte und die kleinste Ernte an.
 
@@ -85,7 +85,7 @@ bringen; `"first"` lässt immer genau eine übrig.
 <SqlCompare pair={sql.place}>
 
 Ränge sind in SQL eine Fensterfunktion: `RANK() OVER (ORDER BY kg DESC)`. `RANK()` ist
-`method="min"`: Die Ernten 4 und 11 wiegen beide 8,4 kg und teilen sich Platz 6, die nächste ist 8.
+`method="min"`: Die Ernten 4 und 11 wiegen beide 8.4 kg und teilen sich Platz 6, die nächste ist 8.
 `ROW_NUMBER()` kommt `method="first"` nahe. pandas' Standard, `method="average"`, hat keine
 Fensterfunktion.
 
@@ -93,7 +93,7 @@ Fensterfunktion.
 
 <SqlCompare pair={sql.dense}>
 
-`DENSE_RANK()` ist `method="dense"`: Die beiden 8,4-kg-Ernten teilen sich weiter Platz 6, aber die
+`DENSE_RANK()` ist `method="dense"`: Die beiden 8.4-kg-Ernten teilen sich weiter Platz 6, aber die
 nächste Ernte bekommt 7, nicht 8. Kein Platz wird übersprungen, die Plätze zählen also die
 verschiedenen Gewichte. Ein Unterschied im Typ: SQL liefert ganze Zahlen, pandas `6.0`, `7.0`, … als
 Floats, wie jedes `rank`.

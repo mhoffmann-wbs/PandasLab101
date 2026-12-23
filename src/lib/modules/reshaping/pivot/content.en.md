@@ -100,7 +100,7 @@ Things to notice:
 - The 3 empty cells are the logger gap. Kepler was offline on 11 March from 13:00 to 15:00: there are no
   rows for these hours, and `pivot` turns every missing pair into `NaN`. In the long table the gap is
   invisible; in the grid it stands out.
-- The hours are text (`"00"` to `"23"`), so they sort right and `"12":"16"` slices a range of columns.
+- The hours are text (`"00"` to `"23"`), so they sort right and `"11":"16"` slices a range of columns.
 
 <TryThis>
 
@@ -116,8 +116,8 @@ Things to notice:
 SQL has no `PIVOT` in PostgreSQL or SQLite. The standard way is **conditional aggregation**: one
 `MAX(CASE WHEN module_id = … THEN temp_c END)` per new column, grouped by the row key. The
 aggregate is there only to collapse the one matching row per group into a cell, and it needs a
-fixed list of columns written out by hand. Unlike SQL, `pivot` finds the new columns by itself, and
-unlike SQL it refuses duplicate pairs instead of silently taking the `MAX`.
+fixed list of columns written out by hand. `pivot` finds the new columns by itself, and
+it refuses duplicate pairs instead of silently taking the `MAX`.
 
 </SqlCompare>
 

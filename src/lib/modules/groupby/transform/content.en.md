@@ -65,7 +65,7 @@ its harvests, and dividing by it gives the **share** of that harvest in its plan
 
 <PythonPanel code={examples.share} />
 
-Planting 3 harvested 26.4 kg in three goes: 9.6 kg is 0.364 of it, and each of the two 8.4 kg
+Planting 3 harvested 26.4 kg in three harvests: 9.6 kg is 0.364 of it, and each of the two 8.4 kg
 harvests 0.318. The shares of one planting always add up to 1, which the last line checks: eight
 plantings, eight times `1.0`. Plantings 5 and 6 were harvested once, so their single harvest has a
 share of 1.0. The result keeps all 15 rows; `.sum()` per planting would have left eight.

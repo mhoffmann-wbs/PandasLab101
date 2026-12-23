@@ -85,4 +85,19 @@ describe.skipIf(!hasVenvPython())('time-series/to-datetime', () => {
 			'5'
 		);
 	});
+
+	it('mixed formats: to_datetime raises a ValueError at the first value it cannot read; ISO text sorts right', () => {
+		expect(
+			run(
+				examples.parse,
+				'try:\n    pd.to_datetime(pd.Series(["2041-03-02", "03/02/2041", "2 Mar 2041"]))\nexcept ValueError as e:\n    print(str(e).split(" doesn")[0])'
+			)
+		).toBe('time data "03/02/2041"');
+		expect(
+			run(
+				examples.parse,
+				'print(pd.Series(["2041-03-10 06:00", "2041-02-24 18:00", "2041-03-02 00:00"]).sort_values().tolist())'
+			)
+		).toBe("['2041-02-24 18:00', '2041-03-02 00:00', '2041-03-10 06:00']");
+	});
 });

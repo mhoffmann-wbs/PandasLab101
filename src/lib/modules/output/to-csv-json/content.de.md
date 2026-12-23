@@ -19,7 +19,7 @@ Die Methode <DocLink api="DataFrame.to_csv" /> schreibt, was `print` zeigt, eine
 `open(...).read()` gibt die Datei wieder aus, sodass du den genauen Text siehst.
 
 - Standardmäßig wird der **Index als erste Spalte** geschrieben. Nach dem `groupby` ist der Index
-  `planting_id`, also sind es Daten, und sie gehören in die Datei. Sie steht dort unter ihrem
+  `planting_id`, also sind es Daten, und sie gehören in die Datei. Er steht dort unter seinem
   Namen, das ist in Ordnung.
 - Nimm zuerst <DocLink api="DataFrame.reset_index" />, wenn du `planting_id` als gewöhnliche Spalte
   willst, und dann `index=False`, damit die Datei keine zweite Kopie enthält. Ohne `index=False`
@@ -48,9 +48,9 @@ Liste von Objekten, eines pro Zeile, was die meisten JavaScript-Programme erwart
   warnt pandas, dass der Standard veraltet ist, und schreibt Millisekunden seit 1970, eine lange
   Zahl wie `2246572800000`.
 - `orient="records"` lässt den Index weg, setze ihn also vorher zurück, wenn er Daten enthält. Andere
-  Orients behalten ihn: Der Standard `"columns"` verschachtelt die Werte unter Spaltenname und
-  Indexlabel, `"split"`, `"index"` und `"table"` ordnen sie anders an.
-- <DocLink api="read_json" /> liest es zurück. JSON kennt nur Zahlen und Text, also kommt
+  `orient`-Werte behalten ihn: Der Standard `"columns"` verschachtelt die Werte unter Spaltenname und
+  Index-Label, `"split"`, `"index"` und `"table"` ordnen sie anders an.
+- Das Gegenstück <DocLink api="read_json" /> liest es zurück. JSON kennt nur Zahlen und Text, also kommt
   `last_harvest` als `str` zurück und `grade` ebenfalls als `str`, derselbe Verlust wie bei CSV
   (`read_json` kann Datumsspalten umwandeln, aber nur bei Spaltennamen, die es erkennt, und
   `last_harvest` gehört nicht dazu).
@@ -77,7 +77,7 @@ print(back.index.name)
 Die Funktionen <DocLink api="DataFrame.to_parquet" /> und <DocLink api="read_parquet" /> liefern `kg` als
 `float64`, `last_harvest` als Datum und `grade` als `category`, und der Index `planting_id` kommt
 als Index zurück. Die Datei ist binär, du kannst sie nicht in einem Texteditor lesen. Das ist der
-Tausch: CSV, um eine Tabelle an einen Menschen oder eine Tabellenkalkulation zu geben, JSON für ein
+Kompromiss: CSV, um eine Tabelle an einen Menschen oder eine Tabellenkalkulation zu geben, JSON für ein
 Web-Werkzeug, Parquet für den nächsten pandas-Schritt.
 
 <TryThis>

@@ -15,7 +15,7 @@ const harvestPodium: Mission = {
 			'`place`' +
 			` that ranks every harvest by weight, 1 for the heaviest. Harvests with the same weight share the better place.`,
 		de:
-			`Kenji will zum Wochenende einen kleinen Wettbewerb: Welche Ernten waren die schwersten? Liste zuerst die drei schwersten Ernten auf. Sortiere dann das ganze Erntebuch nach Güteklasse, A bis C, und innerhalb jeder Klasse die schwerste Ernte zuerst. Füge zuletzt eine Spalte ` +
+			`Kenji will zum Wochenende einen kleinen Wettbewerb: Welche Ernten waren die schwersten? Liste zuerst die drei schwersten Ernten auf. Sortiere dann das ganze Erntebuch nach Güteklasse, A bis C, und innerhalb jeder Güteklasse die schwerste Ernte zuerst. Füge zuletzt eine Spalte ` +
 			'`place`' +
 			` hinzu, die jede Ernte nach Gewicht einordnet, 1 für die schwerste. Ernten mit gleichem Gewicht teilen sich den besseren Platz.`
 	},
@@ -34,7 +34,7 @@ const harvestPodium: Mission = {
 			id: 'by_grade',
 			label: {
 				en: 'All harvests (all columns) sorted by `grade` from A to C, and within each grade by `kg` from heaviest to lightest; the harvest without a grade comes last',
-				de: 'Alle Ernten (alle Spalten) nach `grade` von A bis C sortiert, innerhalb jeder Klasse nach `kg` vom schwersten zum leichtesten; die Ernte ohne Güteklasse steht ganz am Ende'
+				de: 'Alle Ernten (alle Spalten) nach `grade` von A bis C sortiert, innerhalb jeder Güteklasse nach `kg` vom schwersten zum leichtesten; die Ernte ohne Güteklasse steht ganz am Ende'
 			},
 			solution: `harvests.sort_values(["grade", "kg"], ascending=[True, False])`
 		},
@@ -42,7 +42,7 @@ const harvestPodium: Mission = {
 			id: 'place',
 			label: {
 				en: 'All columns of `harvests` plus a new column `place`: 1 for the heaviest harvest; harvests with equal weight share the better place (the two 8.4 kg harvests both get 6)',
-				de: 'Alle Spalten von `harvests` plus eine neue Spalte `place`: 1 für die schwerste Ernte; Ernten mit gleichem Gewicht teilen sich den besseren Platz (die zwei Ernten mit 8,4 kg bekommen beide die 6)'
+				de: 'Alle Spalten von `harvests` plus eine neue Spalte `place`: 1 für die schwerste Ernte; Ernten mit gleichem Gewicht teilen sich den besseren Platz (die zwei Ernten mit 8.4 kg bekommen beide die 6)'
 			},
 			solution: `harvests.assign(place=harvests["kg"].rank(ascending=False, method="min"))`
 		}
@@ -67,7 +67,7 @@ const harvestPodium: Mission = {
 	],
 	success: {
 		en: 'The podium is 41.0 kg (the Tycho potatoes), 22.5 kg and 14.8 kg. With `method="min"` the two 8.4 kg harvests both take place 6 and the next one is 8; other methods such as "average" or "first" would split the tie differently.',
-		de: 'Das Podium bilden 41,0 kg (die Kartoffeln aus Tycho), 22,5 kg und 14,8 kg. Mit `method="min"` belegen die zwei Ernten mit 8,4 kg beide Platz 6, und die nächste hat Platz 8; andere Methoden wie „average“ oder „first“ würden den Gleichstand anders auflösen.'
+		de: 'Das Podium bilden 41.0 kg (die Kartoffeln aus Tycho), 22.5 kg und 14.8 kg. Mit `method="min"` belegen die zwei Ernten mit 8.4 kg beide Platz 6, und die nächste hat Platz 8; andere Methoden wie „average“ oder „first“ würden den Gleichstand anders auflösen.'
 	}
 };
 

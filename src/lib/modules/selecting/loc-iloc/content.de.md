@@ -14,8 +14,8 @@ Zeilen stehen: „die Zeilen mit den Labels 5 bis 11“, „die ersten drei Zeil
 von Zeile 3“. Dafür hat pandas zwei Indexer, und sie unterscheiden sich in einer Frage: Was
 bedeutet die Zahl in den Klammern?
 
-- <DocLink api="DataFrame.loc" /> arbeitet mit **Labels**: den Werten des Index.
-- <DocLink api="DataFrame.iloc" /> arbeitet mit **Positionen**: 0 für die erste Zeile, 1 für die
+- Das Indexieren mit <DocLink api="DataFrame.loc" /> arbeitet mit **Labels**: den Werten des Index.
+- Das Indexieren mit <DocLink api="DataFrame.iloc" /> arbeitet mit **Positionen**: 0 für die erste Zeile, 1 für die
   zweite, wie bei einer Python-Liste.
 
 Bei einer frischen Tabelle sehen beide gleich aus, weil die Labels 0, 1, 2, … den Positionen
@@ -32,10 +32,10 @@ Jetzt dieselben Zahlen als Positionen:
 <StepPlayer code={frames.byPosition} start="iloc" />
 
 `.iloc[5:11]` nimmt die Positionen 5 bis 10, und Position 11 ist **ausgeschlossen**, genau wie bei
-`meineliste[5:11]`. Das ergibt 6 Zeilen, und es sind andere Zeilen: Die Labels 3, 4, 5, 6, 7 belegen
+`mylist[5:11]`. Das ergibt 6 Zeilen, und es sind andere Zeilen: Die Labels 3, 4, 5, 6, 7 belegen
 die Positionen 0 bis 4, also ist Position 5 die Zeile mit Label 8.
 
-Zeilen und Spalten passen in einen Aufruf, `df.loc[zeilen, spalten]`: Der erste Teil wählt Zeilen,
+Zeilen und Spalten passen in einen Aufruf, `df.loc[rows, columns]`: Der erste Teil wählt Zeilen,
 der zweite Spalten, als Name, als Liste von Namen oder als Slice von Namen.
 
 <StepPlayer code={frames.rowsAndColumns} start="loc" />

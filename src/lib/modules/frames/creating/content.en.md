@@ -54,6 +54,7 @@ something to add up. <DocLink api="DataFrame.astype" /> takes a dict of column n
 returns a new table; after it `tray_id` is `str` and the other columns are unchanged. A column with
 gaps is picky about the target: `trays["germ_rate"].astype("int64")` raises
 `IntCastingNaNError`, because `NaN` has no integer form.
-`pd.Series(list, index=…, name=…)` and `pd.DataFrame({"col": list, …})` build the two
+
+**Takeaway:** `pd.Series(list, index=…, name=…)` and `pd.DataFrame({"col": list, …})` build the two
 structures. pandas infers one dtype per column: integers stay `int64`, a float or a `None` among
 integers makes `float64`, text is `str`.

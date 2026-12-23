@@ -38,12 +38,12 @@ Jetzt beides in echtem pandas:
 <PythonPanel code={examples.pick} />
 
 Die erste Zahl ist die Anzahl der Zeilen von Kepler oder Plato: 12. Danach die ersten drei davon.
-Die zweite Tabelle hat 4 Zeilen: Tychos 21,8, 22,2 und 22,2 °C sowie Platos 21,9 °C. Die Messungen mit
-genau 21,8 und 22,2 sind dabei, weil die Grenzen zählen.
+Die zweite Tabelle hat 4 Zeilen: Tychos 21.8, 22.2 und 22.2 °C sowie Platos 21.9 °C. Die Messungen mit
+genau 21.8 und 22.2 sind dabei, weil die Grenzen zählen.
 
 Das Schlüsselwort `inclusive` ändert das. `"both"` ist der Standard, `"left"` und `"right"`
 schließen nur eine Grenze ein, `"neither"` keine. Mit `inclusive="neither"` bleibt aus demselben
-Bereich nur die eine Messung mit 21,9 °C.
+Bereich nur die eine Messung mit 21.9 °C.
 
 <TryThis>
 
@@ -79,7 +79,7 @@ Label 26. Für ein schlichtes „fehlt es?“ ist <DocLink api="Series.isna" /> 
 <SqlCompare pair={sql.mild}>
 
 `isin` ist `IN` mit einer Liste, `between` ist `BETWEEN … AND …`. Beide schließen ihre Grenzen
-ein, wie pandas' Standard `inclusive="both"`: Die Messungen mit genau 21,8 und 22,2 °C sind im
+ein, wie pandas' Standard `inclusive="both"`: Die Messungen mit genau 21.8 und 22.2 °C sind im
 Ergebnis.
 
 </SqlCompare>

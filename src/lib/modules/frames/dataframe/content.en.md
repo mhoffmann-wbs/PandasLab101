@@ -33,11 +33,11 @@ Now ask real pandas about the table:
 The call to <DocLink api="read_csv" /> builds the DataFrame from `modules.csv`. Then the example
 prints its parts:
 
-- <DocLink api="DataFrame.dtypes" /> is itself a Series, with one dtype per column: `area_m2` is
+- The attribute <DocLink api="DataFrame.dtypes" /> is itself a Series, with one dtype per column: `area_m2` is
   `float64`, the other five columns are text and show as `str`.
-- <DocLink api="DataFrame.shape" /> is `(5, 6)`: five rows, six columns.
-- <DocLink api="DataFrame.columns" /> is an index of its own, with the column names as labels.
-- <DocLink api="DataFrame.index" /> is the row index, the labels 0 to 4.
+- The attribute <DocLink api="DataFrame.shape" /> is `(5, 6)`: five rows, six columns.
+- The attribute <DocLink api="DataFrame.columns" /> is an index of its own, with the column names as labels.
+- The attribute <DocLink api="DataFrame.index" /> is the row index, the labels 0 to 4.
 - The last print is the column `zone`: a Series named `zone` that carries the row labels 0 to 4 of
   the table.
 
@@ -64,6 +64,7 @@ numbers are whole, but one crop has none: strawberries are everbearing, so the f
 the strawberry is `nan`. A column has one dtype, and a whole number column can't hold a `NaN`, so pandas
 took the dtype that can. <DocLink api="Series.isna" /> marks the missing values and `sum()` counts them: 1, the strawberry (crop 6). `crop_id` and the two text columns keep their dtypes; only the column with the gap changed.
 Reading `dtypes` right after `read_csv` is how you spot this.
-a DataFrame is columns that share one index, and each column has its own dtype.
+
+**Takeaway:** a DataFrame is columns that share one index, and each column has its own dtype.
 `df.shape`, `df.columns`, `df.index` and `df.dtypes` describe it, `df["col"]` gives a Series that keeps
 the index, and `df[["a", "b"]]` gives a smaller DataFrame.

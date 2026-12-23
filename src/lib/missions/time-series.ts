@@ -61,7 +61,7 @@ const heaterSpike: Mission = {
 	],
 	success: {
 		en: 'On 12 March the daily maximum jumps to 33.1 °C, about 6 degrees above every other day. The rolling median ignores that single hour, so the smoothed line stays flat. `KEP` logged 21 readings on 11 March instead of 24: three hours are missing, and `resample` shows that without any extra work.',
-		de: 'Am 12. März springt das Tagesmaximum auf 33,1 °C, etwa 6 Grad über jedem anderen Tag. Der gleitende Median ignoriert diese eine Stunde, sodass die geglättete Linie flach bleibt. `KEP` hat am 11. März 21 Messungen aufgezeichnet statt 24: Drei Stunden fehlen, und `resample` zeigt das ohne weiteren Aufwand.'
+		de: 'Am 12. März springt das Tagesmaximum auf 33.1 °C, etwa 6 Grad über jedem anderen Tag. Der gleitende Median ignoriert diese eine Stunde, sodass die geglättete Linie flach bleibt. `KEP` hat am 11. März 21 Messungen aufgezeichnet statt 24: Drei Stunden fehlen, und `resample` zeigt das ohne weiteren Aufwand.'
 	}
 };
 

@@ -9,7 +9,8 @@
 	import sql from './sql.ts';
 </script>
 
-Um 06:50 steht im Logbuch: "ARI heater spiked to 31.8 C; reset". Der Wert ist falsch: Die Heizung
+Um 06:50 misst ARI 31.8 °C, und zwei Minuten später steht im Logbuch: "ARI heater spiked to 31.8
+C; reset". Der Wert ist falsch: Die Heizung
 hat gesponnen, so warm war das Modul nie. Du willst die Zeile nicht löschen, nur diese eine
 Temperatur ausblenden.
 
@@ -59,7 +60,7 @@ Messung, die es nie gab, und Leeren ist die ehrlichere Wahl.
 Die letzte Zeile zeigt eine Falle. `temp.where(temp <= 30, 30)` sieht wie dieselbe Kappung aus, aber
 `NaN <= 30` ist `False`, also bekommt auch Platos Aussetzer in Zeile 26 eine 30.0, und die Lücke ist
 weg. Bei `mask` ist `NaN > 30` dagegen `False`, und die Lücke bleibt. Wenn eine Bedingung auf `NaN`
-trifft, frag dich, in welchem Zweig es landet.
+trifft, frag dich, in welchem Zweig der Wert landet.
 
 <TryThis>
 
@@ -72,7 +73,7 @@ trifft, frag dich, in welchem Zweig es landet.
 <SqlCompare pair={sql.clean}>
 
 `mask` ist ein `CASE`-Ausdruck: Gilt die Bedingung, setze `NULL` ein, sonst behalte den Wert. Der
-ARI-Ausreißer von 31,8 °C wird zu `NULL`. Platos Aussetzer bleibt `NULL`, denn `NULL > 30` ist nicht
+ARI-Ausreißer von 31.8 °C wird zu `NULL`. Platos Aussetzer bleibt `NULL`, denn `NULL > 30` ist nicht
 wahr, und der `ELSE`-Zweig behält ihn.
 
 </SqlCompare>

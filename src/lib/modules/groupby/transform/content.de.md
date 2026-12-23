@@ -79,7 +79,7 @@ Ernte hat also den Anteil 1.0. Das Ergebnis behält alle 15 Zeilen; `.sum()` pro
 
 - Bilde einen z-Wert, die Abweichung in Einheiten der Streuung des eigenen Moduls:
   `(readings["temp_c"] - module_mean) / readings.groupby("module_id")["temp_c"].transform("std")`.
-  Welche Messung hat den höchsten? Es ist wieder der ARI-Glitch, mit 2.01.
+  Welche Messung hat den höchsten? Es ist wieder die Heizungsstörung von ARI, mit 2.01.
 - Repariere den Ausfall: `readings["temp_c"].fillna(module_mean)` füllt Platos fehlende Messung von
   06:20 mit Platos Mittelwert, 21.14. Wie viele fehlende Werte bleiben übrig?
 

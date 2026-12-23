@@ -62,7 +62,7 @@ const firstLook: Mission = {
 	],
 	success: {
 		en: 'Tomato is the only species with two varieties. The week has 837 rows, not the 840 you would expect for 7 days of 24 hours at 5 modules: the Kepler logger missed 3 hours, so some hours are simply absent. And the heaviest harvest of 41.0 kg (the Tycho potatoes) pulls the mean up to about 9.77 kg, well above a typical harvest.',
-		de: 'Tomate ist die einzige Art mit zwei Sorten. Die Woche hat 837 Zeilen statt der erwarteten 840 (7 Tage mal 24 Stunden mal 5 Module): Der Logger in Kepler hat 3 Stunden verpasst, einige Stunden fehlen also schlicht. Und die schwerste Ernte mit 41,0 kg (die Kartoffeln aus Tycho) zieht den Mittelwert auf etwa 9,77 kg hoch, deutlich über eine typische Ernte.'
+		de: 'Tomate ist die einzige Art mit zwei Sorten. Die Woche hat 837 Zeilen statt der erwarteten 840 (7 Tage mal 24 Stunden mal 5 Module): Der Logger in Kepler hat 3 Stunden verpasst, einige Stunden fehlen also schlicht. Und die schwerste Ernte mit 41.0 kg (die Kartoffeln aus Tycho) zieht den Mittelwert auf etwa 9.77 kg hoch, deutlich über eine typische Ernte.'
 	}
 };
 

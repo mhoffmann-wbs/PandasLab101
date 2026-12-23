@@ -32,10 +32,10 @@ Die Spalte kommt mit eckigen Klammern aus der Tabelle, `readings["temp_c"]`. Dan
 Beispiel die Series nach ihren Teilen:
 
 - die ersten sechs Zeilen, über <DocLink api="Series.head" />,
-- <DocLink api="Series.index" />: `RangeIndex(start=0, stop=30, step=1)`, die Labels 0 bis 29,
+- der Index, <DocLink api="Series.index" />: `RangeIndex(start=0, stop=30, step=1)`, die Labels 0 bis 29,
   gespeichert als Start, Stopp und Schrittweite statt als 30 einzelne Zahlen,
-- <DocLink api="Series.dtype" /> und <DocLink api="Series.name" />: `float64` und `temp_c`,
-- <DocLink api="Series.values" />: die Werte allein, ohne Labels (die ersten drei),
+- dtype und Name, <DocLink api="Series.dtype" /> und <DocLink api="Series.name" />: `float64` und `temp_c`,
+- die Werte, <DocLink api="Series.values" />: die Werte allein, ohne Labels (die ersten drei),
 - ein einzelner Wert, über sein Label mit <DocLink api="Series.loc" /> nachgeschlagen: Label `3` ist
   die vierte Messung von Tycho, 22.2 °C. Label und Position sind hier zufällig dasselbe, aber es
   sind zwei verschiedene Dinge; Kapitel 2 greift das wieder auf.

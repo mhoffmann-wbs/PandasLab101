@@ -64,7 +64,7 @@ full.groupby("species")["kg"].sum()`
 	],
 	success: {
 		en: 'Potatoes lead with 41.0 kg, ahead of lettuce and tomatoes; basil and strawberries are a garnish so far. Plantings 9 and 10 were sown in late February and March and have nothing to harvest yet.',
-		de: 'Kartoffeln führen mit 41,0 kg vor Salat und Tomaten; Basilikum und Erdbeeren sind bisher eher Beilage. Die Pflanzungen 9 und 10 wurden Ende Februar und im März gesät und haben noch nichts zu ernten.'
+		de: 'Kartoffeln führen mit 41.0 kg vor Salat und Tomaten; Basilikum und Erdbeeren sind bisher eher Beilage. Die Pflanzungen 9 und 10 wurden Ende Februar und im März gesät und haben noch nichts zu ernten.'
 	}
 };
 
@@ -85,7 +85,7 @@ const crewRoster: Mission = {
 First she wants **all six** crew members with their shift, so the people without a rota row must still appear. Then she wants to know where everybody works on Monday: \`rota\` has the module code in \`mon\`, and \`modules\` has the module name and zone behind the key \`module_id\`. The two keys have different names. Last, Kenji wants the total number of \`plants\` per \`zone\`.`,
 		de: `Ayla druckt die Dienstliste für die Schleusentür. \`crew\` enthält alle, \`rota\` sagt, wer welches Modul in welcher Schicht betreut, aber nur für die Leute im Wochendienstplan.
 
-Zuerst will sie **alle sechs** Crewmitglieder mit ihrer Schicht, die Leute ohne Dienstplan-Zeile müssen also trotzdem erscheinen. Dann will sie wissen, wo am Montag wer arbeitet: \`rota\` hat den Modulcode in \`mon\`, und \`modules\` hat Modulname und Zone hinter dem Schlüssel \`module_id\`. Die beiden Schlüssel heißen verschieden. Zuletzt will Kenji die gesamte Zahl \`plants\` pro \`zone\`.`
+Zuerst will sie **alle sechs** Crewmitglieder mit ihrer Schicht, die Leute ohne Dienstplan-Zeile müssen also trotzdem erscheinen. Dann will sie wissen, wo am Montag wer arbeitet: \`rota\` hat den Modulcode in \`mon\`, und \`modules\` hat Modulname und Zone hinter dem Schlüssel \`module_id\`. Die beiden Schlüssel heißen verschieden. Zuletzt will Kenji die Gesamtzahl der \`plants\` pro \`zone\`.`
 	},
 	setup: rosterSetup,
 	start: `${rosterSetup}\n\ncrew\n`,

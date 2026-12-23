@@ -16,8 +16,8 @@ dieselbe Rechnung, einmal für jede Gruppe von Zeilen.
 pandas beantwortet sie in drei Schritten, bekannt als **split, apply, combine** (aufteilen, anwenden,
 zusammenführen):
 
-1. **Aufteilen**: die Zeilen nach einer Schlüsselspalte in Gruppen teilen, mit
-   <DocLink api="DataFrame.groupby" />.
+1. **Aufteilen**: die Zeilen nach einer Schlüsselspalte in Gruppen teilen,
+   mit <DocLink api="DataFrame.groupby" />.
 2. **Anwenden**: eine Rechnung auf jede Gruppe für sich, hier den Mittelwert von `temp_c`.
 3. **Zusammenführen**: die Ergebnisse zu einer neuen Tabelle, eine Zeile pro Gruppe.
 
@@ -59,8 +59,8 @@ durchschnittlich 27.27 °C am wärmsten, Kepler mit 19.85 °C am kühlsten.
   keiner Gruppe. Mit `dropna=False` in `groupby` erscheint eine Gruppe `NaN`.
 - Probier `by_module.mean()`, ohne eine Spalte zu wählen. pandas wirft einen `TypeError`: Der
   Mittelwert liefe über jede Spalte, und `taken_at` ist Text.
-  <DocLink api="api.typing.DataFrameGroupBy.mean" /> mit `numeric_only=True` überspringt die
-  Textspalten.
+  Dagegen überspringt <DocLink api="api.typing.DataFrameGroupBy.mean" /> mit `numeric_only=True`
+  die Textspalten.
 - Eine Vorschau auf Kapitel 7: Ernten gehören zu Pflanzungen und Pflanzungen zu Modulen. Lade
   beide Tabellen, verbinde sie mit <DocLink api="DataFrame.merge" /> und gruppiere dann nach Modul:
   `harvests.merge(plantings, on="planting_id").groupby("module_id")["kg"].sum()`. Welches Modul hat
@@ -80,7 +80,7 @@ Die Spalten sind `count`, `mean`, `std`, `min`, die Quartile `25%`, `50%` und `7
 Alles, was das Modul oben Aufruf für Aufruf berechnet hat, steht in dieser Tabelle. Zwei Dinge fallen
 auf: `count` ist bei Plato 5, weil der fehlende Wert wieder übersprungen wird, und Aristarchus sticht
 heraus. Sein Maximum von 31.8 liegt weit über dem dritten Quartil von 26.78, und sein Mittelwert, 27.27,
-liegt über dem Median von 26.55. Das ist wieder der Heizungs-Glitch, sichtbar, ohne eine einzige Zeile
+liegt über dem Median von 26.55. Das ist wieder die Heizungsstörung, sichtbar, ohne eine einzige Zeile
 anzusehen.
 
 <SqlCompare pair={sql.mean}>

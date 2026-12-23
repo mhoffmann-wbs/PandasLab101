@@ -37,8 +37,8 @@ zusammen mit den anderen Varianten:
 - `readings.dropna()` ohne Argumente entfernt 2 Zeilen (30 → 28), weil es eine Lücke in jeder Spalte
   zählt. Mit `subset=["temp_c"]` verschwindet nur 1 Zeile (30 → 29). Mit `how="all"` fallen nur
   Zeilen weg, in denen alle Spalten leer sind.
-- `ffill` füllt Zeile 26 mit 20.8. Der Mittelwert der ganzen Spalte (über
-  <DocLink api="Series.mean" />) würde dort 23.0 einsetzen, einen Wert, der zu Platos kühlem Modul
+- `ffill` füllt Zeile 26 mit 20.8. Der Mittelwert der ganzen Spalte
+  (über <DocLink api="Series.mean" />) würde dort 23.0 einsetzen, einen Wert, der zu Platos kühlem Modul
   viel schlechter passt als die eigenen Nachbarn. Forward Fill ergibt nur Sinn, wenn die
   Reihenfolge etwas bedeutet, etwa in einer Zeitreihe. Bei einer Tabelle voneinander unabhängiger
   Ernten wäre es Unsinn.

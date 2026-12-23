@@ -13,9 +13,9 @@ steps costs far more than the arithmetic itself. This is what the <DocLink guide
 Here is the same job, temperature in Fahrenheit for the 837 rows of `readings_week.csv`, done three
 ways and timed with `perf_counter()`:
 
-1. <DocLink api="DataFrame.iterrows" /> in a `for` loop. It builds a whole `Series` for every row,
+1. A `for` loop over <DocLink api="DataFrame.iterrows" />. It builds a whole `Series` for every row,
    then the loop body runs on it.
-2. <DocLink api="DataFrame.apply" /> with `axis=1`. It looks like one call, but internally it calls
+2. The method <DocLink api="DataFrame.apply" /> with `axis=1`. It looks like one call, but internally it calls
    your function once per row, so it is a loop too (compare `columns/map-apply`, where `apply` works
    on a single column).
 3. One expression on the column. No loop in your code at all.
@@ -27,8 +27,8 @@ ways and timed with `perf_counter()`:
   `temp_c`. In every version `NaN * 1.8 + 32` simply stays `NaN`.
 - The timings change from run to run and from machine to machine, so don't read much into the exact
   numbers. The order is what counts: `iterrows` is the slowest, `apply` is faster but still far from
-  the vectorised line, which is the quickest by a wide margin. The ratio on the last line is often
-  somewhere between 30 and 100.
+  the vectorised line, which is the quickest by a wide margin. The ratio on the last line is usually far
+  above 10.
 - With 837 rows all of them feel instant. The gap is per row, so with a million rows the loop takes
   seconds to minutes where the column expression takes milliseconds.
 
@@ -40,7 +40,7 @@ For a choice between two values, `np.where(condition, a, b)` from NumPy is the v
 
 - `df["temp_c"] > 24` is a boolean column, and `too_warm.sum()` counts the `True` values: 280. A
   `NaN` compares as `False`, so the rows with a gap are not counted.
-- <DocLink api="DataFrame.itertuples" /> is a faster loop than `iterrows`, because each row is a
+- The method <DocLink api="DataFrame.itertuples" /> is a faster loop than `iterrows`, because each row is a
   light named tuple instead of a `Series`. It counts the same 280, but it is still a Python loop, so
   it stays well behind the column comparison.
 

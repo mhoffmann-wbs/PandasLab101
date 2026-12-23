@@ -18,7 +18,7 @@ Für jeden Wert sucht pandas den Schlüssel und gibt den passenden Wert zurück.
 
 <StepPlayer code={frames.grades} start="compute" />
 
-Ernte 14 wurde noch nicht bewertet, ihre Note ist also `NaN`. `NaN` ist kein Schlüssel des Dicts, und
+Ernte 14 wurde noch nicht bewertet, ihre Güteklasse ist also `NaN`. `NaN` ist kein Schlüssel des Dicts, und
 **ein Wert, der kein Schlüssel ist, wird zu `NaN`**. Dadurch wird das ganze Ergebnis `float64`: Eine
 `int64`-Spalte kann keinen fehlenden Wert enthalten, aus 3, 2, 1 werden also 3.0, 2.0, 1.0.
 
@@ -55,9 +55,9 @@ Dict. Die letzte Zeile gibt `True` aus: `map(area)` und `map(area.to_dict())` li
 
 - Lass `"C"` im Dict weg: `harvests["grade"].map({"A": 3, "B": 2})`. Die Ernten 11 und 13 werden
   ebenfalls `NaN`, es fehlen also 3 Werte.
-- Mach aus der Note Text: `harvests["grade"].map({"A": "excellent", "B": "good", "C": "fair"})`.
+- Mach aus der Güteklasse Text: `harvests["grade"].map({"A": "excellent", "B": "good", "C": "fair"})`.
 - Ersetze das Dict durch eine Funktion: `harvests["grade"].map(lambda g: g.lower())` löst einen
-  `AttributeError` aus, weil die fehlende Note ein Float ist. Welche Lösung würdest du wählen?
+  `AttributeError` aus, weil die fehlende Güteklasse ein Float ist. Welche Lösung würdest du wählen?
 - Rufe <DocLink api="DataFrame.apply" /> mit `axis=1` auf, um eine Funktion einmal pro **Zeile**
   auszuführen: `harvests.apply(lambda row: row["kg"] * 2, axis=1)`. Das Ergebnis ist wieder gleich
   `harvests["kg"] * 2`, aber für jede Zeile entsteht ein Python-Objekt, und das ist der langsamste Weg.
