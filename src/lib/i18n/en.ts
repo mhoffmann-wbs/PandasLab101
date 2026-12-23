@@ -332,6 +332,18 @@ export default {
 	'step.explainDiff':
 		'diff({p}) subtracts the value {p} row(s) above from each value: the change since then. The first row gets NaN.',
 	'step.explainDiffTime': 'Between two datetimes the difference is a duration (timedelta64[us]).',
+	'step.explainCumsum':
+		'Adds up from the top: each row gets the total of its value and every value above it. NaN stays NaN and is skipped.',
+	'step.explainCummax':
+		'Each row gets the largest value so far, from the first row down to it. NaN stays NaN and is skipped.',
+	'step.explainCummin':
+		'Each row gets the smallest value so far, from the first row down to it. NaN stays NaN and is skipped.',
+	'step.explainGroupCum':
+		'{op} works within each group: the running value starts again at the first row of every group (in table order).',
+	'step.explainIdx':
+		'.{op}() returns the index label of the first row with the largest (idxmax) or smallest (idxmin) value: {v}. NaN is skipped.',
+	'step.explainExpanding':
+		'expanding().{op}() computes the {op} over a window that always starts at the first row and grows by one row at a time.',
 	'step.explainGroupShift':
 		'shift works within each group: a value moves down to the next row of the same group (in table order); the first row of each group gets NaN.',
 	'step.explainGroupDiff':

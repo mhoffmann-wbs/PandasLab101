@@ -32,3 +32,32 @@ describe.skipIf(!hasVenvPython())('reading/read-csv', () => {
 		expect(o.slice(0, 3)).toEqual(['Int64', '[832]', '<NA>']);
 	});
 });
+
+describe.skipIf(!hasVenvPython())('reading/read-csv: shipments', () => {
+	const out = runSnippet(examples.shipments);
+
+	it('perishable is bool, quantity float64, eta and arrived str', () => {
+		expect(out).toMatch(/perishable\s+bool/);
+		expect(out).toMatch(/quantity\s+float64/);
+		expect(out).toMatch(/eta\s+str/);
+		expect(out).toMatch(/arrived\s+str/);
+	});
+
+	it('2 perishable shipments, 3 missing arrival dates, shape (8, 7)', () => {
+		expect(out.trim().split('\n').slice(-2)).toEqual(['2', '3']);
+		const shape = runSnippet(
+			'import pandas as pd\nprint(pd.read_csv("shipments.csv").shape)\nprint(pd.read_csv("shipments.csv")["quantity"].tolist())'
+		).split('\n');
+		expect(shape[0]).toBe('(8, 7)');
+		expect(shape[1]).toContain('3.5');
+		expect(
+			runSnippet(
+				'import pandas as pd, io\nprint(pd.read_csv(io.StringIO("q\\n40.0\\n12.0")).dtypes["q"])'
+			).trim()
+		).toBe('float64');
+		expect(runSnippet('print(open("shipments.csv").read().splitlines()[1])').trim()).toContain(
+			',40.0,'
+		);
+		expect(out).toContain('NaN');
+	});
+});

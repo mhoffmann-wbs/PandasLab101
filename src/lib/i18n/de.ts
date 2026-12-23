@@ -346,6 +346,18 @@ export default {
 		'diff({p}) zieht von jedem Wert den Wert {p} Zeile(n) darüber ab: die Änderung seitdem. Die erste Zeile bekommt NaN.',
 	'step.explainDiffTime':
 		'Zwischen zwei Zeitpunkten ist die Differenz eine Dauer (timedelta64[us]).',
+	'step.explainCumsum':
+		'Summiert von oben: Jede Zeile bekommt die Summe aus ihrem Wert und allen Werten darüber. NaN bleibt NaN und wird übersprungen.',
+	'step.explainCummax':
+		'Jede Zeile bekommt den bisher größten Wert, von der ersten Zeile bis zu ihr. NaN bleibt NaN und wird übersprungen.',
+	'step.explainCummin':
+		'Jede Zeile bekommt den bisher kleinsten Wert, von der ersten Zeile bis zu ihr. NaN bleibt NaN und wird übersprungen.',
+	'step.explainGroupCum':
+		'{op} arbeitet innerhalb jeder Gruppe: Der laufende Wert beginnt in der ersten Zeile jeder Gruppe neu (in Tabellenreihenfolge).',
+	'step.explainIdx':
+		'.{op}() gibt das Index-Label der ersten Zeile mit dem größten (idxmax) oder kleinsten (idxmin) Wert zurück: {v}. NaN wird übersprungen.',
+	'step.explainExpanding':
+		'expanding().{op}() berechnet {op} über ein Fenster, das immer in der ersten Zeile beginnt und Zeile für Zeile wächst.',
 	'step.explainGroupShift':
 		'shift arbeitet innerhalb jeder Gruppe: Ein Wert rückt in die nächste Zeile derselben Gruppe (in Tabellenreihenfolge); die erste Zeile jeder Gruppe bekommt NaN.',
 	'step.explainGroupDiff':

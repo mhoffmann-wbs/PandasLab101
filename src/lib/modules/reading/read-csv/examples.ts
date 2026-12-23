@@ -9,5 +9,14 @@ print(readings.head())
 print()
 print(readings.dtypes)
 print()
-print(readings.shape)`
+print(readings.shape)`,
+	shipments: String.raw`import pandas as pd
+
+shipments = pd.read_csv("shipments.csv")
+print(shipments[["item", "quantity", "perishable", "arrived"]])
+print()
+print(shipments.dtypes)
+print()
+print(shipments["perishable"].sum())
+print(shipments["arrived"].isna().sum())`
 };

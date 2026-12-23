@@ -12,6 +12,8 @@ export default {
 		{ api: 'DataFrame.head' },
 		{ api: 'DataFrame.dtypes' },
 		{ api: 'DataFrame.shape' },
+		{ api: 'Series.sum' },
+		{ api: 'Series.isna' },
 		{ guide: 'io' }
 	]
 } satisfies ModuleMetaInput;

@@ -94,14 +94,15 @@ written to CSV and SQL like the rest. Its 2041-03-14 06:00 rows equal `readings`
 3. **Computing columns**: vectorised arithmetic, `assign`, `where`/`np.where`, `.str` methods, `map`/`apply` (and
    why to avoid `apply`), binning with `pd.cut`/`pd.qcut`
 4. **Missing data & cleaning**: NaN vs None vs `pd.NA`, `isna`, `dropna`/`fillna`/`ffill`, `to_numeric`/
-   `to_datetime` with `errors="coerce"`, `drop_duplicates`, renaming
+   `to_datetime` with `errors="coerce"`, `drop_duplicates`, renaming, a cleaning chain with `pipe`
 5. **Sorting & ranking**: `sort_values` (several keys, NaN position), `nlargest`, `rank` methods, `sort_index`
 6. **Grouping**: split-apply-combine, `agg` (named aggregation), `transform`, `filter`, `size` vs `count`, `as_index`
 7. **Combining tables**: `merge` (how, on, suffixes, `indicator`, `validate`), lost and duplicated rows, `concat`,
    `join` on the index
-8. **Reshaping**: `pivot_table`, `pivot`, `melt`, `stack`/`unstack`, `crosstab`, MultiIndex basics
-9. **Time series**: `to_datetime`, `.dt`, `DatetimeIndex`, `resample`, `rolling`, `shift`/`diff`, time zones (lunar
-   base time vs Earth time)
+8. **Reshaping**: `pivot_table`, `pivot`, `melt`, `stack`/`unstack`, `crosstab`, selecting from a MultiIndex
+   (`xs`, `IndexSlice`)
+9. **Time series**: `to_datetime`, `.dt`, `DatetimeIndex`, `resample` (+ `pd.Grouper`), `rolling`, `shift`/`diff`,
+   running totals (`cumsum`, `expanding`, `idxmax`), `merge_asof`, time zones (lunar base time vs Earth time)
 10. **Copies & performance**: Copy-on-Write in pandas 3 (no more SettingWithCopyWarning), views vs copies, vectorise
     vs loop, `category` dtype, memory usage
 11. **Output & plotting**: `to_csv`/`to_json`/`to_parquet`, `.plot` (matplotlib in the panel)
@@ -309,13 +310,24 @@ the module test against real pandas.
       vs `qcut(…, 3)` on the harvests (12/2/1 vs 5/5/5), SQL `CASE` pair
 - [x] Glossary page (as in StatLab101): 53 searchable terms, each with 1–3 modules, its pandas docs links and
       related terms; sidebar and home link; the definitions' claims about pandas pinned in `terms.test.ts`
-- [ ] Running totals: `cumsum`/`expanding`, `idxmax`/`idxmin` (chapter 9, next to `rolling`)
-- [ ] `merge_asof`: each harvest with the latest reading before it (chapter 7 or 9)
-- [ ] Method chaining with `.pipe()` (a cleaning pipeline as one chain)
-- [ ] MultiIndex selection: `.xs`, `pd.IndexSlice` (chapter 8)
-- [ ] `pd.Grouper`: group by time bins and another key (chapter 9)
-- [ ] More missions where a chapter has only one (0, 7–11)
-- [ ] `reading/read-csv`: bring the oldest module up to the others (a second section, a step-through)
+- [x] Engine: `cumsum`/`cummax`/`cummin` (Series in order like numpy; per group with Kahan compensation like
+      pandas' group_cumsum), `expanding(min_periods)` on the rolling machinery, `idxmax`/`idxmin`, `pipe(lambda)`
+      (its body runs on the spine, so its steps show in the chain). Labels drop the closing paren of a
+      `(chain…)`. The crosscheck now passes the tables as globals, so lambdas in an expression see `pd`
+- [x] Module `time-series/cumulative`: running total of the harvests (100 kg reached on 2041-03-11), the
+      `idxmax`-on-a-mask trap (no True → label 0), `cummax` as the record so far (ARI's spike), `expanding`;
+      SQL `SUM(…) OVER (ORDER BY …)`
+- [x] Module `time-series/merge-asof` (panel only): each harvest with its module's latest reading at or before
+      it (`by=`), unsorted keys raise, `allow_exact_matches`/`direction`/`tolerance`
+- [x] Module `cleaning/pipe`: the chapter's fixes on `earth_manifest` as one chain (lambdas see the frame of
+      their step; the 80g seed pack drops out silently), own steps with `pipe(f, arg)`
+- [x] Module `reshaping/multiindex` (panel only): `loc` on the outer level, tuples, `xs(level=)`, `IndexSlice`,
+      the `loc["A"]` KeyError
+- [x] `pd.Grouper` section in `time-series/resample` (no empty bins, unlike `resample`)
+- [x] One more mission for chapters 0 and 7–11 (`frames-nutrient-tanks`, `combining-crew-roster`,
+      `reshaping-climate-grid`, `time-series-kepler-gap`, `performance-recalibration`, `output-crew-sheets`)
+- [x] `reading/read-csv`: a step-through of `pd.read_csv` and a section on `shipments.csv` (bool column,
+      floats written as `40.0`, empty dates)
 
 ## Additional examples (backlog)
 

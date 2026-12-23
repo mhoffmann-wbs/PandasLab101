@@ -68,4 +68,74 @@ full.groupby("species")["kg"].sum()`
 	}
 };
 
-export default [speciesLedger];
+const rosterSetup = `import pandas as pd
+
+crew = pd.read_csv("crew.csv")
+rota = pd.read_csv("rota.csv")
+plantings = pd.read_csv("plantings.csv")
+modules = pd.read_csv("modules.csv")`;
+
+const crewRoster: Mission = {
+	id: 'combining-crew-roster',
+	chapter: 'combining',
+	title: { en: 'Crew roster', de: 'Crew-Einsatzplan' },
+	story: {
+		en: `Ayla prints the duty list for the door of the airlock. \`crew\` has everybody, \`rota\` says who tends which module and in which shift, but only for the people on the weekly rota.
+
+First she wants **all six** crew members with their shift, so the people without a rota row must still appear. Then she wants to know where everybody works on Monday: \`rota\` has the module code in \`mon\`, and \`modules\` has the module name and zone behind the key \`module_id\`. The two keys have different names. Last, Kenji wants the total number of \`plants\` per \`zone\`.`,
+		de: `Ayla druckt die Dienstliste für die Schleusentür. \`crew\` enthält alle, \`rota\` sagt, wer welches Modul in welcher Schicht betreut, aber nur für die Leute im Wochendienstplan.
+
+Zuerst will sie **alle sechs** Crewmitglieder mit ihrer Schicht, die Leute ohne Dienstplan-Zeile müssen also trotzdem erscheinen. Dann will sie wissen, wo am Montag wer arbeitet: \`rota\` hat den Modulcode in \`mon\`, und \`modules\` hat Modulname und Zone hinter dem Schlüssel \`module_id\`. Die beiden Schlüssel heißen verschieden. Zuletzt will Kenji die gesamte Zahl \`plants\` pro \`zone\`.`
+	},
+	setup: rosterSetup,
+	start: `${rosterSetup}\n\ncrew\n`,
+	goals: [
+		{
+			id: 'all_crew',
+			label: {
+				en: 'All 6 crew members with the columns `name` and `shift` (`shift` is empty for people without a rota row)',
+				de: 'Alle 6 Crewmitglieder mit den Spalten `name` und `shift` (`shift` ist leer bei Leuten ohne Dienstplan-Zeile)'
+			},
+			solution: `crew.merge(rota, on="crew_id", how="left")[["name", "shift"]]`
+		},
+		{
+			id: 'monday',
+			label: {
+				en: 'For each rota row with a module on Monday: the columns `crew_id`, `name` (of the module) and `zone`',
+				de: 'Für jede Dienstplan-Zeile mit einem Modul am Montag: die Spalten `crew_id`, `name` (des Moduls) und `zone`'
+			},
+			solution: `rota.merge(modules, left_on="mon", right_on="module_id")[["crew_id", "name", "zone"]]`
+		},
+		{
+			id: 'zone_plants',
+			label: {
+				en: 'The total `plants` per `zone`',
+				de: 'Die gesamten `plants` pro `zone`'
+			},
+			solution: `plantings.merge(modules, on="module_id").groupby("zone")["plants"].sum()`
+		}
+	],
+	hints: [
+		{
+			en: 'The default `merge` is an inner merge and drops rows without a partner. `how="left"` keeps every row of the left table, here `crew`.',
+			de: 'Der Standard-`merge` ist ein Inner-Merge und verliert Zeilen ohne Partner. `how="left"` behält jede Zeile der linken Tabelle, hier `crew`.'
+		},
+		{
+			en: 'When the key columns have different names, give both: `left_on="mon", right_on="module_id"`. Both key columns stay in the result.',
+			de: 'Wenn die Schlüsselspalten verschieden heißen, gib beide an: `left_on="mon", right_on="module_id"`. Beide Schlüsselspalten bleiben im Ergebnis.'
+		},
+		{
+			en: '`plantings` and `modules` share `module_id`. After the merge, `groupby("zone")["plants"].sum()` adds up per zone.',
+			de: '`plantings` und `modules` teilen `module_id`. Nach dem Merge addiert `groupby("zone")["plants"].sum()` pro Zone.'
+		},
+		{
+			en: '`crew.merge(rota, on="crew_id", how="left")[["name", "shift"]]` and `rota.merge(modules, left_on="mon", right_on="module_id")[["crew_id", "name", "zone"]]`',
+			de: '`crew.merge(rota, on="crew_id", how="left")[["name", "shift"]]` und `rota.merge(modules, left_on="mon", right_on="module_id")[["crew_id", "name", "zone"]]`'
+		}
+	],
+	success: {
+		en: 'Ayla Demir, the commander, has `NaN` as her shift: she is not on the rota, and only the left merge keeps her. On Monday only four people have a module: Kenji, Lucía, Jonas and Priya (Wanjiru has the day off, so her `mon` is empty and finds no partner). The north zone holds 190 plants, the south 154 and the core 60.',
+		de: 'Ayla Demir, die Kommandantin, hat `NaN` als Schicht: Sie steht nicht im Dienstplan, und nur der Left-Merge behält sie. Am Montag haben nur vier Leute ein Modul: Kenji, Lucía, Jonas und Priya (Wanjiru hat frei, ihr `mon` ist leer und findet keinen Partner). Die Nordzone hat 190 Pflanzen, die Südzone 154 und der Kern 60.'
+	}
+};
+export default [speciesLedger, crewRoster];

@@ -67,4 +67,74 @@ readings`,
 	}
 };
 
-export default [lighterLog];
+const recalSetup = `import pandas as pd
+import numpy as np
+
+readings = pd.read_csv("readings.csv")`;
+
+const recalibration: Mission = {
+	id: 'performance-recalibration',
+	chapter: 'performance',
+	title: { en: 'Recalibration', de: 'Neukalibrierung' },
+	story: {
+		en: `Wanjiru found that the temperature sensor of Aristarchus (ARI) reads 1.5 °C too high. Correct it **in \`readings\` itself**: subtract 1.5 from \`temp_c\` in the ARI rows only, and leave every other row alone.
+
+Then she wants a dry-air flag for every reading, without a loop: \`"dry"\` where \`humidity_pct\` is below 58, \`"ok"\` everywhere else. Last, Earth asks for \`humidity_pct\` in half the bytes: as \`float32\`, in a **separate** variable, so that \`readings\` keeps its \`float64\`.`,
+		de: `Wanjiru hat festgestellt, dass der Temperatursensor von Aristarchus (ARI) 1,5 °C zu hoch misst. Korrigiere das **in \`readings\` selbst**: Ziehe nur in den ARI-Zeilen 1,5 von \`temp_c\` ab und lass jede andere Zeile in Ruhe.
+
+Dann will sie ein Trockenluft-Flag für jede Messung, ohne Schleife: \`"dry"\`, wo \`humidity_pct\` unter 58 liegt, und \`"ok"\` überall sonst. Zuletzt will die Erde \`humidity_pct\` in der Hälfte der Bytes: als \`float32\`, in einer **eigenen** Variable, damit \`readings\` sein \`float64\` behält.`
+	},
+	setup: recalSetup,
+	start: `${recalSetup}\n\nreadings.dtypes\n`,
+	goals: [
+		{
+			id: 'fix',
+			label: {
+				en: '`readings` after the correction: `temp_c` is 1.5 lower in the ARI rows and unchanged in all others',
+				de: '`readings` nach der Korrektur: `temp_c` ist in den ARI-Zeilen um 1,5 niedriger und in allen anderen unverändert'
+			},
+			solution: `readings.loc[readings["module_id"] == "ARI", "temp_c"] -= 1.5
+readings`
+		},
+		{
+			id: 'flag',
+			label: {
+				en: 'A flag for every row: `"dry"` where `humidity_pct` is below 58, otherwise `"ok"`',
+				de: 'Ein Flag für jede Zeile: `"dry"`, wo `humidity_pct` unter 58 liegt, sonst `"ok"`'
+			},
+			solution: `np.where(readings["humidity_pct"] < 58, "dry", "ok")`
+		},
+		{
+			id: 'float32',
+			label: {
+				en: '`humidity_pct` as `float32` (as its own variable, `readings` stays as it is)',
+				de: '`humidity_pct` als `float32` (als eigene Variable, `readings` bleibt, wie es ist)'
+			},
+			solution: `readings["humidity_pct"].astype("float32")`,
+			dtypes: true
+		}
+	],
+	hints: [
+		{
+			en: 'Select rows and column in one `.loc`: `readings.loc[mask, "temp_c"]`. Then `-= 1.5` changes just those cells of `readings`.',
+			de: 'Wähle Zeilen und Spalte in einem `.loc`: `readings.loc[maske, "temp_c"]`. Dann ändert `-= 1.5` nur diese Zellen von `readings`.'
+		},
+		{
+			en: '`readings[mask]["temp_c"] -= 1.5` is a chained assignment: it changes a temporary copy, `readings` stays as it was (pandas warns). Use one `.loc` on the original instead.',
+			de: '`readings[maske]["temp_c"] -= 1.5` ist eine verkettete Zuweisung: Sie ändert eine temporäre Kopie, `readings` bleibt, wie es war (pandas warnt). Nimm stattdessen ein einziges `.loc` auf dem Original.'
+		},
+		{
+			en: '`np.where(condition, a, b)` is the vectorised if/else. For the last goal, `astype("float32")` returns a new Series: assign it to a new name, not back to the column.',
+			de: '`np.where(bedingung, a, b)` ist das vektorisierte If/Else. Für das letzte Ziel gibt `astype("float32")` eine neue Series zurück: Weise sie einem neuen Namen zu, nicht wieder der Spalte.'
+		},
+		{
+			en: '`readings.loc[readings["module_id"] == "ARI", "temp_c"] -= 1.5`, `np.where(readings["humidity_pct"] < 58, "dry", "ok")` and `humidity32 = readings["humidity_pct"].astype("float32")`',
+			de: '`readings.loc[readings["module_id"] == "ARI", "temp_c"] -= 1.5`, `np.where(readings["humidity_pct"] < 58, "dry", "ok")` und `humidity32 = readings["humidity_pct"].astype("float32")`'
+		}
+	],
+	success: {
+		en: 'The six ARI readings dropped by 1.5 °C, the heater spike of 31.8 °C became 30.3 °C, and no other module moved. Four readings are dry; the PLA reading without a humidity is flagged `"ok"`, because `NaN < 58` is `False`. A `float32` stores `63.6` as 63.599998…, which is fine for a humidity sensor but is no longer equal to the `float64` value.',
+		de: 'Die sechs ARI-Messungen sind um 1,5 °C gesunken, der Heizungsausschlag von 31,8 °C wurde zu 30,3 °C, und kein anderes Modul hat sich bewegt. Vier Messungen sind trocken; die PLA-Messung ohne Luftfeuchte bekommt `"ok"`, weil `NaN < 58` `False` ist. Ein `float32` speichert `63.6` als 63,599998…, das reicht für einen Feuchtesensor, ist aber nicht mehr gleich dem `float64`-Wert.'
+	}
+};
+export default [lighterLog, recalibration];

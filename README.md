@@ -10,7 +10,7 @@ to clean up.
 
 ## What's inside
 
-- **12 chapters, 55 modules**: Series & DataFrames, reading & inspecting, selecting, computing columns, missing
+- **12 chapters, 59 modules**: Series & DataFrames, reading & inspecting, selecting, computing columns, missing
   data & cleaning, sorting & ranking, grouping, combining tables, reshaping, time series, copies & performance, and
   output & plotting.
 - **Step-throughs**: a small TypeScript teaching engine computes each intermediate frame of an expression, so the

@@ -386,7 +386,11 @@ class Runner {
 	) {}
 
 	text(span: Span): string {
-		return this.code.slice(span.start, span.end).replace(/\s+/g, ' ').trim();
+		let t = this.code.slice(span.start, span.end).replace(/\s+/g, ' ').trim();
+		// The span of the last call in `(chain…)` includes the chain's closing paren: drop it.
+		const count = (c: string) => t.split(c).length - 1;
+		while (t.endsWith(')') && count(')') > count('(')) t = t.slice(0, -1).trimEnd();
+		return t;
 	}
 
 	/** Inside a lambda called once per value (map/apply): no steps. */
@@ -1162,6 +1166,7 @@ class Runner {
 		const span = { start: (accessorE ?? attrE).nameSpan.start - 1, end: e.span.end };
 		const label = this.text(span);
 		const t = fn.target;
+		if (fn.name === 'pipe') return this.pipe(t, e, env);
 		// assign evaluates its own keyword arguments (lambdas see the frame built so far).
 		if (fn.name === 'assign') {
 			if (t.kind !== 'frame')
@@ -1317,6 +1322,24 @@ class Runner {
 				return this.resample(t, args, span, label);
 			case 'rolling':
 				return this.rolling(this.requireSeries(t, 'rolling'), args, span, label);
+			case 'expanding':
+				return this.expanding(this.requireSeries(t, 'expanding'), args, span, label);
+			case 'cumsum':
+			case 'cummax':
+			case 'cummin': {
+				const s = this.requireSeries(t, fn.name);
+				if (args.has('axis')) throw new TeachError('unsupported', `${fn.name}(axis=…)`);
+				const skipna = args.bool('skipna', -1, true);
+				args.done();
+				if (!skipna) throw new TeachError('unsupported', `${fn.name}(skipna=False)`);
+				const r = cumulative(fn.name, s, [s.values.map((_, i) => i)], false);
+				const out: Series = { ...s, dtype: r.dtype, values: r.values };
+				this.methodStep(e, s, out, label, fn.name, objE);
+				return out;
+			}
+			case 'idxmax':
+			case 'idxmin':
+				return this.idxExtreme(e, fn.name, this.requireSeries(t, fn.name), args, span, label);
 			case 'unstack':
 				if (t.kind !== 'series')
 					throw new TeachError('unsupported', 'DataFrame.unstack() (gives a column MultiIndex)');
@@ -2396,6 +2419,8 @@ class Runner {
 		const args = new Args(this, e, env, name);
 		if (name === 'transform') return this.groupTransform(gb, args, span, label);
 		if (name === 'shift' || name === 'diff') return this.groupShift(gb, name, args, span, label);
+		if (name === 'cumsum' || name === 'cummax' || name === 'cummin')
+			return this.groupCumulative(gb, name, args, span, label);
 		if (name === 'agg' || name === 'aggregate') return this.groupAgg(e, gb, args, span, label);
 		return this.groupAggregate(gb, name as AggFunc, args, span, label);
 	}
@@ -3288,6 +3313,101 @@ class Runner {
 		return out;
 	}
 
+	/** `g["kg"].cumsum()` / `cummax()` / `cummin()`: a running value within each group, in table order. */
+	private groupCumulative(
+		gb: GroupBy,
+		name: 'cumsum' | 'cummax' | 'cummin',
+		args: Args,
+		span: Span,
+		label: string
+	): Series {
+		args.done();
+		if (typeof gb.selection !== 'string')
+			throw new TeachError('unsupported', `${name}() on a DataFrameGroupBy`);
+		const f = gb.frame;
+		const col = getColumn(f, gb.selection);
+		const s = columnSeries(f, col);
+		const r = cumulative(name, s, gb.g.members, true);
+		const out: Series = { ...s, dtype: r.dtype, values: r.values };
+		this.step({
+			kind: 'transform',
+			span,
+			label,
+			op: name,
+			view: this.groupedView(
+				gb,
+				[col],
+				[{ name: `${col.name} → ${name}`, dtype: r.dtype, values: r.values }],
+				'table'
+			),
+			out
+		});
+		return out;
+	}
+
+	/** `s.idxmax()` / `s.idxmin()`: the index label of the first largest (smallest) value. */
+	private idxExtreme(
+		e: Expr & { type: 'call' },
+		name: 'idxmax' | 'idxmin',
+		t: Series,
+		args: Args,
+		span: Span,
+		label: string
+	): Scalar {
+		if (args.has('axis')) throw new TeachError('unsupported', `${name}(axis=…)`);
+		const skipna = args.bool('skipna', 1, true);
+		args.done();
+		if (!isNumeric(t.dtype)) throw new TeachError('unsupported', `${name}() of ${t.dtype} values`);
+		if (t.levels) throw new TeachError('unsupported', `${name}() with a MultiIndex`);
+		if (!skipna && t.values.includes(null))
+			throw runtime('ValueError', `Encountered an NA value with skipna=False`);
+		let best = -1;
+		t.values.forEach((v, i) => {
+			if (v === null) return;
+			if (best < 0 || (name === 'idxmax' ? v > t.values[best]! : v < t.values[best]!)) best = i;
+		});
+		if (best < 0) throw runtime('ValueError', `Encountered all NA values`);
+		const l = t.index[best] as Value;
+		const out: Scalar = { kind: 'scalar', dtype: t.indexDtype ?? literalDtype(l), value: l };
+		const view = seriesView(t, this.text((e.func as Expr & { type: 'attr' }).object.span));
+		view.columns[0].role = 'used';
+		this.step({ kind: 'reduce', span, label, op: name, view, out });
+		return out;
+	}
+
+	/** `s.expanding()`: every row's window runs from the first row to it; computed by the next call. */
+	private expanding(t: Series, args: Args, span: Span, label: string): Rolling {
+		const minp = args.int('min_periods', 0, 1);
+		args.done();
+		if (!isNumeric(t.dtype))
+			throw new TeachError('unsupported', `expanding() over ${t.dtype} values`);
+		const n = t.index.length;
+		const bounds: Bounds = {
+			start: Array(n).fill(0),
+			end: Array.from({ length: n }, (_, i) => i + 1)
+		};
+		return { kind: 'rolling', target: t, bounds, minp, label, span };
+	}
+
+	/**
+	 * `df.pipe(lambda d: …)`: calls the function with the frame. The lambda's body runs on the
+	 * spine, so its steps show as if it were written in the chain.
+	 */
+	private pipe(t: Frame | Series, e: Expr & { type: 'call' }, env: Env): Val {
+		if (e.args.length !== 1 || e.kwargs.length)
+			throw new TeachError('unsupported', 'pipe() with other than one function');
+		const f = this.eval(e.args[0], env, false);
+		if (f.kind !== 'lambda') throw new TeachError('unsupported', 'pipe() with other than a lambda');
+		if (f.params.length !== 1)
+			throw runtime(
+				'TypeError',
+				`<lambda>() takes ${f.params.length} positional argument${f.params.length === 1 ? '' : 's'} but 1 was given`
+			);
+		const inner = new Map(f.env);
+		inner.set(f.params[0], t);
+		return this.eval(f.body, inner, true);
+	}
+
 	/**
 	 * `resample("D")` on a DatetimeIndex (or `on="taken_at"`): a groupby whose groups are time bins,
 	 * empty bins included. Nothing is computed until an aggregation.
@@ -3453,6 +3573,40 @@ function parseDateTexts(values: Value[]): Value[] {
 }
 
 /**
+ * `cumsum` / `cummax` / `cummin` within each run of positions: the running sum (largest, smallest
+ * value) so far. NaN stays NaN and is skipped. A Series adds in order, as numpy's cumsum does; a
+ * groupby adds with Kahan compensation, as pandas' group_cumsum does.
+ */
+function cumulative(
+	name: 'cumsum' | 'cummax' | 'cummin',
+	s: Series,
+	runs: number[][],
+	kahan: boolean
+): { dtype: Dtype; values: Value[] } {
+	if (!isNumeric(s.dtype)) throw new TeachError('unsupported', `${name}() of ${s.dtype} values`);
+	const values: Value[] = s.values.map(() => null);
+	for (const run of runs) {
+		let acc: number | null = null;
+		let comp = 0;
+		for (const p of run) {
+			const v = s.values[p] as number | null;
+			if (v === null) continue;
+			if (acc === null) acc = v;
+			else if (name === 'cumsum') {
+				if (kahan) {
+					const y = v - comp;
+					const t: number = acc + y;
+					comp = t - acc - y;
+					acc = t;
+				} else acc += v;
+			} else acc = name === 'cummax' ? Math.max(acc, v) : Math.min(acc, v);
+			values[p] = acc;
+		}
+	}
+	return { dtype: s.dtype, values };
+}
+
+/**
  * `shift(n)` / `diff(n)` within each run of positions (the whole Series, or each group): a value
  * moves n rows down (up for negative n), or is subtracted from the value n rows on. The gaps are
  * NaN, so ints become float64 (bool: object); diff of datetimes gives durations.
@@ -3520,10 +3674,18 @@ const METHODS = {
 		'pivot_table',
 		'stack',
 		'resample',
+		'pipe',
 		...reductions
 	],
 	series: [
 		'unstack',
+		'cumsum',
+		'cummax',
+		'cummin',
+		'expanding',
+		'idxmax',
+		'idxmin',
+		'pipe',
 		'shift',
 		'diff',
 		'resample',
@@ -3567,7 +3729,10 @@ const GROUP_METHODS: string[] = [
 	'transform',
 	'filter',
 	'shift',
-	'diff'
+	'diff',
+	'cumsum',
+	'cummax',
+	'cummin'
 ];
 /** Methods of a resampler the engine models (the bins' aggregations). */
 const RESAMPLE_METHODS: string[] = [...aggFuncs, 'agg', 'aggregate'];
@@ -3580,7 +3745,6 @@ const GROUP_KNOWN = [
 	'head',
 	'tail',
 	'nth',
-	'cumsum',
 	'cumcount',
 	'rank',
 	'idxmax',

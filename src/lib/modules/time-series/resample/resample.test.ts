@@ -68,6 +68,51 @@ describe.skipIf(!hasVenvPython())('time-series/resample', () => {
 			)
 		).toBe('ValueError True');
 	});
+
+	describe('pd.Grouper', () => {
+		const g = runSnippet(examples.grouper);
+		const gr = (extra: string) =>
+			runSnippet(`${examples.grouper}\nprint("---")\n${extra}`).split('---\n')[1].trim();
+
+		it('35 rows (5 modules x 7 days) with a module_id/taken_at index', () => {
+			expect(g).toMatch(/^module_id\s+taken_at\s*$/m);
+			expect(g.split('\n\n')[0].trim().split('\n').at(-1)).toBe('35');
+			expect(gr('print(daily_max.index.names)')).toBe("['module_id', 'taken_at']");
+		});
+
+		it('KEP is 20.1 every day; ARI 2041-03-12 is 33.1, the maximum', () => {
+			expect(gr('print(daily_max.loc["KEP"].unique().tolist())')).toBe('[20.1]');
+			expect(gr('print(daily_max.idxmax(), daily_max.max())')).toBe(
+				"('ARI', Timestamp('2041-03-12 00:00:00')) 33.1"
+			);
+			expect(g).toMatch(/^2041-03-12\s+33\.1\s+24\.9\s+20\.1/m);
+		});
+
+		it('Grouper first flips the index levels', () => {
+			expect(
+				gr(
+					'print(readings.groupby([pd.Grouper(key="taken_at", freq="D"), "module_id"])["temp_c"].max().index.names)'
+				)
+			).toBe("['taken_at', 'module_id']");
+		});
+
+		it('a single module equals resample("D")', () => {
+			expect(
+				gr(
+					'k = readings.query("module_id == \'KEP\'").set_index("taken_at").resample("D")["temp_c"].max(); print(daily_max.loc["KEP"].equals(k))'
+				)
+			).toBe('True');
+		});
+
+		it('hourly: 165 groups for KEP (no empty bins) versus 168 with resample', () => {
+			expect(g.trim().split('\n').at(-1)).toBe('165');
+			expect(
+				gr(
+					'print(readings.query("module_id == \'KEP\'").set_index("taken_at").resample("h")["temp_c"].count().shape[0])'
+				)
+			).toBe('168');
+		});
+	});
 });
 
 describe('time-series/resample: SQL', () => {

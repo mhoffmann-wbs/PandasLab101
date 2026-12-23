@@ -24,7 +24,11 @@ export default {
 		{ api: 'api.typing.Resampler.aggregate' },
 		{ api: 'Series.round' },
 		{ api: 'Series.head' },
-		{ api: 'DataFrame.groupby' }
+		{ api: 'DataFrame.groupby' },
+		{ api: 'Grouper' },
+		{ api: 'api.typing.SeriesGroupBy.max' },
+		{ api: 'DataFrame.shape' },
+		{ api: 'Series.unstack' }
 	],
 	related: ['groupby/split-apply-combine', 'time-series/rolling', 'groupby/agg']
 } satisfies ModuleMetaInput;

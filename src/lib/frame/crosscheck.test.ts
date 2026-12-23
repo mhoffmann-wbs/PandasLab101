@@ -112,7 +112,8 @@ for code in CASES:
     try:
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
-            out.append({"ok": ser(eval(code, {}, dict(tables)))})
+            # The tables as globals: a lambda in the expression sees pd and the tables.
+            out.append({"ok": ser(eval(code, dict(tables)))})
     except Exception as e:
         out.append({"error": type(e).__name__, "message": str(e)})
 print(json.dumps(out))

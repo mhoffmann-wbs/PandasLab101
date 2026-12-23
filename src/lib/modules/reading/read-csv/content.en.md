@@ -3,7 +3,9 @@
 	import PythonPanel from '#lib/python/PythonPanel.svelte';
 	import DocLink from '#lib/ui/DocLink.svelte';
 	import TryThis from '#lib/ui/TryThis.svelte';
+	import StepPlayer from '#lib/viz/StepPlayer.svelte';
 	import examples from './examples.ts';
+	import frames from './frames.ts';
 </script>
 
 Every 10 minutes, each grow module of the Selene greenhouse sends one line to the sensor log:
@@ -15,6 +17,13 @@ between the values. To pandas, all of it is just text at first.
 The function <DocLink api="read_csv" /> reads that text and turns it into a **DataFrame**, a table
 with named columns. While reading, it looks at the values of each column and picks a **dtype** for it, a type that
 fits every value in that column.
+
+Step through it on the table. The column headers show the dtype that `read_csv` picked, and the gap in
+`co2_ppm` is the reason for its float type:
+
+<StepPlayer code={frames.readings} />
+
+Now in real pandas, with a look at the first rows and the types:
 
 <PythonPanel code={examples.first} />
 
@@ -42,6 +51,25 @@ The attribute <DocLink api="DataFrame.shape" label="shape" /> says how big the t
   and `832.0` becomes `832`. The next module explains the options of `read_csv`.
 
 </TryThis>
+
+## Another file, other surprises
+
+`read_csv` works the same for every file. What changes is what the values make of it. Try the
+`shipments` table, supplies from Earth, eight rows:
+
+<PythonPanel code={examples.shipments} />
+
+Three things stand out in the `dtypes`:
+
+- `perishable` is `bool`. The file contains the words `True` and `False`, and `read_csv` recognises them,
+  so you can count with the column: <DocLink api="Series.sum" /> adds up the `True` values and gives 2.
+- `quantity` is `float64` although most amounts are whole numbers. The file writes every amount with a
+  decimal point (`40.0`, `3.5`), and a number with a point reads as a float, even `40.0`.
+- `eta` and `arrived` are `str`, again not dates. Three shipments have not arrived yet: their `arrived`
+  field is empty and reads as `NaN`. <DocLink api="Series.isna" /> marks the gaps, and summing that mask counts them: 3.
+
+The shape check matters here as well: `shipments.shape` is `(8, 7)`. Eight rows and seven columns are
+quick to compare with what you expect from the file.
 
 **Takeaway:** `pd.read_csv` guesses a dtype for every column. Check `dtypes` right after reading:
 numbers that turned into floats and dates that stayed text are the most common surprises.

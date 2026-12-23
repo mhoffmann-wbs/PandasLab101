@@ -59,6 +59,22 @@ In the hourly table, `count` is 0, `mean` is `NaN` and `sum` is 0.0 for 13:00, 1
 
 </TryThis>
 
+## One time bin and another key
+
+`resample` works on one table at a time. If you want the daily maximum **per module**, you could resample
+each module on its own. <DocLink api="Grouper" /> does it in one `groupby`: it stands in the list of keys
+and says "bin this column by time", next to a normal key:
+
+<PythonPanel code={examples.grouper} />
+
+The result has a two-level index, `module_id` and `taken_at`, and 35 rows: 5 modules times 7 days. The
+daily maxima are almost constant (KEP is 20.1 on every day), except for ARI on 2041-03-12 with 33.1, the
+heater spike. `unstack("module_id")` turns the modules into columns. Put the `Grouper` first and the order
+of the index levels flips. For a single module the numbers are the same as with `resample("D")`.
+
+One difference from `resample`: there, empty bins appear. Here, in a `groupby` with another key, they
+do not: KEP's hourly groups number 165, the rows that exist, where `resample("h")` gave 168.
+
 <SqlCompare pair={sql.daily}>
 
 In SQL you bin by hand: `date_trunc('day', taken_at)` in PostgreSQL (in SQLite

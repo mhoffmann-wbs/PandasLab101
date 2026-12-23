@@ -274,6 +274,12 @@
 						return [t(lang, 'step.explainRank')];
 					case 'to_numeric':
 						return [t(lang, 'step.explainToNumeric', { k: nullsOut(step) })];
+					case 'cumsum':
+						return [t(lang, 'step.explainCumsum')];
+					case 'cummax':
+						return [t(lang, 'step.explainCummax')];
+					case 'cummin':
+						return [t(lang, 'step.explainCummin')];
 					case 'cut':
 						return [t(lang, 'step.explainCut', { k: nullsOut(step) })];
 					case 'duplicated':
@@ -419,6 +425,8 @@
 					return [
 						t(lang, step.op === 'shift' ? 'step.explainGroupShift' : 'step.explainGroupDiff')
 					];
+				if (step.op === 'cumsum' || step.op === 'cummax' || step.op === 'cummin')
+					return [t(lang, 'step.explainGroupCum', { op: step.op })];
 				const lines = [t(lang, 'step.explainTransform', { op: step.op!, n })];
 				if (step.view.rows.some((x) => x.group === undefined))
 					lines.push(t(lang, 'step.explainTransformNaN'));
@@ -429,12 +437,14 @@
 			case 'window': {
 				const arg = step.label.match(/rolling\(([^,)]+)/)?.[1]?.trim() ?? '';
 				const time = /^["']/.test(arg);
-				const lines = [
-					t(lang, time ? 'step.explainWindowTime' : 'step.explainWindow', {
-						w: arg.replace(/["']/g, ''),
-						op: step.op!
-					})
-				];
+				const lines = step.label.startsWith('.expanding')
+					? [t(lang, 'step.explainExpanding', { op: step.op! })]
+					: [
+							t(lang, time ? 'step.explainWindowTime' : 'step.explainWindow', {
+								w: arg.replace(/["']/g, ''),
+								op: step.op!
+							})
+						];
 				if (/center\s*=\s*True/.test(step.label)) lines.push(t(lang, 'step.explainWindowCenter'));
 				const nan = step.view.rows.filter((x) => x.cells.at(-1) === null).length;
 				if (nan) lines.push(t(lang, 'step.explainWindowNaN', { k: nan }));
@@ -522,6 +532,8 @@
 				if (out.kind === 'series') return [t(lang, 'step.explainReduceFrame', { op: step.op! })];
 				const v = out.kind === 'scalar' ? formatScalar(out.value, out.dtype) : '';
 				if (step.op === 'count') return [t(lang, 'step.explainCount', { v })];
+				if (step.op === 'idxmax' || step.op === 'idxmin')
+					return [t(lang, 'step.explainIdx', { op: step.op, v })];
 				return [t(lang, 'step.explainReduce', { op: step.op!, v })];
 			}
 		}

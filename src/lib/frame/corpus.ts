@@ -729,6 +729,42 @@ export const corpus: CorpusEntry[] = [
 	'pd.read_csv("readings_week.csv", parse_dates=["taken_at"], index_col="taken_at").query("module_id == \'PLA\'")["humidity_pct"].rolling(6).sum()',
 	{ code: 'readings["temp_c"].rolling(2, min_periods=3).mean()', error: 'ValueError' },
 
+	// running values: cumsum / cummax / cummin (Series and per group), expanding, idxmax / idxmin
+	'harvests["kg"].cumsum()',
+	'readings["temp_c"].cumsum()',
+	'readings["co2_ppm"].cumsum()',
+	'readings["reading_id"].cumsum()',
+	'readings["temp_c"].cummax()',
+	'readings["temp_c"].cummin()',
+	'harvests.sort_values("harvested")["kg"].cumsum()',
+	'harvests.assign(total=harvests["kg"].cumsum())',
+	'harvests.groupby("planting_id")["kg"].cumsum()',
+	'readings.groupby("module_id")["temp_c"].cummax()',
+	'readings.groupby("module_id")["co2_ppm"].cumsum()',
+	'readings.groupby("module_id")["reading_id"].cummin()',
+	'pd.read_csv("readings_week.csv").groupby("module_id")["temp_c"].cumsum()',
+	'pd.read_csv("readings_week.csv")["temp_c"].cumsum()',
+	'readings["temp_c"].expanding().mean()',
+	'readings["temp_c"].expanding().max()',
+	'readings["co2_ppm"].expanding(3).sum()',
+	'readings["co2_ppm"].expanding().count()',
+	'harvests["kg"].expanding().median()',
+	'pd.read_csv("readings_week.csv")["temp_c"].expanding().mean()',
+	'readings["temp_c"].idxmax()',
+	'readings["temp_c"].idxmin()',
+	'readings.set_index("taken_at")["co2_ppm"].idxmax()',
+	'harvests.set_index("harvest_id")["kg"].idxmin()',
+	'pd.read_csv("readings_week.csv", parse_dates=["taken_at"], index_col="taken_at")["temp_c"].idxmax()',
+	'readings.loc[readings["temp_c"].idxmax()]',
+	{ code: 'readings["temp_c"].idxmax(skipna=False)', error: 'ValueError' },
+	{ code: 'readings["temp_c"].where(readings["temp_c"] > 99).idxmax()', error: 'ValueError' },
+
+	// pipe: the lambda's body runs as part of the chain
+	'readings.pipe(lambda d: d[d["temp_c"] > 25])',
+	'readings.dropna().pipe(lambda d: d.assign(temp_f=d["temp_c"] * 1.8 + 32)).sort_values("temp_f")',
+	'readings["temp_c"].pipe(lambda s: s.round())',
+	{ code: 'readings.pipe(lambda a, b: a)', error: 'TypeError' },
+
 	// chains over several lines
 	`(readings
     [readings["temp_c"] > 22]

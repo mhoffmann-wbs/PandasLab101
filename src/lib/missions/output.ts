@@ -65,4 +65,72 @@ const reportToEarth: Mission = {
 	}
 };
 
-export default [reportToEarth];
+const sheetSetup = `import pandas as pd
+
+crew = pd.read_csv("crew.csv", parse_dates=["arrived"])
+harvests = pd.read_csv("harvests.csv")`;
+
+const crewSheets: Mission = {
+	id: 'output-crew-sheets',
+	chapter: 'output',
+	title: { en: 'Crew sheets', de: 'Crew-Blätter' },
+	story: {
+		en: `Three partners on Earth want data from the greenhouse, each in its own format. Leave everything as text, without writing a file.
+
+The archive wants the crew list as CSV: only \`name\` and \`role\`, with a header line and without the row numbers. The crew dashboard reads JSON: a list with one object per person, with \`crew_id\`, \`role\` and \`arrived\`, and the arrival as an ISO date-time text. The lab in Germany opens CSV in a spreadsheet with German settings: the first four harvests with \`harvest_id\` and \`kg\`, columns separated by a semicolon and the decimal comma as the decimal mark.`,
+		de: `Drei Partner auf der Erde wollen Daten aus dem Gewächshaus, jeder in seinem eigenen Format. Lass alles als Text, ohne eine Datei zu schreiben.
+
+Das Archiv will die Crewliste als CSV: nur \`name\` und \`role\`, mit Kopfzeile und ohne die Zeilennummern. Das Crew-Dashboard liest JSON: eine Liste mit einem Objekt pro Person, mit \`crew_id\`, \`role\` und \`arrived\`, die Ankunft als ISO-Datum-Zeit-Text. Das Labor in Deutschland öffnet CSV in einer Tabellenkalkulation mit deutschen Einstellungen: die ersten vier Ernten mit \`harvest_id\` und \`kg\`, Spalten durch Semikolon getrennt und mit Dezimalkomma als Dezimalzeichen.`
+	},
+	setup: sheetSetup,
+	start: `${sheetSetup}\n\ncrew\n`,
+	goals: [
+		{
+			id: 'csv',
+			label: {
+				en: 'The CSV text of `crew` with only `name` and `role`: header line, no index column',
+				de: 'Der CSV-Text von `crew` mit nur `name` und `role`: Kopfzeile, keine Indexspalte'
+			},
+			solution: `crew[["name", "role"]].to_csv(index=False)`
+		},
+		{
+			id: 'json',
+			label: {
+				en: 'The JSON text of `crew` with `crew_id`, `role` and `arrived`: one object per row, dates as ISO text',
+				de: 'Der JSON-Text von `crew` mit `crew_id`, `role` und `arrived`: ein Objekt pro Zeile, Daten als ISO-Text'
+			},
+			solution: `crew[["crew_id", "role", "arrived"]].to_json(orient="records", date_format="iso")`
+		},
+		{
+			id: 'german',
+			label: {
+				en: 'The CSV text of the first 4 rows of `harvests` with `harvest_id` and `kg`: separator `;`, decimal comma, no index',
+				de: 'Der CSV-Text der ersten 4 Zeilen von `harvests` mit `harvest_id` und `kg`: Trennzeichen `;`, Dezimalkomma, kein Index'
+			},
+			solution: `harvests[["harvest_id", "kg"]].head(4).to_csv(sep=";", decimal=",", index=False)`
+		}
+	],
+	hints: [
+		{
+			en: '`to_csv()` with no file name returns the text. The row numbers come as a first column unless you pass `index=False`.',
+			de: '`to_csv()` ohne Dateinamen gibt den Text zurück. Die Zeilennummern kommen als erste Spalte mit, außer du gibst `index=False` an.'
+		},
+		{
+			en: '`to_json(orient="records")` gives a list of objects. `arrived` is a datetime column; without `date_format="iso"` it is written as milliseconds since 1970 (and pandas warns).',
+			de: '`to_json(orient="records")` ergibt eine Liste von Objekten. `arrived` ist eine Datetime-Spalte; ohne `date_format="iso"` wird sie als Millisekunden seit 1970 geschrieben (und pandas warnt).'
+		},
+		{
+			en: '`to_csv` has the options `sep=";"` and `decimal=","`. Select the columns and the first rows before you write.',
+			de: '`to_csv` kennt die Optionen `sep=";"` und `decimal=","`. Wähle die Spalten und die ersten Zeilen vor dem Schreiben aus.'
+		},
+		{
+			en: '`crew[["crew_id", "role", "arrived"]].to_json(orient="records", date_format="iso")`',
+			de: '`crew[["crew_id", "role", "arrived"]].to_json(orient="records", date_format="iso")`'
+		}
+	],
+	success: {
+		en: 'The same table became three texts: with `index=False` the CSV starts with `name,role`, in the JSON the arrival reads `2040-09-01T00:00:00.000`, and the German CSV has `9,6` where the default has `9.6`. Keep in mind that a decimal comma only works together with a different `sep`, otherwise the comma would split the number.',
+		de: 'Dieselbe Tabelle wurde zu drei Texten: Mit `index=False` beginnt das CSV mit `name,role`, im JSON lautet die Ankunft `2040-09-01T00:00:00.000`, und das deutsche CSV hat `9,6`, wo der Standard `9.6` schreibt. Beachte, dass ein Dezimalkomma nur zusammen mit einem anderen `sep` funktioniert, sonst würde das Komma die Zahl zerschneiden.'
+	}
+};
+export default [reportToEarth, crewSheets];

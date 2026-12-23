@@ -67,4 +67,73 @@ pd.crosstab(long["module_id"], long["day"])`
 	}
 };
 
-export default [rotaBoard];
+const climateSetup = `import pandas as pd
+
+readings = pd.read_csv("readings_week.csv", parse_dates=["taken_at"])
+readings["hour"] = readings["taken_at"].dt.hour
+crops = pd.read_csv("crops.csv")`;
+
+const climateGrid: Mission = {
+	id: 'reshaping-climate-grid',
+	chapter: 'reshaping',
+	title: { en: 'Climate grid', de: 'Klimaraster' },
+	story: {
+		en: `For a chart, Wanjiru needs the week's temperatures as a grid: one row per hour and one column per module. The log \`readings\` has one row per module and hour (and a helper column \`hour\`, the hour of the day).
+
+Then she wants the typical day: the mean \`temp_c\` for each hour of the day (rows) and each module (columns). Each hour of the day occurs seven times in the week, so that is more than one value per cell. Last, Priya lists the crops' temperature limits: turn \`crops\` into one row per species and limit (\`temp_min_c\` and \`temp_max_c\`), with the limit's name in \`limit\` and its value in \`temp_c\`.`,
+		de: `Für ein Diagramm braucht Wanjiru die Temperaturen der Woche als Raster: eine Zeile pro Stunde und eine Spalte pro Modul. Das Protokoll \`readings\` hat eine Zeile pro Modul und Stunde (und eine Hilfsspalte \`hour\`, die Stunde des Tages).
+
+Dann will sie den typischen Tag: die mittlere \`temp_c\` für jede Stunde des Tages (Zeilen) und jedes Modul (Spalten). Jede Stunde des Tages kommt in der Woche siebenmal vor, es gibt also mehr als einen Wert pro Zelle. Zuletzt listet Priya die Temperaturgrenzen der Pflanzen: Forme \`crops\` um in eine Zeile pro Art und Grenze (\`temp_min_c\` und \`temp_max_c\`), mit dem Namen der Grenze in \`limit\` und ihrem Wert in \`temp_c\`.`
+	},
+	setup: climateSetup,
+	start: `${climateSetup}\n\nreadings.head()\n`,
+	goals: [
+		{
+			id: 'grid',
+			label: {
+				en: '`temp_c` with `taken_at` as rows and `module_id` as columns (168 rows, 5 columns)',
+				de: '`temp_c` mit `taken_at` als Zeilen und `module_id` als Spalten (168 Zeilen, 5 Spalten)'
+			},
+			solution: `readings.pivot(index="taken_at", columns="module_id", values="temp_c")`
+		},
+		{
+			id: 'typical_day',
+			label: {
+				en: 'The mean `temp_c` per `hour` (rows) and `module_id` (columns): 24 rows, 5 columns',
+				de: 'Die mittlere `temp_c` pro `hour` (Zeilen) und `module_id` (Spalten): 24 Zeilen, 5 Spalten'
+			},
+			solution: `readings.pivot_table(index="hour", columns="module_id", values="temp_c", aggfunc="mean")`
+		},
+		{
+			id: 'limits',
+			label: {
+				en: '`crops` in long form with the columns `species`, `limit` and `temp_c` (16 rows)',
+				de: '`crops` in langer Form mit den Spalten `species`, `limit` und `temp_c` (16 Zeilen)'
+			},
+			solution: `crops.melt(id_vars="species", value_vars=["temp_min_c", "temp_max_c"], var_name="limit", value_name="temp_c")`
+		}
+	],
+	hints: [
+		{
+			en: '`pivot(index=..., columns=..., values=...)` reshapes without calculating. It needs every index/column pair to occur only once: one reading per hour and module is exactly that.',
+			de: '`pivot(index=..., columns=..., values=...)` formt um, ohne zu rechnen. Es braucht, dass jedes Paar aus Index und Spalte nur einmal vorkommt: eine Messung pro Stunde und Modul ist genau das.'
+		},
+		{
+			en: 'Try `pivot` with `index="hour"`: it raises `ValueError: Index contains duplicate entries`. When cells have several values, use `pivot_table` with an `aggfunc`.',
+			de: 'Probiere `pivot` mit `index="hour"`: Es wirft `ValueError: Index contains duplicate entries`. Wenn Zellen mehrere Werte haben, nimm `pivot_table` mit einer `aggfunc`.'
+		},
+		{
+			en: '`melt(id_vars="species", value_vars=[...], var_name="limit", value_name="temp_c")` turns the two limit columns into rows. Without `value_vars`, melt would also take the other columns.',
+			de: '`melt(id_vars="species", value_vars=[...], var_name="limit", value_name="temp_c")` macht aus den zwei Grenzspalten Zeilen. Ohne `value_vars` würde melt auch die anderen Spalten nehmen.'
+		},
+		{
+			en: '`readings.pivot_table(index="hour", columns="module_id", values="temp_c", aggfunc="mean")`',
+			de: '`readings.pivot_table(index="hour", columns="module_id", values="temp_c", aggfunc="mean")`'
+		}
+	],
+	success: {
+		en: 'The grid has 168 rows, and the gaps of the log show up as `NaN`: 3 in KEP (its offline hours) and 2 in PLA. In the typical day, ARI is the warmest module (about 26.4 °C at 03:00) and KEP the coolest (19.1 °C). `pivot` only rearranges, `pivot_table` also calculates, and that is why only the second one accepts repeated pairs.',
+		de: 'Das Raster hat 168 Zeilen, und die Lücken des Protokolls erscheinen als `NaN`: 3 bei KEP (seine Offline-Stunden) und 2 bei PLA. Am typischen Tag ist ARI das wärmste Modul (um 03:00 etwa 26,4 °C) und KEP das kühlste (19,1 °C). `pivot` ordnet nur um, `pivot_table` rechnet auch, und deshalb akzeptiert nur Letzteres wiederholte Paare.'
+	}
+};
+export default [rotaBoard, climateGrid];

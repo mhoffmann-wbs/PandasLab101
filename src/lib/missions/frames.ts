@@ -61,4 +61,76 @@ Pack zuerst die Gramm in eine Series, mit den Pflanzennamen als Index. Baue dann
 	}
 };
 
-export default [seedOrder];
+const tanksSetup = `import pandas as pd
+
+litres = {"A": 40, "B": 25.5, "C": 12, "D": 33}
+ph = {"A": 5.8, "B": 6.1, "C": 5.9}`;
+
+const nutrientTanks: Mission = {
+	id: 'frames-nutrient-tanks',
+	chapter: 'frames',
+	title: { en: 'Nutrient tanks', de: 'Nährlösungstanks' },
+	story: {
+		en: `Jonas checks the four nutrient tanks A to D. He wrote down the litres left in each tank in the dict \`litres\`. The pH meter was only dipped into three of them, so \`ph\` has no entry for tank D.
+
+First put the litres into a Series, with the tank letters as its index. Then combine both measurements into one table, one row per tank and one column per measurement. Last, he wants to know which tanks hold less than 30 litres: the litres of just those tanks, as a Series.`,
+		de: `Jonas kontrolliert die vier Nährlösungstanks A bis D. Die Restmenge in Litern hat er im Dict \`litres\` notiert. Das pH-Messgerät wurde nur in drei Tanks getaucht, deshalb hat \`ph\` keinen Eintrag für Tank D.
+
+Pack zuerst die Liter in eine Series, mit den Tank-Buchstaben als Index. Fasse dann beide Messungen in einer Tabelle zusammen, eine Zeile pro Tank und eine Spalte pro Messung. Zuletzt will er wissen, welche Tanks weniger als 30 Liter enthalten: die Liter nur dieser Tanks, als Series.`
+	},
+	setup: tanksSetup,
+	start: `${tanksSetup}\n\n# the pH values as a first look\npd.Series(ph)\n`,
+	goals: [
+		{
+			id: 'series',
+			label: {
+				en: 'A Series with the litres of tanks A to D, with the tank letters as the index',
+				de: 'Eine Series mit den Litern der Tanks A bis D, mit den Tank-Buchstaben als Index'
+			},
+			solution: `pd.Series(litres)`,
+			index: true
+		},
+		{
+			id: 'table',
+			label: {
+				en: 'A DataFrame with the columns `litres` and `ph`, one row per tank A to D (the tank letters as the index)',
+				de: 'Ein DataFrame mit den Spalten `litres` und `ph`, eine Zeile pro Tank A bis D (die Tank-Buchstaben als Index)'
+			},
+			solution: `pd.DataFrame({"litres": litres, "ph": ph})`,
+			index: true
+		},
+		{
+			id: 'low',
+			label: {
+				en: 'The litres of the tanks with less than 30 litres, as a Series with the tank letters',
+				de: 'Die Liter der Tanks mit weniger als 30 Litern, als Series mit den Tank-Buchstaben'
+			},
+			solution: `tank_litres = pd.Series(litres)
+tank_litres[tank_litres < 30]`,
+			index: true
+		}
+	],
+	hints: [
+		{
+			en: '`pd.Series(litres)` turns the dict into a Series: the keys become the index.',
+			de: '`pd.Series(litres)` macht aus dem Dict eine Series: Die Schlüssel werden der Index.'
+		},
+		{
+			en: 'A DataFrame can be built from a dict of dicts: each outer key is a column, and the inner keys are the row labels. pandas lines the rows up by label, not by position.',
+			de: 'Ein DataFrame lässt sich aus einem Dict von Dicts bauen: Jeder äußere Schlüssel ist eine Spalte, die inneren Schlüssel sind die Zeilenlabels. pandas richtet die Zeilen nach Label aus, nicht nach Position.'
+		},
+		{
+			en: 'A tank without a pH value becomes a row with `NaN`, it is not dropped. For the last goal, a comparison like `tank_litres < 30` gives a mask you can put in `[...]`.',
+			de: 'Ein Tank ohne pH-Wert wird zur Zeile mit `NaN`, er fällt nicht weg. Für das letzte Ziel ergibt ein Vergleich wie `tank_litres < 30` eine Maske, die du in `[...]` setzen kannst.'
+		},
+		{
+			en: '`pd.DataFrame({"litres": litres, "ph": ph})`, and `s = pd.Series(litres)` followed by `s[s < 30]`',
+			de: '`pd.DataFrame({"litres": litres, "ph": ph})`, und `s = pd.Series(litres)` gefolgt von `s[s < 30]`'
+		}
+	],
+	success: {
+		en: 'Tank D is in the table with a `NaN` in `ph`: the two dicts were joined by their keys, and a key missing on one side leaves a gap. The litres are `float64` although two of them were whole numbers, because 25.5 forces the whole column to float. Only B (25.5) and C (12.0) are below 30 litres.',
+		de: 'Tank D steht mit einem `NaN` in `ph` in der Tabelle: Die beiden Dicts wurden über ihre Schlüssel zusammengeführt, und ein Schlüssel, der auf einer Seite fehlt, hinterlässt eine Lücke. Die Liter sind `float64`, obwohl zwei davon ganze Zahlen waren, weil 25,5 die ganze Spalte zu Float macht. Nur B (25,5) und C (12,0) liegen unter 30 Litern.'
+	}
+};
+export default [seedOrder, nutrientTanks];
