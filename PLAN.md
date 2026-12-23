@@ -214,7 +214,7 @@ written to CSV and SQL like the rest. Its 2041-03-14 06:00 rows equal `readings`
       "Load in the editor", history in localStorage. Python output scrolls sideways instead of wrapping
 - [x] Check both languages, both themes, `W=500`; a11y audit light + dark at zero violations
 
-### Phase 7 – Chapters 6–8 (engine: groupby, merge, pivot/melt)
+### Phase 7 – Chapters 6–8 (engine: groupby, merge, pivot/melt) ✅ (2026-12-23)
 
 - [x] Engine: a MultiIndex (tuple labels + level names; `reset_index` splits it into columns); `groupby` (one or
       several keys, `as_index`, `dropna`, `sort`) with `sum`/`mean`/`min`/`max`/`count`/`median`/`size`/`nunique`/
@@ -230,7 +230,7 @@ written to CSV and SQL like the rest. Its 2041-03-14 06:00 rows equal `readings`
       names (`columnsName`); one `reshape` step
 - [x] Chapter 8 `reshaping/`: `melt`, `pivot`, `pivot-table` (+ `crosstab` in the panel), `stack-unstack`
 - [x] SQL comparisons where honest (GROUP BY, JOIN, UNION ALL, conditional aggregation); missions for chapters 6–8
-- [ ] Check both languages, both themes, `W=500`; a11y audit light + dark (+ `SQL=on`) at zero violations
+- [x] Check both languages, both themes, `W=500`; a11y audit light + dark (+ `SQL=on`) at zero violations (code blocks are now focusable `<pre tabindex="0">`, see `vite.config.ts`)
 
 ### Phase 8 – Chapters 9–11 (time series, CoW, plotting)
 
