@@ -221,7 +221,7 @@ written to CSV and SQL like the rest. Its 2041-03-14 06:00 rows equal `readings`
       `first`/`last`, `agg` (a name, a list, named aggregation, a dict), `transform`, `filter` (a lambda over each
       group, `len`); new step kinds `group` (rows coloured by group) and `aggregate` (rows ordered by group next to
       the result)
-- [ ] Chapter 6 `groupby/`: `split-apply-combine`, `agg`, `size-count`, `transform`, `filter`, `multiple-keys`
+- [x] Chapter 6 `groupby/`: `split-apply-combine`, `agg`, `size-count`, `transform`, `filter`, `multiple-keys`
 - [ ] Engine: `merge` (`pd.merge` and the method; `on`/`left_on`/`right_on`, `how`, `suffixes`, `indicator`
       with the `category` dtype, `validate` → `MergeError`), `pd.concat` (frames, `ignore_index`), `set_index`; a
       `merge` step that shows each row's matches
@@ -280,3 +280,13 @@ written to CSV and SQL like the rest. Its 2041-03-14 06:00 rows equal `readings`
 - SQL comparisons: `str-methods` with `LIKE` / `ILIKE` for `str.contains`; `where` with `np.where` ↔ `CASE … ELSE`;
   `rank` with `DENSE_RANK()`;
   `inspect` with `describe()` ↔ `COUNT`/`AVG`/`MIN`/`MAX`
+- `groupby/split-apply-combine`: `harvests.merge(plantings).groupby("module_id")["kg"].sum()` (after chapter 7);
+  `groupby(...).describe()` for a quick overview per group
+- `groupby/agg`: a custom function in named aggregation (`("temp_c", lambda s: s.max() - s.min())`); `agg` on
+  `harvests` by grade; `agg(["mean", "std"])` on several columns (column MultiIndex) and flattening it
+- `groupby/size-count`: `1 - count() / size()` as the share of missing values per column; `value_counts()` vs
+  `groupby().size()` (same counts, other order and type); `nunique()` per group
+- `groupby/transform`: a z-score per module (`transform("std")`); share of the group total (`kg / transform("sum")`);
+  `fillna(g.transform("mean"))` repairs Plato's dropout with its module mean
+- `groupby/filter`: `g["grade"].isna().any()` (plantings with an ungraded harvest); a filter on the group mean
+- `groupby/multiple-keys`: `unstack()` to a planting × grade table (chapter 8); named aggregation on two keys
