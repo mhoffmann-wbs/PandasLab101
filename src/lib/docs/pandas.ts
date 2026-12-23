@@ -258,6 +258,8 @@ export const pandasApis = [
 	'Series.to_csv',
 	'DataFrame.to_json',
 	'read_json',
+	'json_normalize',
+	'read_excel',
 	'DataFrame.to_parquet',
 	'read_parquet',
 	'DataFrame.to_dict',

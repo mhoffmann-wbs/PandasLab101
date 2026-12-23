@@ -189,6 +189,28 @@ export const terms: GlossaryTerm[] = [
 		see: ['csv']
 	},
 	{
+		id: 'json-normalize',
+		term: { en: 'JSON and json_normalize', de: 'JSON und json_normalize' },
+		definition: {
+			en: 'JSON stores objects and lists, often nested. read_json reads JSON that is already a table; json_normalize turns a list of nested records into rows, with inner keys as columns joined by a dot (air.co2_ppm) and NaN where a record lacks a key.',
+			de: 'JSON speichert Objekte und Listen, oft verschachtelt. read_json liest JSON, das schon eine Tabelle ist; json_normalize macht aus einer Liste verschachtelter Datensätze Zeilen, mit inneren Schlüsseln als Spalten, durch einen Punkt verbunden (air.co2_ppm), und NaN, wo einem Datensatz ein Schlüssel fehlt.'
+		},
+		modules: ['reading/json-excel', 'output/to-csv-json'],
+		docs: [{ api: 'read_json' }, { api: 'json_normalize' }],
+		see: ['csv', 'excel']
+	},
+	{
+		id: 'excel',
+		term: { en: 'Excel workbook', de: 'Excel-Arbeitsmappe' },
+		definition: {
+			en: 'A file with one or more sheets whose cells keep their types (numbers, dates, booleans). read_excel reads one sheet (sheet_name, None for all as a dict) and needs an extra package such as openpyxl or python-calamine.',
+			de: 'Eine Datei mit einem oder mehreren Blättern, deren Zellen ihre Typen behalten (Zahlen, Datumswerte, Wahrheitswerte). read_excel liest ein Blatt (sheet_name, None für alle als dict) und braucht ein zusätzliches Paket wie openpyxl oder python-calamine.'
+		},
+		modules: ['reading/json-excel'],
+		docs: [{ api: 'read_excel' }],
+		see: ['csv', 'json-normalize']
+	},
+	{
 		id: 'summary-statistics',
 		term: { en: 'Summary statistics', de: 'Kennzahlen' },
 		definition: {

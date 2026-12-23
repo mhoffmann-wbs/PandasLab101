@@ -172,7 +172,7 @@ html:lang(de) {
 	hyphens: auto;
 }
 
-:lang(de) :is(code, pre, kbd) {
+:lang(de) :is(code, pre, kbd, .cm-editor) {
 	/* Identifiers such as ordered_on must not be split (the spans inside inherit this). */
 	hyphens: manual;
 }

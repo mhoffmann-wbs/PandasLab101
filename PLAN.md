@@ -382,12 +382,23 @@ median against ARI's spike, `"3h"` over Kepler's gap); what was missing was `ewm
 - Not done: `center=True` with a time window (stays `unsupported` in the engine), `ewm(times=…)` in the engine,
   `ewm().std()/var()/sum()`
 
-### Phase 15 – More file formats
+### Phase 15 – More file formats ✅ (2026-12-23)
 
-- [ ] Data: a JSON file (e.g. nested sensor export from a logger) and an Excel workbook (Mission Control's
-      supply sheet with two sheets) in the Selene story, generated from `src/lib/data/`
-- [ ] Module `reading/json-excel`: `read_json` (orient, `json_normalize` for the nested part), `read_excel`
-      (`sheet_name`, `skiprows`); check what Pyodide can load (openpyxl) before planning panels
+- [x] Pyodide (v314.0.7) has no openpyxl, but python-calamine 0.6.2: Excel panels pass `engine="calamine"` (the
+      worker loads the package when the code names it; pinned in `scripts/requirements.txt`). openpyxl via micropip
+      from PyPI was the alternative; rejected so the CDN stays the only download source
+- [x] Data (`data/files.ts`): `kep_logger.json`, Kepler's logger export of 11 March 10:00–18:00 from `readings_week`
+      (header around nested records, the outage gap, an `event` only at the 16:00 reboot), and `supply_sheet.xlsx`
+      (sheets "Shipments" from `shipments` under two title rows, plus the run of each shipment, and "Runs"), written by
+      a minimal deterministic `.xlsx` writer (`data/xlsx.ts`). `datasetFiles()` puts them next to the CSVs in the
+      worker, `runSnippet` and `runCells`; the sandbox lists them with a load button
+- [x] Module `reading/json-excel`: `read_json` (orient, date columns by name) on the nested file, `json_normalize`
+      (`record_path`, `meta`, `sep`), `read_excel` (`skiprows`/`header`, types kept, `sheet_name` by name, position or
+      `None`, the `skiprows`-for-every-sheet trap), merge of the two sheets. A `Lesson.svelte` steps through file →
+      read_json → json_normalize and sheet grid → read_excel; its tables (`stages.ts`) are checked against pandas.
+      Glossary terms `json-normalize` and `excel`
+- [x] Found on the way: CodeMirror hyphenated code in German panels at narrow width; `.cm-editor` now gets
+      `hyphens: manual` like `code` and `pre`
 
 ### Phase 16 – groupby with your own function
 

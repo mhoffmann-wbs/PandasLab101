@@ -10,13 +10,13 @@ to clean up.
 
 ## What's inside
 
-- **12 chapters, 60 modules**: Series & DataFrames, reading & inspecting, selecting, computing columns, missing
+- **12 chapters, 61 modules**: Series & DataFrames, reading & inspecting, selecting, computing columns, missing
   data & cleaning, sorting & ranking, grouping, combining tables, reshaping, time series, copies & performance, and
   output & plotting.
 - **Step-throughs**: a small TypeScript teaching engine computes each intermediate frame of an expression, so the
   page can animate it without loading Python first. Tests check it against real pandas.
-- **Python panels**: editable cells that run pandas 3 in a Web Worker. The dataset's CSV files are in the working
-  directory, so `pd.read_csv("readings.csv")` works there and on a local install.
+- **Python panels**: editable cells that run pandas 3 in a Web Worker. The dataset's files (CSV, plus one JSON and
+  one Excel file) are in the working directory, so `pd.read_csv("readings.csv")` works there and on a local install.
 - **Missions and a sandbox**: small tasks whose results are compared with a reference DataFrame, and a free scratchpad
   with every table loaded.
 - **Glossary**: every pandas term of the app in a few sentences, searchable, with the modules that explain it and
@@ -38,7 +38,7 @@ npm test          # vitest; the pandas checks run in .venv and are skipped witho
 BASE_PATH=/PandasLab101 npm run build   # static site in build/
 ```
 
-`scripts/requirements.txt` pins pandas, numpy, matplotlib and pyarrow to the versions in the Pyodide build the browser
+`scripts/requirements.txt` pins pandas, numpy, matplotlib, pyarrow and python-calamine to the versions in the Pyodide build the browser
 loads, so the tests check the same pandas the readers run.
 
 Built with SvelteKit (adapter-static, prerendered), mdsvex, Pyodide, PGlite and sql.js. Pushes to `main` are tested

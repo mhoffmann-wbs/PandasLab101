@@ -148,6 +148,7 @@ export default {
 	'sandbox.diagram': 'Tables of the Selene greenhouse and how they are linked',
 	'sandbox.schemaHint': 'Select a table or a file to see what it holds and its first lines.',
 	'sandbox.rawFiles': 'Raw files (as they come in, for cleaning)',
+	'sandbox.otherFiles': 'Other formats (JSON, Excel)',
 	'sandbox.shape': '{rows} rows × {cols} columns',
 	'sandbox.head': 'The first lines of {file}',
 	'frame.index': 'Index',
@@ -412,7 +413,7 @@ export default {
 	'python.copy': 'Copy',
 	'python.copied': 'Copied!',
 	'python.note':
-		'Real pandas in your browser (Pyodide). The Selene CSV files are in the working directory, so the code runs unchanged on your own computer next to them.',
+		'Real pandas in your browser (Pyodide). The Selene data files (CSV, JSON, Excel) are in the working directory, so the code runs unchanged on your own computer next to them.',
 	'python.reset': 'Reset code',
 	'python.shortcut': 'Ctrl + Enter',
 	'python.editorLabel': 'Python code, editable',

@@ -102,6 +102,22 @@ describe.skipIf(!hasVenvPython())('glossary claims (pandas in .venv)', () => {
 		).toBe('[2.0, 2.0, 2.0] 5.0');
 	});
 
+	it('json_normalize: inner keys joined by a dot, NaN for a missing key', () => {
+		expect(
+			py(
+				'n = pd.json_normalize([{"a": 1, "air": {"co2_ppm": 700}}, {"a": 2, "air": {"co2_ppm": 710}, "event": "reboot"}])\nprint(n.columns.tolist(), n["event"].isna().tolist())'
+			)
+		).toBe("['a', 'air.co2_ppm', 'event'] [True, False]");
+	});
+
+	it('read_excel: sheet_name=None gives a dict; without an engine package it raises ImportError', () => {
+		expect(
+			py(
+				'b = pd.read_excel("supply_sheet.xlsx", sheet_name=None, engine="calamine")\nprint(type(b).__name__, list(b))\ntry:\n    pd.read_excel("supply_sheet.xlsx")\nexcept ImportError:\n    print("ImportError")'
+			)
+		).toBe("dict ['Shipments', 'Runs']\nImportError");
+	});
+
 	it('chained assignment never changes the frame; loc does', () => {
 		expect(
 			py(

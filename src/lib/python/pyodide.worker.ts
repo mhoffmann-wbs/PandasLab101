@@ -2,7 +2,7 @@
 // Runs Python snippets with Pyodide in a Web Worker, so the page stays responsive.
 // Pyodide (~10 MB plus pandas) is fetched from the CDN on the first run only.
 
-import { datasetCsv } from '#lib/data/index.ts';
+import { datasetFiles } from '#lib/data/index.ts';
 import { LAB_PY, type CellResult, type CellRun } from './capture.ts';
 
 const PYODIDE_URL = 'https://cdn.jsdelivr.net/pyodide/v314.0.7/full/';
@@ -36,7 +36,7 @@ interface Pyodide {
 	setStderr(options: { batched: (text: string) => void }): void;
 	FS: {
 		mkdirTree(path: string): void;
-		writeFile(path: string, data: string): void;
+		writeFile(path: string, data: string | Uint8Array): void;
 		chdir(path: string): void;
 	};
 }
@@ -64,10 +64,10 @@ def _lab_figures():
     return images
 `;
 
-/** (Re)writes the dataset CSVs, so every run starts from the original files. */
+/** (Re)writes the dataset files, so every run starts from the original files. */
 function writeDataset(py: Pyodide) {
-	for (const [name, text] of Object.entries(datasetCsv()))
-		py.FS.writeFile(`${DATA_DIR}/${name}`, text);
+	for (const [name, data] of Object.entries(datasetFiles()))
+		py.FS.writeFile(`${DATA_DIR}/${name}`, data);
 }
 
 async function load(): Promise<Pyodide> {
@@ -83,11 +83,17 @@ async function load(): Promise<Pyodide> {
 
 /**
  * Packages pandas loads on demand, which `loadPackagesFromImports` can't see in the code: the zone
- * database for time zones. (Not pyarrow for parquet: pandas is imported before it, and pandas 3
+ * database for time zones, and python-calamine for `read_excel(…, engine="calamine")` (Pyodide has
+ * no openpyxl, pandas' default reader for .xlsx). (Not pyarrow for parquet: pandas is imported before it, and pandas 3
  * then can't use it. It would also be a 10 MB download.)
  */
 function implicitImports(code: string): string {
-	return /\btz_(?:localize|convert)\b|\btz=|ZoneInfo/.test(code) ? 'import tzdata' : '';
+	return [
+		/\btz_(?:localize|convert)\b|\btz=|ZoneInfo/.test(code) && 'import tzdata',
+		/\bcalamine\b/.test(code) && 'import python_calamine'
+	]
+		.filter(Boolean)
+		.join('\n');
 }
 
 const post = (message: WorkerMessage) => self.postMessage(message);

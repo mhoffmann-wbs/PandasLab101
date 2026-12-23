@@ -48,12 +48,13 @@ Real pandas for the tests (once; tests that need it are skipped without it, so s
 python3 -m venv .venv && .venv/bin/pip install -r scripts/requirements.txt
 ```
 
-`scripts/requirements.txt` pins pandas/numpy/matplotlib/pyarrow to the versions of the Pyodide build in
+`scripts/requirements.txt` pins pandas/numpy/matplotlib/pyarrow/python-calamine to the versions of the Pyodide build in
 `python/pyodide.worker.ts` (currently pandas 3.0.2). When you bump Pyodide, bump both together. The tests' Python
 imports pandas with pyarrow hidden (`scripts/pyodide-like/sitecustomize.py`), as in the browser, where pyarrow is
 never loaded: text columns use Python storage and `to_parquet` can't run in a panel (show parquet as a plain code
 block, pinned with `runSnippet(code, { pyarrow: true })`). The browser's Python is 32-bit: pointers, the `Index` and
-strings are smaller there, so state memory sizes of text only as ranges or ratios that hold in both. CI (`.github/workflows/deploy.yml`) sets up
+strings are smaller there, so state memory sizes of text only as ranges or ratios that hold in both. Pyodide has no
+openpyxl: Excel code in a panel passes `engine="calamine"` (the worker loads python-calamine for it). CI (`.github/workflows/deploy.yml`) sets up
 `.venv`, then runs check, lint, test and build; on `main` it deploys `build/` to Pages.
 
 ## SvelteKit 3 specifics (differ from older docs and training data)
@@ -92,7 +93,9 @@ strings are smaller there, so state memory sizes of text only as ranges or ratio
   (explanation as children) before the takeaway; `sql/pairs.test.ts` checks that pandas, PGlite and SQLite return
   the same rows. A SQL claim the pair doesn't prove goes in the module test via `sqlRows` (`sql/engines/node.ts`). `selecting/boolean-masks` is the module to copy.
 - **`src/lib/data/`**: the Selene tables as data (`selene.ts`, `TableDef` in `types.ts`, column types incl. `float`
-  and `timestamp`; `readingsWeek.ts` generates the hourly week; `raw.ts` holds the messy raw files, CSV only) → `csv.ts` (`datasetCsv()`: what `pd.read_csv` reads; NULL → empty field → NaN) and `render.ts`
+  and `timestamp`; `readingsWeek.ts` generates the hourly week; `raw.ts` holds the messy raw files, CSV only; `files.ts` the JSON logger export and the Excel workbook, written by the
+  minimal `xlsx.ts`) → `csv.ts` (`datasetCsv()`: what `pd.read_csv` reads; NULL → empty field → NaN; `datasetFiles()` adds
+  the JSON/Excel files) and `render.ts`
   (`datasetScript(dialect)`: CREATE + INSERT for the SQL engines). Visuals, CSVs and SQL always agree because all
   three come from here. `data.test.ts` checks keys, FKs and that pandas reads every CSV with the expected shape.
 - **`src/lib/python/`** (from ETLLab101): `PythonPanel` (`<PythonPanel code={examples.x} />`, open by default) + one

@@ -7,7 +7,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { datasetCsv } from '#lib/data/index.ts';
+import { datasetFiles } from '#lib/data/index.ts';
 import { LAB_PY, type CellRun } from './capture.ts';
 
 const PYTHON = resolve('.venv/bin/python');
@@ -37,7 +37,7 @@ export function hasVenvPython(): boolean {
 export function runSnippet(code: string, { pyarrow = false }: { pyarrow?: boolean } = {}): string {
 	const cwd = mkdtempSync(resolve(tmpdir(), 'pandaslab-snippet-'));
 	try {
-		for (const [name, text] of Object.entries(datasetCsv())) writeFileSync(join(cwd, name), text);
+		for (const [name, data] of Object.entries(datasetFiles())) writeFileSync(join(cwd, name), data);
 		return execFileSync(PYTHON, ['-c', code], {
 			cwd,
 			env: pyarrow ? process.env : ENV,
@@ -86,9 +86,13 @@ print(json.dumps(outcomes))
 export function runCells(jobs: CellJob[]): CellOutcome[] {
 	const cwd = mkdtempSync(resolve(tmpdir(), 'pandaslab-cells-'));
 	try {
-		for (const [name, text] of Object.entries(datasetCsv())) writeFileSync(join(cwd, name), text);
+		const files = datasetFiles();
+		for (const [name, data] of Object.entries(files)) writeFileSync(join(cwd, name), data);
 		// Every run starts from the original files, as in the browser.
-		const rewrite = `def _lab_rewrite():\n    for name, text in ${JSON.stringify(datasetCsv())}.items():\n        open(name, "w", encoding="utf-8").write(text)\n`;
+		const b64 = Object.fromEntries(
+			Object.entries(files).map(([name, data]) => [name, Buffer.from(data).toString('base64')])
+		);
+		const rewrite = `import base64\ndef _lab_rewrite():\n    for name, data in ${JSON.stringify(b64)}.items():\n        open(name, "wb").write(base64.b64decode(data))\n`;
 		const code = `${LAB_PY}\n${rewrite}\n${DRIVER.replace('buf = io.StringIO()', 'buf = io.StringIO()\n    _lab_rewrite()')}`;
 		const out = execFileSync(PYTHON, ['-c', code], {
 			cwd,

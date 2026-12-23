@@ -10,7 +10,7 @@
 	import SchemaDiagram from '#lib/viz/SchemaDiagram.svelte';
 	import Button from '#lib/ui/Button.svelte';
 	import { t } from '#lib/i18n/index.ts';
-	import { datasetCsv, rawFileInfo, selene } from '#lib/data/index.ts';
+	import { datasetCsv, otherFileInfo, otherFiles, rawFileInfo, selene } from '#lib/data/index.ts';
 	import type { RunResult } from '#lib/python/runner.ts';
 	import type { PageProps } from './$types';
 
@@ -80,8 +80,27 @@ readings.head()
 	let selected: string | null = $state(null);
 	const isTable = (name: string | null) => selene.some((x) => x.name === name);
 
+	/** Code that loads a file into the editor's namespace. */
+	const loadCode: Record<string, (variable: string) => string> = {
+		'kep_logger.json': (v) =>
+			`import json\nimport pandas as pd\n\nwith open("kep_logger.json") as f:\n    doc = json.load(f)\n${v} = pd.json_normalize(doc, record_path="readings", meta=["logger", "module_id"])\n${v}.head()\n`,
+		'supply_sheet.xlsx': () =>
+			`import pandas as pd\n\nships = pd.read_excel("supply_sheet.xlsx", sheet_name="Shipments", skiprows=3, engine="calamine")\nruns = pd.read_excel("supply_sheet.xlsx", sheet_name="Runs", engine="calamine")\nships.head()\n`
+	};
+
 	const info = $derived.by(() => {
 		if (selected === null) return null;
+		if (selected in otherFileInfo) {
+			const data = otherFiles[selected];
+			return {
+				file: selected,
+				variable: selected.replace(/\.\w+$/, ''),
+				description: otherFileInfo[selected][lang],
+				rows: null,
+				cols: null,
+				head: typeof data === 'string' ? data.split('\n').slice(0, 12).join('\n') + '\n…' : null
+			};
+		}
 		const table = selene.find((x) => x.name === selected);
 		const file = table ? `${table.name}.csv` : selected;
 		const lines = files[file].trimEnd().split('\n');
@@ -97,7 +116,8 @@ readings.head()
 
 	function load(file: string, variable: string) {
 		panel?.setCode(
-			`import pandas as pd\n\n${variable} = pd.read_csv("${file}")\n${variable}.head()\n`
+			loadCode[file]?.(variable) ??
+				`import pandas as pd\n\n${variable} = pd.read_csv("${file}")\n${variable}.head()\n`
 		);
 	}
 </script>
@@ -151,18 +171,36 @@ readings.head()
 					</li>
 				{/each}
 			</ul>
+			<h3>{t(lang, 'sandbox.otherFiles')}</h3>
+			<ul class="raw">
+				{#each Object.keys(otherFileInfo) as name (name)}
+					<li>
+						<Button
+							aria-pressed={selected === name}
+							onclick={() => (selected = selected === name ? null : name)}
+						>
+							<code>{name}</code>
+						</Button>
+					</li>
+				{/each}
+			</ul>
 
 			<div aria-live="polite">
 				{#if info}
 					<p class="info">
 						<strong>{info.file}</strong>: {info.description}
-						{t(lang, 'sandbox.shape', { rows: info.rows, cols: info.cols })}.
+						{#if info.rows !== null}{t(lang, 'sandbox.shape', {
+								rows: info.rows,
+								cols: info.cols
+							})}.{/if}
 					</p>
-					<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-					<pre
-						class="head"
-						tabindex="0"
-						aria-label={t(lang, 'sandbox.head', { file: info.file })}>{info.head}</pre>
+					{#if info.head !== null}
+						<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+						<pre
+							class="head"
+							tabindex="0"
+							aria-label={t(lang, 'sandbox.head', { file: info.file })}>{info.head}</pre>
+					{/if}
 					<Button onclick={() => load(info.file, info.variable)}>
 						{t(lang, 'sandbox.load', { file: info.file })}
 					</Button>

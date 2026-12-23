@@ -153,6 +153,7 @@ export default {
 	'sandbox.schemaHint':
 		'Wähl eine Tabelle oder Datei, um zu sehen, was sie enthält, und ihre ersten Zeilen.',
 	'sandbox.rawFiles': 'Rohdateien (so, wie sie ankommen, zum Bereinigen)',
+	'sandbox.otherFiles': 'Andere Formate (JSON, Excel)',
 	'sandbox.shape': '{rows} Zeilen × {cols} Spalten',
 	'sandbox.head': 'Die ersten Zeilen von {file}',
 	'frame.index': 'Index',
@@ -427,7 +428,7 @@ export default {
 	'python.copy': 'Kopieren',
 	'python.copied': 'Kopiert!',
 	'python.note':
-		'Echtes pandas in deinem Browser (Pyodide). Die Selene-CSV-Dateien liegen im Arbeitsverzeichnis, also läuft der Code unverändert auch auf deinem Rechner neben ihnen.',
+		'Echtes pandas in deinem Browser (Pyodide). Die Selene-Dateien (CSV, JSON, Excel) liegen im Arbeitsverzeichnis, also läuft der Code unverändert auch auf deinem Rechner neben ihnen.',
 	'python.reset': 'Code zurücksetzen',
 	'python.shortcut': 'Strg + Enter',
 	'python.editorLabel': 'Python-Code, bearbeitbar',
