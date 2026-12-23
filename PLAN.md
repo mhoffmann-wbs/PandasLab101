@@ -225,8 +225,9 @@ written to CSV and SQL like the rest. Its 2041-03-14 06:00 rows equal `readings`
 - [x] Engine: `merge` (`pd.merge` and the method; `on`/`left_on`/`right_on`, `how`, `suffixes`, `indicator`
       with the `category` dtype, `validate` → `MergeError`), `pd.concat` (frames, `ignore_index`), `set_index`, `join` (left/inner); a
       `match` step (each left row's number of partners, lost rows) before the `merge` step
-- [ ] Chapter 7 `combining/`: `merge`, `merge-how`, `merge-validate`, `concat`, `join`
-- [ ] Engine: `melt`, `pivot`, `pivot_table` (`aggfunc`, `fill_value`), `unstack`, column-index names
+- [x] Chapter 7 `combining/`: `merge`, `merge-how`, `merge-validate`, `concat`, `join`
+- [x] Engine: `melt`, `pivot`, `pivot_table` (`aggfunc`, `fill_value`), `pd.crosstab`, `stack`/`unstack`, column-index
+      names (`columnsName`); one `reshape` step
 - [ ] Chapter 8 `reshaping/`: `melt`, `pivot`, `pivot-table` (+ `crosstab` in the panel), `stack-unstack`
 - [ ] SQL comparisons where honest (GROUP BY, JOIN, UNION ALL, conditional aggregation); missions for chapters 6–8
 - [ ] Check both languages, both themes, `W=500`; a11y audit light + dark (+ `SQL=on`) at zero violations
@@ -290,3 +291,11 @@ written to CSV and SQL like the rest. Its 2041-03-14 06:00 rows equal `readings`
   `fillna(g.transform("mean"))` repairs Plato's dropout with its module mean
 - `groupby/filter`: `g["grade"].isna().any()` (plantings with an ungraded harvest); a filter on the group mean
 - `groupby/multiple-keys`: `unstack()` to a planting × grade table (chapter 8); named aggregation on two keys
+- `combining/merge`: chain with `crops` for kg per species; `left_on`/`right_on`; suffixes `_x`/`_y`
+- `combining/merge-how`: crew/rota left join with `fillna("off")`; right vs left with the tables swapped; an anti-join
+  via `_merge`
+- `combining/merge-validate`: `validate` together with `indicator`; finding duplicate keys with
+  `duplicated(keep=False)`/`value_counts`; a sum six times too high after the explosion
+- `combining/concat`: `keys=` for a MultiIndex of sources; `axis=1`; `join="inner"`; a list comprehension over many
+  files
+- `combining/join`: a list of lookup tables; `how="inner"`/`"outer"`; `validate="m:1"`
