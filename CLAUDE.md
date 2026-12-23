@@ -79,8 +79,8 @@ strings are smaller there, so state memory sizes of text only as ranges or ratio
   `sandbox/` (both placeholders until Phase 6); the root `/` redirects by browser language. `modules/registry.ts`
   discovers modules via `import.meta.glob`, so adding a module never touches routes. Chapters (numbered from 0) are
   fixed in `chapters.ts`. Shared UI strings go in `src/lib/i18n/{en,de}.ts`, which must have the same keys
-  (`satisfies` enforces it). `ui/ChapterArt.svelte` still draws SQLLab's stories, mapped per chapter (`STORY`), until
-  pandas art replaces them.
+  (`satisfies` enforces it). `ui/ChapterArt.svelte` draws one phased story per chapter id (vocabulary in
+  `ui/art.css`); a new chapter needs a branch there and an entry in `PHASES`.
 - **Modules**: a folder `src/lib/modules/<chapter>/<slug>/` with `meta.ts` (`order`, `title`, `summary`, `docs`,
   `related`), `content.{en,de}.md`, `examples.ts` (every Python snippet the content shows, as
   `export default { name: String.raw'…' }` with backticks), optional `frames.ts` (same shape: the expressions its

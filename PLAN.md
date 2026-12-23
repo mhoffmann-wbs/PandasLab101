@@ -232,7 +232,7 @@ written to CSV and SQL like the rest. Its 2041-03-14 06:00 rows equal `readings`
 - [x] SQL comparisons where honest (GROUP BY, JOIN, UNION ALL, conditional aggregation); missions for chapters 6–8
 - [x] Check both languages, both themes, `W=500`; a11y audit light + dark (+ `SQL=on`) at zero violations (code blocks are now focusable `<pre tabindex="0">`, see `vite.config.ts`)
 
-### Phase 8 – Chapters 9–11 (time series, CoW, plotting)
+### Phase 8 – Chapters 9–11 (time series, CoW, plotting) ✅ (2026-12-23)
 
 - [x] Engine (`frame/time.ts` + run.ts): dtypes `datetime64[us]` / `timedelta64[us]` (values as epoch µs,
       printed as pandas prints them, NaT) and `int32` (what `.dt.hour` gives); `pd.to_datetime` (ISO text, one
@@ -258,7 +258,12 @@ index_col=…)`; comparisons with a date string; `.dt` (`year` … `minute`, `da
       `time-series-heater-spike`, `performance-lighter-log`, `output-report-to-earth` (played in the browser too)
 - [x] Check both languages, both themes, `W=500`; a11y audit light + dark (+ `SQL=on`) at zero violations
 
-### Phase 9 – Polish: chapter art for pandas (replace the SQLLab placeholders in `ui/ChapterArt.svelte`), module art, README, GitHub repo + Pages
+### Phase 9 – Polish
+
+- [x] Chapter art: one pandas story per chapter in `ui/ChapterArt.svelte` (the SQLLab placeholders are gone)
+- [x] Module art: an `Art.svelte` for all 54 modules
+- [x] README
+- [ ] GitHub repo + Pages (first deploy through `.github/workflows/deploy.yml`)
 
 ## Additional examples (backlog)
 
