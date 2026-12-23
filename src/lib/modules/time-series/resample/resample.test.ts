@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { hasVenvPython, runSnippet } from '#lib/python/testing.ts';
+import { sqlRows } from '#lib/sql/engines/node.ts';
 import examples from './examples.ts';
 
 // Pins the claims content.{en,de}.md makes about the output of the Python panel and the TryThis tasks.
@@ -56,6 +57,10 @@ describe.skipIf(!hasVenvPython())('time-series/resample', () => {
 		).toBe('True');
 	});
 
+	it('resample("h") over 10:00-18:00 of the gap day gives 9 bins', () => {
+		expect(run('print(len(gap.count()))')).toBe('9');
+	});
+
 	it('"H" raises ValueError and suggests "h"', () => {
 		expect(
 			run(
@@ -63,4 +68,28 @@ describe.skipIf(!hasVenvPython())('time-series/resample', () => {
 			)
 		).toBe('ValueError True');
 	});
+});
+
+describe('time-series/resample: SQL', () => {
+	const hour = {
+		postgres: "date_trunc('hour', taken_at)",
+		sqlite: "strftime('%Y-%m-%d %H:00:00', taken_at)"
+	};
+	it.each(['postgres', 'sqlite'] as const)(
+		'%s: GROUP BY hour over 10:00-18:00 of the gap day gives 6 rows, no empty hours',
+		async (d) => {
+			const rows = await sqlRows(
+				d,
+				`SELECT ${hour[d]} AS h, COUNT(*) FROM readings_week WHERE module_id = 'KEP' AND taken_at BETWEEN '2041-03-11 10:00:00' AND '2041-03-11 18:00:00' GROUP BY 1 ORDER BY 1`
+			);
+			expect(rows.map((r) => String(r[0]).slice(11, 13))).toEqual([
+				'10',
+				'11',
+				'12',
+				'16',
+				'17',
+				'18'
+			]);
+		}
+	);
 });

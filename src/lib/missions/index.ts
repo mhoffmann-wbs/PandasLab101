@@ -9,6 +9,9 @@ import sorting from './sorting.ts';
 import groupby from './groupby.ts';
 import combining from './combining.ts';
 import reshaping from './reshaping.ts';
+import timeSeries from './time-series.ts';
+import performance from './performance.ts';
+import output from './output.ts';
 import type { Mission } from './types.ts';
 
 export type { Goal, Mission } from './types.ts';
@@ -22,7 +25,10 @@ const all = [
 	...sorting,
 	...groupby,
 	...combining,
-	...reshaping
+	...reshaping,
+	...timeSeries,
+	...performance,
+	...output
 ];
 
 export const missions: Mission[] = chapters.flatMap((c) => all.filter((m) => m.chapter === c.id));

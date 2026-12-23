@@ -3,8 +3,10 @@
 	import PythonPanel from '#lib/python/PythonPanel.svelte';
 	import DocLink from '#lib/ui/DocLink.svelte';
 	import TryThis from '#lib/ui/TryThis.svelte';
+	import SqlCompare from '#lib/editor/SqlCompare.svelte';
 	import examples from './examples.ts';
 	import frames from './frames.ts';
+	import sql from './sql.ts';
 </script>
 
 One reading per hour is too fine to read a week at a glance: Kepler alone has 165 rows. You want one
@@ -56,6 +58,17 @@ In the hourly table, `count` is 0, `mean` is `NaN` and `sum` is 0.0 for 13:00, 1
 - Try `resample("H")` and read the error message: pandas 3 suggests the lowercase spelling.
 
 </TryThis>
+
+<SqlCompare pair={sql.daily}>
+
+In SQL you bin by hand: `date_trunc('day', taken_at)` in PostgreSQL (in SQLite
+`datetime(taken_at, 'start of day')`) cuts every timestamp down to its midnight, and `GROUP BY`
+collects the rows of each day. For KEP's week the result is the same, because every day has
+readings. The difference shows in the gap: `GROUP BY` only makes groups for rows that exist, so
+grouping KEP's hours from 10:00 to 18:00 on 2041-03-11 gives 6 rows, while `resample("h")` gives 9,
+with the three empty hours included.
+
+</SqlCompare>
 
 **Takeaway:** `resample(rule)` bins rows by time, labels each bin by its start and aggregates it,
 one row per bin. Unlike `groupby` it also creates the empty bins: `count` 0, `mean` `NaN`, `sum`

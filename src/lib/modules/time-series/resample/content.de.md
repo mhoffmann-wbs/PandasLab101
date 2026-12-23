@@ -3,8 +3,10 @@
 	import PythonPanel from '#lib/python/PythonPanel.svelte';
 	import DocLink from '#lib/ui/DocLink.svelte';
 	import TryThis from '#lib/ui/TryThis.svelte';
+	import SqlCompare from '#lib/editor/SqlCompare.svelte';
 	import examples from './examples.ts';
 	import frames from './frames.ts';
+	import sql from './sql.ts';
 </script>
 
 Eine Messung pro Stunde ist zu fein, um eine Woche auf einen Blick zu lesen: allein Kepler hat 165
@@ -60,6 +62,17 @@ Stunden. In der Stundentabelle sind `count` 0, `mean` `NaN` und `sum` 0.0 für 1
 - Probiere `resample("H")` und lies die Fehlermeldung: pandas 3 schlägt die Kleinschreibung vor.
 
 </TryThis>
+
+<SqlCompare pair={sql.daily}>
+
+In SQL bildest du die Fächer selbst: `date_trunc('day', taken_at)` in PostgreSQL (in SQLite
+`datetime(taken_at, 'start of day')`) kürzt jeden Zeitstempel auf seine Mitternacht, und `GROUP BY`
+sammelt die Zeilen jedes Tages. Für KEPs Woche ist das Ergebnis gleich, weil jeder Tag Messungen
+hat. Der Unterschied zeigt sich in der Lücke: `GROUP BY` bildet nur Gruppen für Zeilen, die es gibt.
+Gruppierst du KEPs Stunden von 10:00 bis 18:00 am 2041-03-11, bekommst du 6 Zeilen, mit
+`resample("h")` dagegen 9, die drei leeren Stunden eingeschlossen.
+
+</SqlCompare>
 
 **Fazit:** `resample(rule)` sortiert Zeilen nach Zeit in Fächer, beschriftet jedes mit seinem Beginn
 und aggregiert es, eine Zeile pro Fach. Anders als `groupby` erzeugt es auch die leeren Fächer:

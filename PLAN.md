@@ -253,9 +253,10 @@ index_col=…)`; comparisons with a date string; `.dt` (`year` … `minute`, `da
       browser, which breaks `to_parquet`, and pyarrow is 10 MB), `plot` (matplotlib figures in the panel)
 - [x] SQL comparisons where honest: LAG for shift/diff, a window frame for rolling (both exact on PGlite and
       SQLite)
-- [ ] SQL for resample (date_trunc / strftime per dialect; datetime keys must compare across engines); missions
-      for chapters 9–11
-- [ ] Check both languages, both themes, `W=500`; a11y audit light + dark (+ `SQL=on`) at zero violations
+- [x] SQL for resample (`date_trunc('day', …)` / `datetime(…, 'start of day')`; both engines return the same
+      timestamp text as pandas' bin labels; GROUP BY skips empty bins, pinned in the module test); missions
+      `time-series-heater-spike`, `performance-lighter-log`, `output-report-to-earth` (played in the browser too)
+- [x] Check both languages, both themes, `W=500`; a11y audit light + dark (+ `SQL=on`) at zero violations
 
 ### Phase 9 – Polish: chapter art for pandas (replace the SQLLab placeholders in `ui/ChapterArt.svelte`), module art, README, GitHub repo + Pages
 
