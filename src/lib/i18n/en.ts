@@ -66,10 +66,67 @@ export default {
 	'home.missions':
 		'Small jobs at the Selene greenhouse on the Moon. Your DataFrames are checked against the goals.',
 	'home.sandbox': 'All greenhouse data loaded and ready: try anything you like.',
+	'missions.title': 'Missions',
+	'missions.chapterLink': 'Learn it first: chapter {n}, {chapter}',
+	'missions.goalCount': '{n} goals',
+	'missions.progress': '{done} of {n} goals reached',
+	'missions.complete': 'Complete',
+	'missions.forChapter': 'Missions for this chapter',
+	'missions.goals': 'Goals',
+	'missions.goalDone': 'reached',
+	'missions.goalOpen': 'open',
+	'missions.howTo':
+		'Your code runs like a notebook cell. The goals check its last expression and every variable it assigns, so any code that gives the right DataFrame counts.',
+	'missions.editor': 'Your code',
+	'missions.checking': 'Checking your result against the goals…',
+	'missions.reached': 'Goal reached: {goal}',
+	'missions.reachedMany': '{n} goals reached',
+	'missions.success': 'Mission complete!',
+	'missions.next': 'Next mission: {title}',
+	'missions.allDone': 'Back to all missions',
+	'missions.hints': 'Hints',
+	'missions.hint': 'Show a hint ({shown}/{n})',
+	'missions.anotherHint': 'Another hint ({shown}/{n})',
+	'missions.solution': 'Show the solution',
+	'missions.hideSolution': 'Hide the solution',
+	'missions.useCode': 'Put in the editor',
+	'missions.stepThrough': 'Step through your last expression',
+	'missions.hideSteps': 'Hide the steps',
+	'missions.stepsNote': 'The steps of your last expression, on the original tables.',
+	'missions.restart': 'Restart mission',
+	'missions.restartDone':
+		'The mission starts over: goals cleared, and your next run starts without variables.',
+	'missions.feedbackError': 'Your code raised an error, so there is nothing to check yet.',
+	'missions.feedbackNoResult':
+		'Your code has no result to check. End it with an expression (like `warm`), or assign the result to a variable.',
+	'missions.feedbackScalar':
+		'Closest goal: “{goal}”. It asks for a single value; your result is a table.',
+	'missions.feedbackTable':
+		'Closest goal: “{goal}”. It asks for a table; your result is a single value.',
+	'missions.feedbackColumns':
+		'Closest goal: “{goal}”. It needs {expected} columns (counting a named index); your result has {actual}.',
+	'missions.feedbackNames': 'Closest goal: “{goal}”. It needs the columns {names}.',
+	'missions.feedbackRowCount':
+		'Closest goal: “{goal}”. It needs {expected} rows; your result has {actual}.',
+	'missions.feedbackOrder':
+		'Closest goal: “{goal}”. The rows are right, but not in the order the goal asks for.',
+	'missions.feedbackDtypes':
+		'Closest goal: “{goal}”. The column {column} should be {expected}; yours is {actual}.',
+	'missions.feedbackRows':
+		'Closest goal: “{goal}”. The shape fits, but some values are different. Check your conditions.',
+	'missions.feedbackNone': 'This result doesn’t match an open goal.',
 	'missions.intro':
 		'Small jobs at the Selene greenhouse. Each mission tells you what the crew needs; you write the pandas code. Any code that gives the right DataFrame counts.',
 	'sandbox.intro':
-		'All Selene tables as CSV files, with pandas ready to go. Try anything: every run starts from the original files.',
+		'All Selene tables as CSV files, with pandas ready to go. Try anything: every run starts from the original files, and your variables carry over between runs, as in a notebook.',
+	'sandbox.editor': 'Your code',
+	'sandbox.clearVariables': 'Clear variables',
+	'sandbox.variablesCleared': 'Your next run starts without variables.',
+	'sandbox.load': 'Load {file} in the editor',
+	'sandbox.history': 'History',
+	'sandbox.historyEmpty': 'Code you run appears here.',
+	'sandbox.clearHistory': 'Clear history',
+	'sandbox.failed': 'error',
 	'sandbox.data': 'The data',
 	'sandbox.diagram': 'Tables of the Selene greenhouse and how they are linked',
 	'sandbox.schemaHint': 'Select a table or a file to see what it holds and its first lines.',

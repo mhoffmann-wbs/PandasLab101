@@ -69,10 +69,68 @@ export default {
 	'home.missions':
 		'Kleine Aufgaben im Selene-Gewächshaus auf dem Mond. Deine DataFrames werden mit den Zielen verglichen.',
 	'home.sandbox': 'Alle Gewächshausdaten geladen und bereit: Probier aus, was du willst.',
+	'missions.title': 'Missionen',
+	'missions.chapterLink': 'Zuerst lernen: Kapitel {n}, {chapter}',
+	'missions.goalCount': '{n} Ziele',
+	'missions.progress': '{done} von {n} Zielen erreicht',
+	'missions.complete': 'Geschafft',
+	'missions.forChapter': 'Missionen zu diesem Kapitel',
+	'missions.goals': 'Ziele',
+	'missions.goalDone': 'erreicht',
+	'missions.goalOpen': 'offen',
+	'missions.howTo':
+		'Dein Code läuft wie eine Notebook-Zelle. Die Ziele prüfen seinen letzten Ausdruck und jede Variable, die er zuweist. Jeder Code, der den richtigen DataFrame liefert, zählt.',
+	'missions.editor': 'Dein Code',
+	'missions.checking': 'Dein Ergebnis wird mit den Zielen verglichen …',
+	'missions.reached': 'Ziel erreicht: {goal}',
+	'missions.reachedMany': '{n} Ziele erreicht',
+	'missions.success': 'Mission geschafft!',
+	'missions.next': 'Nächste Mission: {title}',
+	'missions.allDone': 'Zurück zu allen Missionen',
+	'missions.hints': 'Tipps',
+	'missions.hint': 'Tipp zeigen ({shown}/{n})',
+	'missions.anotherHint': 'Noch ein Tipp ({shown}/{n})',
+	'missions.solution': 'Lösung zeigen',
+	'missions.hideSolution': 'Lösung verbergen',
+	'missions.useCode': 'In den Editor',
+	'missions.stepThrough': 'Deinen letzten Ausdruck Schritt für Schritt',
+	'missions.hideSteps': 'Schritte ausblenden',
+	'missions.stepsNote': 'Die Schritte deines letzten Ausdrucks, auf den ursprünglichen Tabellen.',
+	'missions.restart': 'Mission neu starten',
+	'missions.restartDone':
+		'Die Mission beginnt von vorn: Ziele gelöscht, und dein nächster Lauf startet ohne Variablen.',
+	'missions.feedbackError':
+		'Dein Code hat einen Fehler ausgelöst, es gibt also noch nichts zu prüfen.',
+	'missions.feedbackNoResult':
+		'Dein Code hat kein Ergebnis, das sich prüfen lässt. Beende ihn mit einem Ausdruck (etwa `warm`) oder weise das Ergebnis einer Variablen zu.',
+	'missions.feedbackScalar':
+		'Nächstes Ziel: „{goal}“. Es verlangt einen einzelnen Wert; dein Ergebnis ist eine Tabelle.',
+	'missions.feedbackTable':
+		'Nächstes Ziel: „{goal}“. Es verlangt eine Tabelle; dein Ergebnis ist ein einzelner Wert.',
+	'missions.feedbackColumns':
+		'Nächstes Ziel: „{goal}“. Es braucht {expected} Spalten (ein benannter Index zählt mit); dein Ergebnis hat {actual}.',
+	'missions.feedbackNames': 'Nächstes Ziel: „{goal}“. Es braucht die Spalten {names}.',
+	'missions.feedbackRowCount':
+		'Nächstes Ziel: „{goal}“. Es braucht {expected} Zeilen; dein Ergebnis hat {actual}.',
+	'missions.feedbackOrder':
+		'Nächstes Ziel: „{goal}“. Die Zeilen stimmen, aber nicht in der Reihenfolge, die das Ziel verlangt.',
+	'missions.feedbackDtypes':
+		'Nächstes Ziel: „{goal}“. Die Spalte {column} sollte {expected} sein; deine ist {actual}.',
+	'missions.feedbackRows':
+		'Nächstes Ziel: „{goal}“. Die Form passt, aber einige Werte weichen ab. Prüf deine Bedingungen.',
+	'missions.feedbackNone': 'Dieses Ergebnis passt zu keinem offenen Ziel.',
 	'missions.intro':
 		'Kleine Aufgaben im Selene-Gewächshaus. Jede Mission sagt dir, was die Crew braucht; den pandas-Code schreibst du. Jeder Code, der den richtigen DataFrame liefert, zählt.',
 	'sandbox.intro':
-		'Alle Selene-Tabellen als CSV-Dateien, pandas ist startklar. Probier alles aus: Jeder Lauf beginnt mit den Originaldateien.',
+		'Alle Selene-Tabellen als CSV-Dateien, pandas ist startklar. Probier alles aus: Jeder Lauf beginnt mit den Originaldateien, und deine Variablen bleiben zwischen den Läufen erhalten, wie in einem Notebook.',
+	'sandbox.editor': 'Dein Code',
+	'sandbox.clearVariables': 'Variablen löschen',
+	'sandbox.variablesCleared': 'Dein nächster Lauf startet ohne Variablen.',
+	'sandbox.load': '{file} in den Editor laden',
+	'sandbox.history': 'Verlauf',
+	'sandbox.historyEmpty': 'Code, den du ausführst, erscheint hier.',
+	'sandbox.clearHistory': 'Verlauf löschen',
+	'sandbox.failed': 'Fehler',
 	'sandbox.data': 'Die Daten',
 	'sandbox.diagram': 'Tabellen des Selene-Gewächshauses und wie sie verknüpft sind',
 	'sandbox.schemaHint':

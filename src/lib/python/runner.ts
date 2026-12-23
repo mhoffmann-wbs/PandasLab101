@@ -19,11 +19,27 @@ function getWorker(): Worker {
  * Every run starts in a fresh copy of the Selene CSVs, so a snippet that overwrites a file can't break
  * the next one. Variables do carry over between runs (one interpreter), as in a notebook.
  */
-export function runPython(code: string, onMessage: (message: WorkerMessage) => void): void {
+export function runPython(
+	code: string,
+	onMessage: (message: WorkerMessage) => void,
+	options: Omit<RunRequest, 'id' | 'code'> = {}
+): void {
 	const id = nextId++;
 	listeners.set(id, (message) => {
 		onMessage(message);
 		if (message.type !== 'status') listeners.delete(id);
 	});
-	getWorker().postMessage({ id, code } satisfies RunRequest);
+	getWorker().postMessage({ id, code, ...options } satisfies RunRequest);
+}
+
+export type RunResult = Exclude<WorkerMessage, { type: 'status' }>;
+
+/** `runPython` as a promise of the final message (result or error). */
+export function runPythonCell(
+	code: string,
+	options: Omit<RunRequest, 'id' | 'code'> = {}
+): Promise<RunResult> {
+	return new Promise((resolve) =>
+		runPython(code, (m) => m.type !== 'status' && resolve(m), options)
+	);
 }

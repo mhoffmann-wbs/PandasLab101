@@ -198,7 +198,21 @@ written to CSV and SQL like the rest. Its 2041-03-14 06:00 rows equal `readings`
 - [x] Python panel buttons wrap at narrow widths; a11y audit light + dark, toggle off and on (`SQL=on`), zero
       violations
 
-### Phase 6 – Missions + sandbox (DataFrame results from Pyodide, frame compare, progress in localStorage)
+### Phase 6 – Missions + sandbox ✅ (2026-12-23)
+
+- [x] Results as data: `python/capture.ts` runs code as a notebook cell in a named namespace (`_lab_run`, the same
+      Python in the Pyodide worker and in `.venv` via `runCells`): the last expression's value and every top-level
+      variable it assigns, serialised (values, dtypes, index levels); errors come back with only the cell's frames
+- [x] Frame compare (`missions/compare.ts`, pinned on real pandas results in `compare.test.ts`): named index levels
+      count as columns (`groupby` result = `reset_index()` = `as_index=False`), unnamed row labels ignored unless a
+      goal sets `index`, columns by name in any order, a Series' name free, `75 == 75.0`, order only when the
+      reference sorts; feedback names the closest goal and what differs (columns, names, rows, order, dtype)
+- [x] Missions (`{ id, story, setup, start, goals, hints, success }`, a goal = reference `solution` code), list and
+      mission pages, progress in localStorage, "step through your last expression" with the teaching engine when it
+      only uses the original tables. 11 missions for chapters 0–5; `missions.test.ts` plays every one in `.venv`
+- [x] Sandbox: Python panel in its own namespace (variables carry over, "Clear variables"), the data browser,
+      "Load in the editor", history in localStorage. Python output scrolls sideways instead of wrapping
+- [x] Check both languages, both themes, `W=500`; a11y audit light + dark at zero violations
 
 ### Phase 7 – Chapters 6–8 (engine: groupby, merge, pivot/melt)
 
@@ -246,6 +260,8 @@ written to CSV and SQL like the rest. Its 2041-03-14 06:00 rows equal `readings`
   planting with groupby (chapter 6)
 - `sorting/rank`: rank within groups with `groupby(...)["kg"].rank()`; `rank(method="first") == 1`
 - `sorting/sort-index`: `reset_index()` after a groupby aggregate; `sort_index(axis=1)`
+- Missions: one per chapter 6–11 as those chapters land; a mission on `loc` with `index: true` (row labels
+  matter); a `crew_log` mission with `.str.contains`
 - SQL comparisons: `str-methods` with `LIKE` / `ILIKE` for `str.contains`; `where` with `np.where` ↔ `CASE … ELSE`;
   `rank` with `DENSE_RANK()`;
   `inspect` with `describe()` ↔ `COUNT`/`AVG`/`MIN`/`MAX`

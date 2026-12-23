@@ -114,7 +114,13 @@ python3 -m venv .venv && .venv/bin/pip install -r scripts/requirements.txt
   and compares values, dtypes, index, names and order. pandas' default sort is unstable (and differs per
   platform), so the engine sorts stably and flags ties; add a case to `corpus.ts` for every operation you add.
   `viz/FrameView` draws a step's table, `viz/StepPlayer` the whole step-through; `/dev/frames` is the bench.
-- **Planned (PLAN.md)**: missions; sandbox.
+- **Cells and missions**: `python/capture.ts` holds the Python (`_lab_run`) that runs code as a notebook cell in a
+  named namespace and returns the last expression's value and the assigned variables as data (`Captured`); the
+  worker uses it when a `PythonPanel` has a `scope` (missions, sandbox), tests via `runCells` (`python/testing.ts`).
+  `missions/compare.ts` decides what counts as the same result (rules at the top of the file, pinned in
+  `compare.test.ts`); `check.ts` picks reached goals and feedback. A mission file per chapter
+  (`missions/<chapter>.ts`, `selecting.ts` is the reference): a goal is a reference `solution` run after the
+  mission's `setup`; `missions.test.ts` plays all of them in `.venv`. Mission routes: `missions/[id]/Mission.svelte`.
 - **Theme**: CSS tokens in `src/app.css` (light/dark). Never use raw hex in components. Links inside inline-code
   chips use `--series-1-ink` (the link blue fails contrast on the chip).
 

@@ -20,6 +20,10 @@ export function missionsHref(lang: Lang): string {
 	return resolve('/[lang=lang]/missions', { lang }) + '/';
 }
 
+export function missionHref(lang: Lang, id: string): string {
+	return resolve('/[lang=lang]/missions/[id]', { lang, id }) + '/';
+}
+
 export function sandboxHref(lang: Lang): string {
 	return resolve('/[lang=lang]/sandbox', { lang }) + '/';
 }
@@ -30,9 +34,10 @@ export function sandboxHref(lang: Lang): string {
  */
 export function switchLangHref(
 	route: string | null,
-	params: { chapter?: string; module?: string },
+	params: { chapter?: string; module?: string; id?: string },
 	lang: Lang
 ): string {
+	if (route === '/[lang=lang]/missions/[id]' && params.id) return missionHref(lang, params.id);
 	if (route === '/[lang=lang]/missions') return missionsHref(lang);
 	if (route === '/[lang=lang]/sandbox') return sandboxHref(lang);
 	if (params.chapter && params.module) return moduleHref(lang, params.chapter, params.module);

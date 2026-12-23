@@ -1,10 +1,10 @@
 <script lang="ts">
-	import { onMount, untrack } from 'svelte';
+	import { onMount, untrack, type Snippet } from 'svelte';
 	import hljs from 'highlight.js/lib/core';
 	import python from 'highlight.js/lib/languages/python';
 	import { currentLang, t } from '#lib/i18n/index.ts';
 	import type { PythonEditor } from '#lib/editor/codemirror.ts';
-	import { runPython } from './runner.ts';
+	import { runPython, type RunResult } from './runner.ts';
 
 	hljs.registerLanguage('python', python);
 
@@ -13,8 +13,22 @@
 	 * directory, so `pd.read_csv('readings.csv')` works as it does locally. The code is editable
 	 * (CodeMirror, loaded on mount; the highlighted `<pre>` is the prerendered fallback until then).
 	 * `code`: the example; "Reset code" brings it back. `open`: start expanded.
+	 *
+	 * With `scope` (missions, sandbox) the code runs as a notebook cell in its own namespace: the
+	 * last expression's value is printed and comes back as data in `onran` (python/capture.ts).
+	 * `status` renders below the output; `resetScope()` empties the namespace before the next run.
 	 */
-	let { code: example, open = true }: { code: string; open?: boolean } = $props();
+	interface Props {
+		code: string;
+		open?: boolean;
+		scope?: string;
+		/** Accessible name and visible label of the panel (default: "Show Python"). */
+		label?: string;
+		onran?: (event: { code: string; result: RunResult }) => void;
+		status?: Snippet;
+	}
+	let { code: example, open = true, scope, label, onran, status }: Props = $props();
+	let freshScope = true;
 	const lang = $derived(currentLang());
 	const html = $derived(hljs.highlight(example, { language: 'python' }).value);
 	let copied = $state(false);
@@ -43,9 +57,19 @@
 	});
 
 	function reset() {
-		code = example;
-		editor?.setText(example);
+		setCode(example);
+	}
+
+	/** Puts `text` in the editor (e.g. a mission's solution). */
+	export function setCode(text: string) {
+		code = text;
+		editor?.setText(text);
 		editor?.view.focus();
+	}
+
+	/** The next run starts in an empty namespace (only with `scope`). */
+	export function resetScope() {
+		freshScope = true;
 	}
 
 	type RunState =
@@ -68,12 +92,23 @@
 	function execute() {
 		if (busy) return;
 		run = { kind: 'busy', status: 'running' };
-		runPython(code, (message) => {
-			if (message.type === 'status') run = { kind: 'busy', status: message.status };
-			else if (message.type === 'result')
-				run = { kind: 'done', stdout: message.stdout, images: message.images };
-			else run = { kind: 'error', message: message.message, stdout: message.stdout };
-		});
+		const ran = code;
+		const options = scope === undefined ? {} : { scope, fresh: freshScope, display: true };
+		freshScope = false;
+		runPython(
+			ran,
+			(message) => {
+				if (message.type === 'status') {
+					run = { kind: 'busy', status: message.status };
+					return;
+				}
+				if (message.type === 'result')
+					run = { kind: 'done', stdout: message.stdout, images: message.images };
+				else run = { kind: 'error', message: message.message, stdout: message.stdout };
+				onran?.({ code: ran, result: message });
+			},
+			options
+		);
 	}
 
 	async function copy() {
@@ -86,7 +121,7 @@
 <details class="python" {open}>
 	<summary>
 		<span class="badge">py</span>
-		{t(lang, 'python.show')}
+		{label ?? t(lang, 'python.show')}
 	</summary>
 	<div class="body">
 		<div class="bar">
@@ -160,6 +195,7 @@
 				{/if}
 			</div>
 		{/if}
+		{@render status?.()}
 	</div>
 </details>
 
@@ -238,7 +274,8 @@
 		background: var(--surface-2);
 		border-radius: 6px;
 		font-size: 0.82rem;
-		white-space: pre-wrap;
+		/* DataFrame reprs are tables: scroll sideways rather than wrap. */
+		white-space: pre;
 	}
 	.error,
 	.error-text {
